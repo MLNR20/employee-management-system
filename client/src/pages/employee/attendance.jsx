@@ -2,16 +2,14 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
-import { SkeletonRows } from "../../components/Skeleton";
+import DataTable from "../../components/datatable/DataTable";
+import { attendanceColumns, timeText } from "../../components/employee/attendanceColumns";
 import { employeePortal } from "../../container";
 
 const QUERY_KEY = ["employee-portal", "attendance"];
 
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
-const timeText = (value) => (value ? new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—");
-const dayText = (value) =>
-  new Date(`${value}T00:00:00`).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 
 /** The day's four stamps, in order, for the timeline. */
 const STEPS = [
@@ -134,45 +132,18 @@ export default function EmployeeAttendance() {
           <h2 id="attendance-history-heading" className="portal-panel-title">
             Attendance history
           </h2>
-          {recent.length === 0 && !attendance.isLoading ? (
-            <p className="portal-empty">No attendance yet.</p>
-          ) : (
-            <div className="attendance-table-wrap">
-              <table className="attendance-table" aria-busy={attendance.isLoading}>
-                <thead>
-                  <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Time in</th>
-                    <th scope="col">Lunch out</th>
-                    <th scope="col">Lunch in</th>
-                    <th scope="col">Time out</th>
-                    <th scope="col">Hours</th>
-                    <th scope="col">Late</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {attendance.isLoading && <SkeletonRows rows={5} columns={7} />}
-                  {recent.map((record) => (
-                    <tr key={record._id}>
-                      <th scope="row">{dayText(record.date)}</th>
-                      <td>{timeText(record.timeIn)}</td>
-                      <td>{timeText(record.lunchOut)}</td>
-                      <td>{timeText(record.lunchIn)}</td>
-                      <td>{timeText(record.timeOut)}</td>
-                      <td>
-                        {record.hoursWorked == null ? (
-                          <span className="leave-badge leave-badge-pending">Open</span>
-                        ) : (
-                          `${record.hoursWorked} h`
-                        )}
-                      </td>
-                      <td>{record.lateMinutes > 0 ? `${record.lateMinutes} min` : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {/* Read-only: it can be searched, sorted and paged, and nothing in it can be changed. */}
+          <div className="attendance-table-wrap">
+            <DataTable
+              columns={attendanceColumns}
+              data={recent}
+              getRowId={(record) => record._id}
+              isLoading={attendance.isLoading}
+              isFetching={attendance.isFetching}
+              error={attendance.error}
+              emptyMessage={recent.length === 0 ? "No attendance yet." : "No days match your search."}
+            />
+          </div>
         </section>
       </div>
     </PortalLayout>

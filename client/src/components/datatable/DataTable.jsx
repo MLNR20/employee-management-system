@@ -16,6 +16,7 @@ import { SkeletonBar, SkeletonRows } from "../Skeleton";
  *   key:        property name on the row (also the column id)
  *   header:     heading text
  *   accessor?:  (row) => value used for sorting and searching in client mode (default row[key])
+ *   searchValue?: (row) => text the search box matches in client mode, when that is not the accessor's value
  *   render?:    (row, index) => node to show instead of the raw value;
  *               index is the row's position in the whole (filtered, sorted) list
  *   sortKey?:   server mode: the field the server sorts on. A column without one is not sortable.
@@ -67,7 +68,7 @@ export default function DataTable({
       const searchColumns = columns.filter((c) => c.searchable !== false && hasValue(c));
       result = data.filter((row) =>
         searchColumns
-          .map((column) => valueOf(row, column))
+          .map((column) => (column.searchValue ? column.searchValue(row) : valueOf(row, column)))
           .filter((value) => value !== undefined && value !== null)
           .map((value) => (value instanceof Date ? value.toLocaleDateString() : String(value)))
           .join(" ")
