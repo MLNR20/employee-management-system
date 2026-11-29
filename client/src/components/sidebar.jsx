@@ -16,13 +16,6 @@ const resourceLink = (resource) => ({
   permission: resourceAccess(resource).view, // only administrators holding it see the link
 });
 
-// A resource with a second list (listCopy) gets a link to it straight after its own.
-const resourceLinks = (resource) => {
-  const link = resourceLink(resource);
-  const { listCopy } = resource;
-  return listCopy ? [link, { ...link, to: listCopy.path, label: listCopy.title }] : [link];
-};
-
 const sectionKeys = [
   { label: "Organization", keys: ["departments", "positions", "employment-types", "roles", "role-assignments"] },
   { label: "Leave Management", keys: ["leave-requests", "leave-balances", "leave-types"] },
@@ -45,7 +38,7 @@ const sections = [
   },
   ...sectionKeys.map(({ label, keys }) => ({
     label,
-    items: keys.map((key) => resources.find((r) => r.key === key)).filter(Boolean).flatMap(resourceLinks),
+    items: keys.map((key) => resources.find((r) => r.key === key)).filter(Boolean).map(resourceLink),
   })),
 ];
 
@@ -72,7 +65,7 @@ onboarding?.items.unshift({
 
 const placed = new Set(sectionKeys.flatMap(({ keys }) => keys));
 const unplaced = resources.filter((r) => !placed.has(r.key));
-if (unplaced.length) sections.push({ label: "More", items: unplaced.flatMap(resourceLinks) });
+if (unplaced.length) sections.push({ label: "More", items: unplaced.map(resourceLink) });
 
 const SideBar=()=> {
 

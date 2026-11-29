@@ -13,7 +13,6 @@ export const departmentResource = {
   title: "Departments",
   singular: "Department",
   basePath: "/departments",
-  listCopy: { path: "/department-list", title: "Department List" },
   hooks: {
     useList: useDepartments,
     usePage: useDepartmentsPage,
