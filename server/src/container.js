@@ -66,6 +66,8 @@ import {
   MongoDocumentRequirementRepository,
   MongoEmployeeDocumentRepository,
 } from "./infrastructure/persistence/mongo/MongoDocumentRepositories.js";
+import { createTicketUseCases } from "./application/ticket/ticketUseCases.js";
+import { MongoTicketRepository } from "./infrastructure/persistence/mongo/MongoTicketRepository.js";
 
 const administratorRepository = new MongoAdministratorRepository();
 const employeeRepository = new MongoEmployeeRepository();
@@ -151,6 +153,9 @@ const documentFileRepository = new MongoDocumentFileRepository();
 const borrowingRepository = new MongoBorrowingRepository();
 const jobApplicationRepository = new MongoJobApplicationRepository();
 const notificationRepository = new MongoNotificationRepository();
+const ticketRepository = new MongoTicketRepository();
+
+export const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository });
 
 export const documentRequirementUseCases = createDocumentRequirementUseCases({
   documentRequirementRepository,
@@ -192,6 +197,7 @@ export const employeeUseCases = createEmployeeUseCases({
     documentFileRepository,
     jobApplicationRepository,
     notificationRepository,
+    ticketRepository,
   ],
   passwordHasher,
 });

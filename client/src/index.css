@@ -477,6 +477,16 @@ code {
 .leave-badge-approved { background: #dcfce7; color: #166534; }
 .leave-badge-pending { background: #fef3c7; color: #92400e; }
 .leave-badge-rejected { background: #fee2e2; color: #991b1b; }
+/* Tickets to HR: the status pills, and the description in the portal form, the tables and HR's review dialog. */
+.ticket-badge-open { background: #dbeafe; color: #1e40af; }
+.ticket-badge-in_progress { background: #fef3c7; color: #92400e; }
+.ticket-badge-resolved { background: #dcfce7; color: #166534; }
+.ticket-badge-closed { background: #e5e7eb; color: #374151; }
+.ticket-badge-open, .ticket-badge-in_progress, .ticket-badge-resolved, .ticket-badge-closed { white-space: nowrap; }
+.ticket-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #111827; }
+.ticket-excerpt { display: -webkit-box; min-width: 12rem; max-width: 28rem; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ticket-review-text { max-height: 40vh; margin-bottom: 1rem; padding: 0.75rem 1rem; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 0.5rem; background: #f9fafb; }
+
 .leave-cancel { padding: 0.625rem 1.25rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: transparent; color: #1f2937; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .leave-cancel:hover:not(:disabled) { background: #f9fafb; }
 .leave-cancel:disabled { opacity: 0.6; cursor: default; }

@@ -18,6 +18,8 @@ export const PERMISSION_MODULES = [
   { key: "shift-assignments", label: "Shift Schedules", actions: ["view", "create", "delete"] },
   { key: "documents", label: "Employee Documents", actions: ["view", "create", "edit", "verify", "delete"] },
   { key: "document-requirements", label: "Document Requirements", actions: ["view", "create", "edit", "delete"] },
+  // What employees send to HR. "edit" is changing a ticket's status.
+  { key: "tickets", label: "HR Tickets", actions: ["view", "edit"] },
   // HR only: who may see and set what employees are paid per hour. Enforced by the server.
   { key: "salary-rates", label: "Salary Rates", actions: ["view", "assign"] },
   { key: "audit-logs", label: "Audit Logs", actions: ["view"] },

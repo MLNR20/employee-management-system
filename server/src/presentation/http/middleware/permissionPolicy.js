@@ -37,6 +37,7 @@ export const GUARDED = [
   "/roles",
   "/salary-rates",
   "/shift-assignments",
+  "/tickets",
   "/work-shifts",
 ];
 
@@ -123,6 +124,10 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   crud("/jobs", "employees");
   allow("get", ["/job-applications", "/job-applications/:id", "/job-applications/job/:jobId"], "employees:view");
   allow("put", "/job-applications/:id/status", "employees:edit");
+
+  // --- Tickets employees send to HR ---
+  allow("get", "/tickets", "tickets:view");
+  allow("put", "/tickets/:id/status", "tickets:edit");
 
   // --- Organization ---
   // The employee forms list departments and positions, so whoever works with employees may read them.

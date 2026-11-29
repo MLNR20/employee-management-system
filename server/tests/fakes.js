@@ -27,6 +27,7 @@ import { DocumentRequirement } from "../src/domain/document/DocumentRequirement.
 import { EmployeeDocument } from "../src/domain/document/EmployeeDocument.js";
 import { requirementNameKey } from "../src/domain/document/documentRules.js";
 import { Position } from "../src/domain/position/Position.js";
+import { Ticket } from "../src/domain/ticket/Ticket.js";
 import {
   DuplicateAdministratorError,
   DuplicateDepartmentError,
@@ -538,6 +539,25 @@ export class InMemoryJobApplicationRepository extends InMemoryRepository {
 
   async existsForJob(jobId) {
     return [...this.items.values()].some((a) => a.jobId === jobId);
+  }
+}
+
+/** Newest first, like the real one: tickets are only ever added, so that is the reverse of insertion order. */
+export class InMemoryTicketRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new Ticket(props), [], () => new Error("unreachable"));
+  }
+
+  async findAll() {
+    return (await super.findAll()).reverse();
+  }
+
+  async findByEmployeeId(employeeId) {
+    return (await this.findAll()).filter((ticket) => ticket.employeeId === employeeId);
+  }
+
+  async removeForEmployee(employeeId) {
+    for (const ticket of await this.findByEmployeeId(employeeId)) await this.remove(ticket.id);
   }
 }
 

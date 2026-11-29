@@ -2,11 +2,11 @@
 
 A full-stack HR system: an **administrator back office** (employees, departments, leave, attendance,
 payroll, inventory, onboarding and offboarding documents, roles and permissions, audit log) and a separate
-**employee portal** (profile, attendance, leave requests, borrowed equipment, job openings).
+**employee portal** (profile, attendance, leave requests, borrowed equipment, job openings, HR tickets).
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
-- **Tests:** 232 server tests (`node --test`; 5 of them need a local MongoDB and are skipped without one)
+- **Tests:** 244 server tests (`node --test`; 5 of them need a local MongoDB and are skipped without one)
   and 57 client tests (Jest), run by GitHub Actions on every push
 
 ## Offboarding and the rehire tag
@@ -26,6 +26,16 @@ record. The employee edit form can no longer switch an active employee to inacti
 
 The checklist lines are managed under **Document Requirements**. The server adds the standard onboarding or
 offboarding lines on start-up when that checklist has none.
+
+## HR tickets
+
+Employees send HR a ticket (a description of up to 2000 characters) from **HR Tickets** in the portal, and
+follow its status there. Administrators review them on their own **HR Tickets** page and move each between
+`open`, `in_progress`, `resolved` and `closed`.
+
+Seeing the page needs the `tickets:view` permission and changing a status needs `tickets:edit`. **An
+existing install does not grant these by itself:** tick them under Permissions (then sign in again), or run
+`node scripts/grantFullAccess.js <username>` from `server`.
 
 ## Organization, documents and pay
 
@@ -56,7 +66,7 @@ offboarding lines on start-up when that checklist has none.
   equipment or offboarding history cannot be deleted. Records orphaned by earlier deletions are not
   cleaned up.
 - **Soft delete:** employees, and their documents, files, shift schedule, job applications, notifications,
-  leave balances and emergency contacts, are never erased. Deleting one sets `deletedAt`, and the app then
+  leave balances, emergency contacts and tickets, are never erased. Deleting one sets `deletedAt`, and the app then
   behaves as if it were gone. There is no restore screen: clear `deletedAt` in the database. Other things
   (departments, attendance, inventory and so on) are still deleted outright. At start-up the server
   replaces the older unique indexes, so a deleted record does not block a new one with the same email.

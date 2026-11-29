@@ -26,6 +26,7 @@ export const createEmployeePortalRouter = ({
   attendanceUseCases, // optional: without it the attendance routes are not served
   jobUseCases, // optional, with jobApplicationUseCases: without both the job routes are not served
   jobApplicationUseCases,
+  ticketUseCases, // optional: without it the ticket routes are not served
   requireEmployeeAuth,
 }) => {
   const router = express.Router();
@@ -159,6 +160,28 @@ export const createEmployeePortalRouter = ({
     clock("lunch-out", "lunchOut");
     clock("lunch-in", "lunchIn");
     clock("time-out", "timeOut");
+  }
+
+  // Tickets to HR. Employees send them and see only their own. The sender is always the signed-in
+  // employee, and the status is set by the server.
+  if (ticketUseCases) {
+    const ticketDto = ({ id, description, status, dateCreated, dateUpdated }) => ({
+      _id: id,
+      description,
+      status,
+      dateCreated,
+      dateUpdated,
+    });
+
+    router.get("/tickets", async (req, res) => {
+      const tickets = await ticketUseCases.listForEmployee(req.user.id);
+      res.status(200).json({ count: tickets.length, data: tickets.map(ticketDto) });
+    });
+
+    router.post("/tickets", async (req, res) => {
+      const ticket = await ticketUseCases.submit(req.user.id, { description: req.body?.description });
+      res.status(200).json(ticketDto(ticket));
+    });
   }
 
   // Jobs. Employees see the open positions and only their own applications. The applicant is always

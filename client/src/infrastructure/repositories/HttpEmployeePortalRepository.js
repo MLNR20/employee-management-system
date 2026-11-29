@@ -127,6 +127,17 @@ export class HttpEmployeePortalRepository {
     await client.post("/employee-portal/notifications/read-all");
   }
 
+  /** The tickets this employee sent to HR, newest first: [{ _id, description, status, dateCreated }] */
+  async getTickets() {
+    const { data } = await client.get("/employee-portal/tickets");
+    return data.data;
+  }
+
+  async submitTicket({ description }) {
+    const { data } = await client.post("/employee-portal/tickets", { description });
+    return data;
+  }
+
   /** { available: [...], borrowed: [...] }: what can be borrowed, and what this employee holds. */
   async getEquipment() {
     const { data } = await client.get("/employee-portal/equipment");

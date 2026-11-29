@@ -9,6 +9,8 @@ import EmployeeAttendance from './pages/employee/attendance';
 import EmployeeLeave from './pages/employee/leave';
 import EmployeeLeaveRequests from './pages/employee/leave-requests';
 import EmployeeEquipment from './pages/employee/equipment';
+import EmployeeTickets from './pages/employee/tickets';
+import HrTickets from './pages/tickets/tickets';
 import Dashboard from './pages/dashboard';
 import ViewEmployees from "./pages/crud/view_employees";
 import AddEmployees from "./pages/crud/add_employees";
@@ -56,7 +58,9 @@ function App() {
             <Route path="/employee/leave" element={<EmployeeProtectedRoute><EmployeeLeave /></EmployeeProtectedRoute>} />
             <Route path="/employee/leave/requests" element={<EmployeeProtectedRoute><EmployeeLeaveRequests /></EmployeeProtectedRoute>} />
             <Route path="/employee/equipment" element={<EmployeeProtectedRoute><EmployeeEquipment /></EmployeeProtectedRoute>} />
+            <Route path="/employee/tickets" element={<EmployeeProtectedRoute><EmployeeTickets /></EmployeeProtectedRoute>} />
             <Route path="/dashboard" element={guard("dashboard", <Dashboard />, "dashboard:view")} />
+            <Route path="/tickets" element={guard("tickets", <HrTickets />, "tickets:view")} />
             <Route path="/permissions" element={guard("permissions", <RolePermissions />, "roles:view")} />
             <Route path="/documents/checklist" element={guard("checklist", <DocumentChecklist />, "documents:view")} />
             <Route path="/offboarding" element={guard("offboarding", <Offboarding />, "employees:view")} />

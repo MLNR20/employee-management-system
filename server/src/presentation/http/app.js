@@ -12,6 +12,7 @@ import { createPositionRouter } from "./routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "./routes/shiftRoutes.js";
 import { createDocumentRequirementRouter, createEmployeeDocumentRouter } from "./routes/documentRoutes.js";
 import { createOffboardingRouter } from "./routes/offboardingRoutes.js";
+import { createTicketRouter } from "./routes/ticketRoutes.js";
 import { createRequirePermission } from "./middleware/permissionMiddleware.js";
 import { createPermissionPolicy } from "./middleware/permissionPolicy.js";
 import {
@@ -75,6 +76,7 @@ export const createApp = ({
   payrollDeductionUseCases, // optional, with authorizationUseCases: without both /payroll-deductions is not served
   jobUseCases, // optional: without it /jobs is not served
   jobApplicationUseCases, // optional, with jobUseCases: without both /job-applications and the portal job routes are not served
+  ticketUseCases, // optional: without it /tickets and the portal ticket routes are not served
   getHealth = () => ({}), // optional: extra fields for GET /health, e.g. the database state
   corsOrigins = [], // origins browsers may call from; empty allows any (see middleware/corsMiddleware.js)
   rateLimits, // optional: { api, auth, trustProxy }; without it nothing is limited (see middleware/rateLimitMiddleware.js)
@@ -178,6 +180,7 @@ export const createApp = ({
         notificationUseCases,
         borrowingUseCases,
         attendanceUseCases,
+        ticketUseCases,
         requireEmployeeAuth,
       })
     );
@@ -187,6 +190,7 @@ export const createApp = ({
   if (jobUseCases && jobApplicationUseCases) {
     app.use("/job-applications", createJobApplicationRouter({ jobApplicationUseCases, requireAuth }));
   }
+  if (ticketUseCases) app.use("/tickets", createTicketRouter({ ticketUseCases, requireAuth }));
   app.use("/dashboard", createDashboardRouter({ dashboardUseCases, requireAuth }));
   if (auditLogUseCases) app.use("/audit-logs", createAuditLogRouter({ auditLogUseCases, requireAuth }));
   if (notificationUseCases) app.use("/notifications", createNotificationRouter({ notificationUseCases, requireAuth }));

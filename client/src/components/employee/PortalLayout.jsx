@@ -11,6 +11,7 @@ const links = [
   { to: "/employee/attendance", label: "Attendance", icon: "clock" },
   { to: "/employee/leave", label: "Leave", icon: "calendar" },
   { to: "/employee/equipment", label: "Equipment", icon: "box" },
+  { to: "/employee/tickets", label: "HR Tickets", icon: "ticket" },
 ];
 
 /**

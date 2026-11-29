@@ -19,6 +19,8 @@ import {
 } from "../src/infrastructure/persistence/mongo/MongoDocumentRepositories.js";
 import { MongoJobApplicationRepository } from "../src/infrastructure/persistence/mongo/MongoJobApplicationRepository.js";
 import { MongoNotificationRepository } from "../src/infrastructure/persistence/mongo/MongoNotificationRepository.js";
+import { MongoTicketRepository } from "../src/infrastructure/persistence/mongo/MongoTicketRepository.js";
+import { EmployeeModel } from "../src/infrastructure/persistence/mongo/models/employeeModel.js";
 import { createEmployeeUseCases } from "../src/application/employee/employeeUseCases.js";
 
 const uri = process.env.MONGO_TEST_URI;
@@ -116,9 +118,10 @@ test("deleting an employee soft deletes every record about them, and only theirs
   const files = new MongoDocumentFileRepository();
   const applications = new MongoJobApplicationRepository();
   const notifications = new MongoNotificationRepository();
+  const tickets = new MongoTicketRepository();
   const useCases = createEmployeeUseCases({
     ...repositories,
-    employeeRecords: [shifts, documents, files, applications, notifications],
+    employeeRecords: [shifts, documents, files, applications, notifications, tickets],
   });
   const { employeeRepository, leaveBalanceRepository, emergencyContactRepository } = repositories;
 
@@ -135,12 +138,17 @@ test("deleting an employee soft deletes every record about them, and only theirs
     await files.save({ employeeId, name: "a.pdf", contentType: "application/pdf", size: 4, data: Buffer.from("%PDF") });
     await applications.create({ employeeId, jobId, resumeLink: "https://example.com/cv" });
     await notifications.create({ recipientEmployeeId: employeeId, title: "Hello" });
+    await tickets.create({ employeeId, description: "Help" });
     return balance;
   };
   const balance = await give(mistake.id);
   await give(other.id);
+  const ticketsOf = async (employeeId) => (await EmployeeModel.findById(employeeId).populate("tickets")).tickets;
+  assert.deepEqual((await ticketsOf(other.id)).map((ticket) => ticket.description), ["Help"]);
 
   await useCases.deleteEmployee(mistake.id);
+  assert.deepEqual(await tickets.findByEmployeeId(mistake.id), []);
+  assert.equal((await tickets.findAll()).length, 1, "only the other employee's ticket is listed");
 
   assert.deepEqual(await leaveBalanceRepository.findByEmployeeId(mistake.id), []);
   assert.equal(await leaveBalanceRepository.findById(balance.id), null);
@@ -164,6 +172,7 @@ test("deleting an employee soft deletes every record about them, and only theirs
     ["documentfiles", "employeeId"],
     ["jobapplications", "employeeId"],
     ["notifications", "recipientEmployeeId"],
+    ["tickets", "employeeId"],
   ];
   for (const [collection, field] of collections) {
     const mine = await stored(collection, { [field]: new mongoose.Types.ObjectId(mistake.id) });

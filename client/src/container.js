@@ -34,6 +34,7 @@ import { HttpPayrollRepository } from "./infrastructure/repositories/HttpPayroll
 import { HttpNotificationRepository } from "./infrastructure/repositories/HttpNotificationRepository";
 import { subscribeToNotifications } from "./infrastructure/realtime/notificationSocket";
 import { employeeTokenStorage } from "./infrastructure/storage/employeeTokenStorage";
+import { HttpTicketRepository } from "./infrastructure/repositories/HttpTicketRepository";
 
 export { setSessionExpiredHandler } from "./infrastructure/http/apiClient";
 export { setEmployeeSessionExpiredHandler } from "./infrastructure/repositories/HttpEmployeePortalRepository";
@@ -135,3 +136,9 @@ export const notificationUseCases = {
 };
 
 export const leaveRequestUseCases = createLeaveRequestUseCases(new HttpLeaveRequestRepository());
+
+const ticketRepository = new HttpTicketRepository();
+export const ticketUseCases = {
+  list: () => ticketRepository.getAll(),
+  updateStatus: (id, status) => ticketRepository.updateStatus(id, status),
+};

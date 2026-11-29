@@ -27,6 +27,7 @@ import {
   employeeDocumentUseCases,
   documentChecklistUseCases,
   offboardingUseCases,
+  ticketUseCases,
 } from "../container";
 import { allows } from "../domain/role/access";
 
@@ -335,6 +336,18 @@ export const usePayroll = ({ from, to }) =>
     enabled: Boolean(from && to && from <= to),
     placeholderData: keepPreviousData,
   });
+
+/** Every ticket employees have sent to HR, newest first. */
+export const useTickets = () => useQuery({ queryKey: ["tickets"], queryFn: ticketUseCases.list });
+
+/** Moves a ticket to a new status: mutate({ id, status }). */
+export const useUpdateTicketStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }) => ticketUseCases.updateStatus(id, status),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tickets"] }),
+  });
+};
 
 /** Today's headcount for the dashboard: total, present and absent (on approved leave). */
 export const useDashboardSummary = () =>
