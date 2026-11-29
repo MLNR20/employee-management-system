@@ -1,8 +1,9 @@
 # Employee Management System
 
-A full-stack HR system: an **administrator back office** (employees, departments, leave, attendance,
-payroll, inventory, onboarding and offboarding documents, roles and permissions, audit log) and a separate
-**employee portal** (profile, attendance, leave requests, borrowed equipment, job openings, HR tickets).
+A full-stack HR system: an **administrator back office** (employees, departments, leave, attendance and
+shifts, payroll, inventory, onboarding and offboarding documents, HR tickets, roles and permissions, audit
+log) and a separate **employee portal** (profile, attendance, leave requests, borrowed equipment, HR
+tickets). The API also serves job openings and applications, which the client has no screens for.
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
@@ -66,10 +67,11 @@ existing install does not grant these by itself:** tick them under Permissions (
   equipment or offboarding history cannot be deleted. Records orphaned by earlier deletions are not
   cleaned up.
 - **Soft delete:** employees, and their documents, files, shift schedule, job applications, notifications,
-  leave balances, emergency contacts and tickets, are never erased. Deleting one sets `deletedAt`, and the app then
-  behaves as if it were gone. There is no restore screen: clear `deletedAt` in the database. Other things
-  (departments, attendance, inventory and so on) are still deleted outright. At start-up the server
-  replaces the older unique indexes, so a deleted record does not block a new one with the same email.
+  leave balances, emergency contacts and tickets, are never erased. Employment types and work shifts are
+  kept the same way. Deleting one sets `deletedAt`, and the app then behaves as if it were gone. There is
+  no restore screen: it takes an edit in the database. Other things (departments, attendance, inventory and
+  so on) are still deleted outright. At start-up the server replaces the older unique indexes, so a deleted
+  record does not block a new one with the same email.
 
   To run the database tests, name an empty throwaway database starting with `ems_test_` (it is dropped
   afterwards): `$env:MONGO_TEST_URI = "mongodb://127.0.0.1:27017/ems_test_local"`, then `npm test`.
@@ -94,7 +96,9 @@ docker compose up --build
 ```
 
 The client is on <http://localhost:3000>, the API on <http://localhost:8080> (port 3002 inside the
-container) and MongoDB on 27017. The compose file holds throwaway development secrets: do not reuse them.
+container) and MongoDB on 27017. On an empty database the server creates a first administrator from
+`USERNAME` and `PASSWORD` in `docker-compose.yml`. The compose file holds throwaway development secrets:
+do not reuse them.
 
 ### Without Docker
 
@@ -117,16 +121,26 @@ npm start                   # app on http://localhost:3000
 The client defaults to `http://localhost:8080` (the Docker port), so set `REACT_APP_API_URL` when you run
 the API directly.
 
+### Signing in
+
+| Who | Address | Account |
+| --- | --- | --- |
+| Administrator | <http://localhost:3000/login> | The first administrator (see [Configuration](#configuration)) or a seeded one, by username |
+| Employee | <http://localhost:3000/employee/login> | An employee's email and the portal password an administrator set on the Add or Edit Employee screen |
+
 ### Sample data
 
-Run these from the `server` folder with `MONGO_URI` set. Each is safe to run again.
+Run these from the `server` folder, with `MONGO_URI` in the environment or in `server/.env`. Each is safe
+to run again. Run `seed.js` first: leave approvals and pay rates are recorded against its administrator.
 
 | Script | Creates |
 | --- | --- |
-| `node scripts/seed.js` | Development administrator accounts and their roles (see `src/domain/role/defaultAccounts.js`) |
-| `node scripts/seedEmployees.js` | 100 sample employees across the departments (no portal passwords) |
-| `node scripts/seedLeaves.js` | Leave types, balances and filed leave |
-| `node scripts/seedPayroll.js` | An hourly rate and daily time records for one portal user, to fill the payroll periods |
+| `node scripts/seed.js` | Two development administrator accounts and their roles (see `src/domain/role/defaultAccounts.js`) |
+| `node scripts/seedDepartments.js` | The four standard departments, adding any that are missing (no positions) |
+| `node scripts/seedSampleOrganization.js` | 50 more sample departments with two positions each (100 positions) |
+| `node scripts/seedEmployees.js` | 100 sample employees across the four standard departments (no portal passwords) |
+| `node scripts/seedLeaves.js` | Leave types, balances and filed leave for the employees (adds three if there are none) |
+| `node scripts/seedPayroll.js` | An hourly rate and time records from 1 October to 22 November 2026 for the employee `user@gallium31.com`, who must already exist |
 | `node scripts/seedInventory.js` | 20 inventory items |
 
 The server itself creates the standard departments, positions and document checklists at start-up when
@@ -137,13 +151,17 @@ The seeded accounts have well-known passwords. Never seed a database that real p
 ## Configuration
 
 All server settings are environment variables, read in `server/src/infrastructure/config/config.js`.
-`server/.env.example` lists them. The important ones:
+`server/.env.example` lists most of them, but not the first administrator or the token lifetimes. The
+important ones:
 
 | Variable | Purpose |
 | --- | --- |
 | `MONGO_URI` | MongoDB connection string (required) |
+| `PORT` | API port (default 3002) |
 | `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `EMPLOYEE_JWT_SECRET` | Token signing secrets, three different random values. There are no defaults: see below |
-| `USERNAME`, `PASSWORD`, `FIRST_NAME`, `LAST_NAME`, `EMAIL` | First administrator, created with full access when the database has none |
+| `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `EMPLOYEE_TOKEN_TTL` | How long sign-ins last (defaults `15m`, `7d`, `8h`) |
+| `USERNAME`, `PASSWORD`, `FIRST_NAME`, `LAST_NAME`, `EMAIL` | First administrator, created with full access when the database has none and all five are set |
+| `DOCUMENT_MAX_*` | Upload limits for document files (see the table above) |
 | `CORS_ORIGINS` | Browser origins allowed to call the API (comma-separated; empty allows any) |
 | `TRUST_PROXY` | Number of reverse proxies in front of the API (Render: 1) |
 | `RATE_LIMIT_*`, `AUTH_RATE_LIMIT_*` | Per-IP limits: general API, and the stricter one for sign-in |
@@ -204,9 +222,12 @@ container.js      Wires it together: builds each repository and use case and exp
 How a request flows, for example `GET /inventory`:
 
 1. `index.js` creates the app with `createApp(useCases)` and attaches Socket.IO to the same HTTP server.
-2. `app.js` runs the middleware in order: CORS, rate limiting, JSON body parser, audit logging.
-3. The route (`routes/inventoryRoutes.js`) runs `requireAuth`, which verifies the access token.
-4. It calls a use case (`inventoryUseCases`), which validates input and calls the repository.
+2. `app.js` runs the middleware in order: CORS, rate limiting, JSON body parser, audit logging,
+   permission policy.
+3. The permission policy runs `requireAuth`, which verifies the access token, and checks that it grants
+   `inventory:view`.
+4. The route (`routes/inventoryRoutes.js`) calls a use case (`inventoryUseCases`), which calls the
+   repository. Use cases that write also validate their input.
 5. `MongoInventoryRepository` queries MongoDB through `ItemModel`.
 6. Errors thrown anywhere (`NotFoundError`, `ValidationError`, `ForbiddenError`) reach `errorHandler`, which turns
    them into the right HTTP status.
@@ -231,13 +252,15 @@ Things worth knowing:
 
 ```
 domain/           Entities and validation rules shared by forms and tests.
+validation/       Name and phone number rules.
 application/      Use cases the UI calls (auth, employees, departments, leave).
 infrastructure/   Everything that touches the outside: http/ (axios client, HttpRepository), repositories/,
                   realtime/ (Socket.IO), storage/ (tokens), export/ (CSV and PDF), config/.
 hooks/            TanStack Query hooks (createCrudHooks, useEntities), server-side table state, notifications.
 resources/        One config per list screen: its columns, hooks and extra row buttons.
 components/       Shared UI: DataTable, PageLayout, charts, sidebar, forms.
-pages/            Screens: dashboard, employee CRUD, payroll, roles, documents, and the employee portal.
+pages/            Screens: sign-in, dashboard, employee CRUD, offboarding, payroll, HR tickets, roles,
+                  administrators, documents, and the employee portal.
 context/          Sign-in state for administrators and employees.
 container.js      Wires repositories to use cases.
 ```
@@ -251,7 +274,10 @@ buttons. `resources/index.js` lists them all, and from that list:
 - `ResourceListPage` renders the table with Add, Edit and Delete,
 - `DataTable` handles server-side search, sort and paging.
 
-Adding a simple new screen is therefore a new resource file plus its server routes.
+Adding a simple new screen is therefore a new resource file, listed in `resources/index.js`, plus its server
+side: the routes, mounted in `app.js`; a permission module in `server/src/domain/role/permissions.js`; and
+rules in `permissionPolicy.js`, with the new path added to its `GUARDED` list. Without that entry, a route
+you forget to give a rule is not refused.
 
 ## Tests and CI
 
