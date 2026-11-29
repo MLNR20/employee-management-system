@@ -8,7 +8,7 @@ import EmergencyContactFields from "../../components/EmergencyContactFields";
 import { newContactRow, validateContactRows } from "../../domain/employee/emergencyContactRules";
 import PortalPasswordField, { validatePortalPassword } from "../../components/PortalPasswordField";
 import { validateGovernmentIds } from "../../domain/employee/governmentIds";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { validatePersonName } from "../../validation/personName";
 import ManagerSelect from "../../components/ManagerSelect";
 import { DepartmentSelect, PositionSelect } from "../../components/DepartmentPositionSelect";
@@ -30,6 +30,8 @@ export default function Add_Employees() {
   const [managerId, setManagerId] = useState("");
   const [employmentTypeId, setEmploymentTypeId] = useState("");
   const navigate = useNavigate();
+  // The list this view was opened from, to go back to after saving.
+  const returnTo = useLocation().state?.from ?? "/employees";
   const createEmployee = useCreateEmployee();
   const saveContacts = useSaveEmergencyContacts();
 
@@ -134,7 +136,7 @@ export default function Add_Employees() {
               confirmButtonText: "OK",
             }).then(() => {
               if (result.isConfirmed) {
-                navigate("/employees/");
+                navigate(returnTo);
               }
             });
           })

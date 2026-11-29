@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
 import DataTable from "../datatable/DataTable";
@@ -14,9 +14,15 @@ const noHook = () => null;
  * Add button, plus Edit and Delete per row when the resource supports them
  * (it has a useUpdate / useRemove hook). A resource can add its own row buttons
  * with rowActions(row), e.g. Approve/Reject for leave requests.
+ *
+ * copy shows the resource's second list (resource.listCopy): its own title, with the Add button
+ * between the title and the table instead of beside the title.
  */
-export default function ResourceListPage({ resource }) {
-  const { title, singular, basePath, hooks } = resource;
+export default function ResourceListPage({ resource, copy = false }) {
+  const { singular, basePath, hooks } = resource;
+  const title = copy ? resource.listCopy.title : resource.title;
+  // The add and edit views return to the list they were opened from.
+  const { pathname } = useLocation();
   const table = useServerTable();
   const { data: page, isLoading, isFetching, isPlaceholderData, error } = hooks.usePage(table.params);
   const remove = (hooks.useRemove ?? noHook)();
@@ -70,6 +76,7 @@ export default function ResourceListPage({ resource }) {
                 {canEdit && (
                   <Link
                     to={`${basePath}/edit/${row.id}`}
+                    state={{ from: pathname }}
                     className="focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5"
                   >
                     Edit
@@ -82,20 +89,19 @@ export default function ResourceListPage({ resource }) {
       : []),
   ];
 
-  return (
-    <PageLayout
-      title={title}
-      actions={
-        canCreate && (
-          <Link
-            to={`${basePath}/add`}
-            className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5"
-          >
-            {resource.addLabel ?? `Add ${singular}`}
-          </Link>
-        )
-      }
+  const addButton = canCreate && (
+    <Link
+      to={`${basePath}/add`}
+      state={{ from: pathname }}
+      className="inline-block text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5"
     >
+      {resource.addLabel ?? `Add ${singular}`}
+    </Link>
+  );
+
+  return (
+    <PageLayout title={title} actions={!copy && addButton}>
+      {copy && addButton && <div className="mb-6">{addButton}</div>}
       <DataTable
         columns={columns}
         data={page?.items ?? []}

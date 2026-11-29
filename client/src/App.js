@@ -13,6 +13,7 @@ import EmployeeTickets from './pages/employee/tickets';
 import HrTickets from './pages/tickets/tickets';
 import Dashboard from './pages/dashboard';
 import ViewEmployees from "./pages/crud/view_employees";
+import EmployeeList from "./pages/crud/employee_list";
 import AddEmployees from "./pages/crud/add_employees";
 import EditEmployees from "./pages/crud/edit_employees";
 import RolePermissions from './pages/roles/permissions';
@@ -66,6 +67,7 @@ function App() {
             <Route path="/offboarding" element={guard("offboarding", <Offboarding />, "employees:view")} />
             <Route path="/payroll" element={guard("payroll", <Payroll />, "salary-rates:view")} />
             <Route path="/employees" element={guard("employees", <ViewEmployees />, "employees:view")} />
+            <Route path="/employee-list" element={guard("employee-list", <EmployeeList />, "employees:view")} />
             <Route path="/employees/add" element={guard("employees-add", <AddEmployees />, "employees:create")} />
             <Route path="/employees/edit/:id" element={guard("employees-edit", <EditEmployees />, "employees:edit")} />
             <Route path="/administrators" element={guard("administrators", <Administrators />, "role-assignments:create")} />
@@ -77,6 +79,16 @@ function App() {
                 path={resource.basePath}
                 element={guard(`${resource.key}-list`, <ResourceListPage resource={resource} />, resourceAccess(resource).view)}
               />,
+              // A second list of the same records, with the Add button above the table.
+              ...(resource.listCopy
+                ? [
+                    <Route
+                      key={`${resource.key}-copy`}
+                      path={resource.listCopy.path}
+                      element={guard(`${resource.key}-copy`, <ResourceListPage resource={resource} copy />, resourceAccess(resource).view)}
+                    />,
+                  ]
+                : []),
               // Read-only resources (no useCreate hook) get no add route either.
               ...(resource.hooks.useCreate
                 ? [

@@ -15,6 +15,7 @@ export const positionResource = {
   title: "Positions",
   singular: "Position",
   basePath: "/positions",
+  listCopy: { path: "/position-list", title: "Position List" },
   // Positions are organization settings: they share the Departments permissions.
   access: {
     view: "departments:view",

@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
 import FormBuilder from "../form/FormBuilder";
@@ -15,6 +15,8 @@ export default function ResourceFormPage({ resource }) {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  // The list this view was opened from, to go back to after saving or cancelling.
+  const returnTo = useLocation().state?.from ?? basePath;
 
   const { data: entity } = hooks.useOne(id);
   const create = hooks.useCreate();
@@ -30,7 +32,7 @@ export default function ResourceFormPage({ resource }) {
           text: `${singular} successfully ${isEdit ? "updated" : "added"}.`,
           icon: "success",
           confirmButtonColor: "#3F7D58",
-        }).then(() => navigate(basePath))
+        }).then(() => navigate(returnTo))
       )
       .catch((error) => {
         // An expired session is already redirected to /login by the API client.
@@ -46,7 +48,7 @@ export default function ResourceFormPage({ resource }) {
         onSubmit={save}
         isEditing={isEdit}
         isSubmitting={create.isPending || Boolean(update?.isPending)}
-        onCancel={() => navigate(basePath)}
+        onCancel={() => navigate(returnTo)}
       />
     </PageLayout>
   );
