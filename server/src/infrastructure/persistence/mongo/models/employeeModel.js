@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { createEntitySchema } from "./baseSchema.js";
 import { softDeletePlugin } from "./softDelete.js";
+import "./ticketModel.js"; // registers the model that the "tickets" virtual points to
 import { OffboardingStatus, RehireStatus, SeparationType } from "../../../../domain/employee/separationRules.js";
 
 // One offboarding. Written only by the offboarding use cases.
@@ -83,5 +84,7 @@ employeesSchema.plugin(softDeletePlugin);
 employeesSchema.index({ email: 1, deletedAt: 1 }, { unique: true });
 employeesSchema.index({ managerId: 1 });
 employeesSchema.index({ employmentTypeId: 1 });
+// The employee's tickets. Not stored here: each ticket holds the employeeId. Load with populate("tickets").
+employeesSchema.virtual("tickets", { ref: "tickets", localField: "_id", foreignField: "employeeId" });
 
 export const EmployeeModel = mongoose.model("employees", employeesSchema);
