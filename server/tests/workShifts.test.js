@@ -107,6 +107,55 @@ test("bad shifts are rejected", async () => {
   await call("DELETE", `/work-shifts/${night.body._id}`);
 });
 
+test("a shift gets a GUID and its scheduled work hours are computed", async () => {
+  const created = await call("POST", "/work-shifts/", { ...day, shiftId: "forged", scheduledWorkHours: 99 });
+  assert.match(created.body.shiftId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(created.body.scheduledWorkHours, 8, "9 hours less 60 minutes of lunch");
+
+  const id = created.body._id;
+  await call("PUT", `/work-shifts/${id}`, { endTime: "17:30", shiftId: "forged" });
+  const updated = (await call("GET", `/work-shifts/${id}`)).body;
+  assert.equal(updated.scheduledWorkHours, 8.5);
+  assert.equal(updated.shiftId, created.body.shiftId, "the GUID never changes");
+
+  const night = await call("POST", "/work-shifts/", { name: "Night", startTime: "22:00", endTime: "06:00" });
+  assert.equal(night.body.scheduledWorkHours, 7, "counted into the next day");
+
+  for (const shift of [created, night]) await call("DELETE", `/work-shifts/${shift.body._id}`);
+});
+
+test("split shifts", async () => {
+  const split = { name: "Split", startTime: "06:00", endTime: "10:00", isSplitShift: true, splitStartTime: "15:00", splitEndTime: "19:00" };
+  const created = await call("POST", "/work-shifts/", split);
+  assert.equal(created.status, 200);
+  assert.equal(created.body.lunchMinutes, 0, "the gap is the break");
+  assert.equal(created.body.scheduledWorkHours, 8);
+
+  const overnight = await call("POST", "/work-shifts/", { ...split, name: "Late Split", startTime: "18:00", endTime: "22:00", splitStartTime: "01:00", splitEndTime: "05:00", lunchMinutes: 30 });
+  assert.equal(overnight.body.scheduledWorkHours, 7.5);
+
+  const post = (changes) => call("POST", "/work-shifts/", { ...split, name: "Bad", ...changes });
+  assert.equal((await post({ splitStartTime: undefined })).status, 400, "second start missing");
+  assert.equal((await post({ splitStartTime: "3pm" })).status, 400);
+  assert.equal((await post({ splitStartTime: "09:00" })).status, 400, "overlaps the first part");
+  assert.equal((await post({ splitStartTime: "10:00" })).status, 400, "no gap");
+  assert.equal((await post({ splitEndTime: "07:00" })).status, 400, "runs back into the first part");
+  assert.equal((await post({ isSplitShift: "yes" })).status, 400);
+  assert.equal((await post({ isSplitShift: undefined })).status, 400, "split times without the flag");
+
+  // The second part makes a different schedule; the same one under another name does not.
+  assert.equal((await call("POST", "/work-shifts/", { ...split, name: "Copy" })).status, 409);
+
+  const id = created.body._id;
+  assert.equal((await call("PUT", `/work-shifts/${id}`, { isSplitShift: false })).status, 200);
+  const single = (await call("GET", `/work-shifts/${id}`)).body;
+  assert.equal(single.splitStartTime, null);
+  assert.equal(single.splitEndTime, null);
+  assert.equal(single.scheduledWorkHours, 4);
+
+  for (const shift of [created, overnight]) await call("DELETE", `/work-shifts/${shift.body._id}`);
+});
+
 test("every shift is unique by name and by schedule", async () => {
   const first = await call("POST", "/work-shifts/", day);
   assert.equal(first.status, 200);

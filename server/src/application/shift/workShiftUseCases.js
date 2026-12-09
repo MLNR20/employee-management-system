@@ -2,7 +2,17 @@ import { createCrudUseCases } from "../shared/crudUseCases.js";
 import { DuplicateShiftError, NotFoundError } from "../../domain/errors.js";
 import { assertValidShift, pickShiftFields, scheduleKey } from "../../domain/shift/shiftRules.js";
 
-const FIELDS = ["name", "startTime", "endTime", "lunchMinutes", "graceMinutes", "workDays"];
+const FIELDS = [
+  "name",
+  "startTime",
+  "endTime",
+  "isSplitShift",
+  "splitStartTime",
+  "splitEndTime",
+  "lunchMinutes",
+  "graceMinutes",
+  "workDays",
+];
 
 /**
  * Work shifts. Every shift is unique: no two live shifts share a name (ignoring case) or the same

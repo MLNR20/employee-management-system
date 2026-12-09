@@ -10,9 +10,13 @@ import { toBaseProps } from "./models/baseSchema.js";
 const toWorkShift = (doc) =>
   new WorkShift({
     ...toBaseProps(doc),
+    shiftId: doc.shiftId ?? null, // null rather than a made-up GUID for shifts saved before it existed
     name: doc.name,
     startTime: doc.startTime,
     endTime: doc.endTime,
+    isSplitShift: doc.isSplitShift ?? false,
+    splitStartTime: doc.splitStartTime ?? null,
+    splitEndTime: doc.splitEndTime ?? null,
     lunchMinutes: doc.lunchMinutes,
     graceMinutes: doc.graceMinutes,
     workDays: [...(doc.workDays ?? [])],

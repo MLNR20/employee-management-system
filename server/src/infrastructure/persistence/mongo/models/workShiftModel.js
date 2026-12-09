@@ -1,11 +1,16 @@
+import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { createEntitySchema } from "./baseSchema.js";
 import { softDeletePlugin } from "./softDelete.js";
 
 const workShiftsSchema = createEntitySchema({
+  shiftId: { type: String, default: () => randomUUID(), immutable: true }, // GUID
   name: { type: String, required: true, trim: true },
   startTime: { type: String, required: true }, // "HH:MM", workplace local time
   endTime: { type: String, required: true },
+  isSplitShift: { type: Boolean, default: false },
+  splitStartTime: { type: String, default: null }, // second part of a split shift
+  splitEndTime: { type: String, default: null },
   lunchMinutes: { type: Number, default: 60, min: 0, max: 240 },
   graceMinutes: { type: Number, default: 0, min: 0, max: 120 },
   workDays: { type: [Number], default: [1, 2, 3, 4, 5] }, // 0 = Sunday ... 6 = Saturday
@@ -17,6 +22,7 @@ const workShiftsSchema = createEntitySchema({
   scheduleKey: { type: String },
 });
 
+workShiftsSchema.index({ shiftId: 1 }, { unique: true, sparse: true }); // sparse: older shifts have none
 workShiftsSchema.index({ nameKey: 1 }, { unique: true, sparse: true });
 workShiftsSchema.index({ scheduleKey: 1 }, { unique: true, sparse: true });
 
