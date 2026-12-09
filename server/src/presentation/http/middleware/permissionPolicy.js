@@ -22,6 +22,7 @@ export const GUARDED = [
   "/employee-documents",
   "/employees",
   "/employment-types",
+  "/holidays",
   "/inventory",
   "/job-applications",
   "/jobs",
@@ -163,6 +164,9 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   crud("/attendance", "attendance");
   crud("/work-shifts", "work-shifts", ["shift-assignments:view", "attendance:view"]);
   allow("get", "/shift-assignments/employee/:employeeId", "shift-assignments:view");
+  allow("get", "/shift-assignments/:id/hours", "attendance:view"); // it reports attendance
+  // The holiday calendar has no module of its own: it is part of keeping time.
+  crud("/holidays", "attendance", ["shift-assignments:view"]);
   resource("/shift-assignments", {
     view: ["shift-assignments:view"],
     create: ["shift-assignments:create"],

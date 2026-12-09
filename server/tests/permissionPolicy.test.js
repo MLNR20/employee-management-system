@@ -13,6 +13,7 @@ import { DEFAULT_ACCOUNTS } from "../src/domain/role/defaultAccounts.js";
 import { InvalidTokenError } from "../src/domain/errors.js";
 import { createAdminRouter } from "../src/presentation/http/routes/adminRoutes.js";
 import { createEmployeeRouter } from "../src/presentation/http/routes/employeeRoutes.js";
+import { createHolidayRouter } from "../src/presentation/http/routes/holidayRoutes.js";
 import { createOffboardingRouter } from "../src/presentation/http/routes/offboardingRoutes.js";
 import { createEmergencyContactRouter } from "../src/presentation/http/routes/emergencyContactRoutes.js";
 import { createDepartmentRouter } from "../src/presentation/http/routes/departmentRoutes.js";
@@ -206,6 +207,7 @@ test("every administrator route the routers serve has a rule", async () => {
     ["/jobs", createJobRouter],
     ["/job-applications", createJobApplicationRouter],
     ["/tickets", createTicketRouter],
+    ["/holidays", createHolidayRouter],
   ];
   assert.deepEqual(routers.map(([prefix]) => prefix).sort(), [...GUARDED].sort(), "every guarded group is checked");
 

@@ -3,10 +3,10 @@ import { InvalidStateError, NotFoundError, ValidationError } from "../../domain/
 import { localDay, lateMinutesFor } from "../../domain/attendance/localTime.js";
 import {
   assertValidAttendance,
-  computeHoursWorked,
   hourlyRateFromSalary,
   pickAttendanceFields,
 } from "../../domain/attendance/attendanceRules.js";
+import { computeHoursWorked } from "../../domain/attendance/hourComputationService.js";
 
 const TIME_FIELDS = ["employeeId", "timeIn", "lunchOut", "lunchIn", "timeOut", "hourlyRate"];
 const RECENT_RECORDS = 14; // how many past days an employee sees in the portal

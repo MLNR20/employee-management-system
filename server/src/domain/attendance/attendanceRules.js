@@ -1,12 +1,13 @@
 import { ValidationError } from "../errors.js";
 import { isMissing, pickFields } from "../pickFields.js";
 import { localDay } from "./localTime.js";
+import { computeHoursWorked } from "./hourComputationService.js";
+
+export { computeHoursWorked };
 
 const TIME_FIELDS = ["timeIn", "lunchOut", "lunchIn", "timeOut"];
 // hourlyRate, shiftId and lateMinutes are never taken from a request: the use cases work them out and pass them in.
 const ALLOWED = ["employeeId", ...TIME_FIELDS, "hourlyRate", "shiftId", "lateMinutes", "isActive"];
-
-const MS_PER_HOUR = 60 * 60 * 1000;
 
 // The employee record holds a monthly salary, not an hourly rate. When no rate is given at time in,
 // the rate is worked out from the salary: 22 working days a month, 8 hours a day.
@@ -22,16 +23,6 @@ export function hourlyRateFromSalary(salary) {
   const monthly = Number(salary);
   if (isMissing(salary) || Number.isNaN(monthly) || monthly < 0) return null;
   return round2(monthly / WORKING_DAYS_PER_MONTH / WORKING_HOURS_PER_DAY);
-}
-
-/** Hours between time in and time out, less the lunch break. Null while still timed in. */
-export function computeHoursWorked({ timeIn, lunchOut, lunchIn, timeOut }) {
-  if (isMissing(timeIn) || isMissing(timeOut)) return null;
-
-  let ms = new Date(timeOut) - new Date(timeIn);
-  if (!isMissing(lunchOut) && !isMissing(lunchIn)) ms -= new Date(lunchIn) - new Date(lunchOut);
-
-  return round2(ms / MS_PER_HOUR);
 }
 
 /**

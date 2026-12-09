@@ -52,6 +52,8 @@ import { createJobUseCases } from "./application/job/jobUseCases.js";
 import { createJobApplicationUseCases } from "./application/job/jobApplicationUseCases.js";
 import { MongoJobRepository } from "./infrastructure/persistence/mongo/MongoJobRepository.js";
 import { MongoJobApplicationRepository } from "./infrastructure/persistence/mongo/MongoJobApplicationRepository.js";
+import { createHolidayUseCases } from "./application/holiday/holidayUseCases.js";
+import { MongoHolidayRepository } from "./infrastructure/persistence/mongo/MongoHolidayRepository.js";
 import { createWorkShiftUseCases } from "./application/shift/workShiftUseCases.js";
 import { createShiftAssignmentUseCases } from "./application/shift/shiftAssignmentUseCases.js";
 import { MongoWorkShiftRepository, MongoShiftAssignmentRepository } from "./infrastructure/persistence/mongo/MongoShiftRepositories.js";
@@ -117,14 +119,19 @@ const utcOffsetMinutes = config.WORK_UTC_OFFSET_MINUTES;
 
 export const workShiftUseCases = createWorkShiftUseCases({ workShiftRepository });
 
+const attendanceRepository = new MongoAttendanceRepository();
+const holidayRepository = new MongoHolidayRepository();
+
+export const holidayUseCases = createHolidayUseCases({ holidayRepository });
+
 export const shiftAssignmentUseCases = createShiftAssignmentUseCases({
   shiftAssignmentRepository,
   workShiftRepository,
   employeeRepository,
+  attendanceRepository,
+  holidayRepository,
   utcOffsetMinutes,
 });
-
-const attendanceRepository = new MongoAttendanceRepository();
 
 export const attendanceUseCases = createAttendanceUseCases({
   attendanceRepository,

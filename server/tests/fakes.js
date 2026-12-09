@@ -1,3 +1,5 @@
+import { Holiday } from "../src/domain/holiday/Holiday.js";
+import { InvalidStateError } from "../src/domain/errors.js";
 // In-memory implementations of the domain contracts, for tests.
 import { Repository } from "../src/domain/Repository.js";
 import { AdministratorRepository } from "../src/domain/administrator/AdministratorRepository.js";
@@ -666,6 +668,7 @@ export class InMemoryShiftAssignmentRepository extends InMemoryRepository {
   async findByEmployeeId(employeeId) {
     return [...this.items.values()]
       .filter((a) => a.employeeId === employeeId)
+      .reverse() // ties: newest first, as the real repository sorts them
       .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
   }
 
@@ -768,5 +771,15 @@ export class InMemoryEmployeeDocumentRepository extends InMemoryRepository {
 
   async existsForRequirement(requirementId) {
     return [...this.items.values()].some((d) => d.requirementId === requirementId);
+  }
+}
+
+export class InMemoryHolidayRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new Holiday(props), [["date"]], () => new InvalidStateError("A holiday is already set for that date"));
+  }
+
+  async findBetween(from, to) {
+    return [...this.items.values()].filter((h) => h.date >= from && h.date <= to);
   }
 }

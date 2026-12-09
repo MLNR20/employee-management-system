@@ -33,6 +33,10 @@ export const createShiftAssignmentRouter = ({ shiftAssignmentUseCases, requireAu
     res.status(200).json({ count: assignments.length, data: assignments.map(toDto) });
   });
 
+  router.get("/:id/hours", async (req, res) => {
+    res.status(200).json(toDto(await shiftAssignmentUseCases.assignmentHours(req.params.id)));
+  });
+
   router.post("/", async (req, res) => {
     const assignment = await shiftAssignmentUseCases.assignShift(req.body ?? {}, req.user.id);
     res.status(200).json(toDto(assignment));
