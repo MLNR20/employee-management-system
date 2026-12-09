@@ -21,7 +21,8 @@ const sectionKeys = [
   { label: "Leave Management", keys: ["leave-requests", "leave-balances", "leave-types"] },
   { label: "Time & Pay", keys: ["attendance", "salary-rates", "payroll-deductions"] },
   { label: "Assets", keys: ["inventory"] },
-  { label: "Onboarding", keys: ["document-requirements", "work-shifts", "shift-assignments"] },
+  { label: "Shift Management", keys: ["work-shifts", "shift-assignments", "holidays"] },
+  { label: "Onboarding", keys: ["document-requirements"] },
   { label: "Administration", keys: ["audit-logs"] },
 ];
 
@@ -53,6 +54,15 @@ organization?.items.push(
 // Payroll is a page of its own (not a resource list), HR only like the salary rates it is built from.
 const timeAndPay = sections.find((section) => section.label === "Time & Pay");
 timeAndPay?.items.push({ to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" });
+
+// The shift planner is a page of its own (not a resource list), so it leads the Shift Management section.
+const shiftManagement = sections.find((section) => section.label === "Shift Management");
+shiftManagement?.items.unshift({
+  to: "/shift-planner",
+  label: "Shift Planner",
+  icon: "clock",
+  permission: "shift-assignments:view",
+});
 
 // The per-employee document checklist is a page of its own, so it leads the Onboarding section.
 const onboarding = sections.find((section) => section.label === "Onboarding");

@@ -14,6 +14,7 @@
 //   options?:   [{ value, label }]                 for "select" and "checkboxes" (which holds an array of the chosen values)
 //   optionsFrom?: { useList, value(item), label(item) }   for "select", loaded from another resource
 //   wide?:      span both columns
+//   showWhen?:  (allValues) => boolean   a hidden field is neither drawn nor checked
 // }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,7 +39,7 @@ export function validateFields(fields, values) {
   const errors = {};
 
   for (const field of fields) {
-    if (field.type === "checkbox") continue;
+    if (field.type === "checkbox" || (field.showWhen && !field.showWhen(values))) continue;
 
     const raw = values[field.name];
     const label = field.label ?? field.name;

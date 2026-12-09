@@ -10,7 +10,9 @@ import { HttpDocumentRepository } from "./infrastructure/repositories/HttpDocume
 import { downloadBlob } from "./infrastructure/export/download";
 import { HttpOffboardingRepository } from "./infrastructure/repositories/HttpOffboardingRepository";
 import { HttpAccountRepository } from "./infrastructure/repositories/HttpAccountRepository";
-import { WorkShift, ShiftAssignment } from "./domain/shift/WorkShift";
+import { WorkShift } from "./domain/shift/WorkShift";
+import { Holiday } from "./domain/holiday/Holiday";
+import { HttpShiftAssignmentRepository } from "./infrastructure/repositories/HttpShiftAssignmentRepository";
 import { DocumentRequirement, EmployeeDocument } from "./domain/document/Document";
 import { createAuthUseCases } from "./application/auth/authUseCases";
 import { createEmployeeUseCases } from "./application/employee/employeeUseCases";
@@ -67,7 +69,12 @@ export const permissionUseCases = {
 export const roleAssignmentUseCases = restCrud("role-assignments", RoleAssignment.fromApi);
 
 export const workShiftUseCases = restCrud("work-shifts", WorkShift.fromApi);
-export const shiftAssignmentUseCases = restCrud("shift-assignments", ShiftAssignment.fromApi);
+const shiftAssignmentRepository = new HttpShiftAssignmentRepository();
+export const shiftAssignmentUseCases = {
+  ...createCrudUseCases(shiftAssignmentRepository),
+  hours: (id) => shiftAssignmentRepository.getHours(id),
+};
+export const holidayUseCases = restCrud("holidays", Holiday.fromApi);
 export const documentRequirementUseCases = restCrud("document-requirements", DocumentRequirement.fromApi);
 export const employeeDocumentUseCases = restCrud("employee-documents", EmployeeDocument.fromApi);
 

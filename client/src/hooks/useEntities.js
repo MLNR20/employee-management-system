@@ -23,6 +23,7 @@ import {
   permissionUseCases,
   workShiftUseCases,
   shiftAssignmentUseCases,
+  holidayUseCases,
   documentRequirementUseCases,
   employeeDocumentUseCases,
   documentChecklistUseCases,
@@ -172,6 +173,48 @@ export const {
   useCreate: useCreateShiftAssignment,
   useRemove: useRemoveShiftAssignment,
 } = createCrudHooks("shift-assignments", shiftAssignmentUseCases);
+
+/** One assignment with its hours worked, overtime and holiday work. Reloaded each time it is opened. */
+export const useShiftHours = (assignmentId) =>
+  useQuery({
+    queryKey: ["shift-assignments", "hours", assignmentId],
+    queryFn: () => shiftAssignmentUseCases.hours(assignmentId),
+    enabled: Boolean(assignmentId),
+    staleTime: 0,
+  });
+
+/**
+ * Puts several employees on one shift, one request at a time (to stay within the API's rate limit).
+ * Resolves to { assigned: [employeeId], failed: [{ employeeId, message }] }.
+ */
+export const useAssignShiftToMany = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ employeeIds, shiftId, effectiveFrom }) => {
+      const assigned = [];
+      const failed = [];
+      for (const employeeId of employeeIds) {
+        try {
+          await shiftAssignmentUseCases.add({ employeeId, shiftId, effectiveFrom });
+          assigned.push(employeeId);
+        } catch (error) {
+          failed.push({ employeeId, message: error.response?.data?.message ?? error.message });
+        }
+      }
+      return { assigned, failed };
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["shift-assignments"] }),
+  });
+};
+
+export const {
+  useList: useHolidays,
+  usePage: useHolidaysPage,
+  useOne: useHoliday,
+  useCreate: useCreateHoliday,
+  useUpdate: useUpdateHoliday,
+  useRemove: useRemoveHoliday,
+} = createCrudHooks("holidays", holidayUseCases);
 
 export const {
   useList: useDocumentRequirements,

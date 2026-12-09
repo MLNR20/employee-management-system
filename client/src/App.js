@@ -19,6 +19,7 @@ import EditEmployees from "./pages/crud/edit_employees";
 import RolePermissions from './pages/roles/permissions';
 import DocumentChecklist from './pages/documents/checklist';
 import Payroll from './pages/payroll/payroll';
+import ShiftPlanner from './pages/shifts/planner';
 import Offboarding from './pages/offboarding/offboarding';
 import Administrators from './pages/administrators/administrators';
 import Profile from './pages/account/profile';
@@ -65,6 +66,7 @@ function App() {
             <Route path="/permissions" element={guard("permissions", <RolePermissions />, "roles:view")} />
             <Route path="/documents/checklist" element={guard("checklist", <DocumentChecklist />, "documents:view")} />
             <Route path="/offboarding" element={guard("offboarding", <Offboarding />, "employees:view")} />
+            <Route path="/shift-planner" element={guard("shift-planner", <ShiftPlanner />, "shift-assignments:view")} />
             <Route path="/payroll" element={guard("payroll", <Payroll />, "salary-rates:view")} />
             <Route path="/employees" element={guard("employees", <ViewEmployees />, "employees:view")} />
             <Route path="/employee-list" element={guard("employee-list", <EmployeeList />, "employees:view")} />

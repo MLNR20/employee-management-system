@@ -18,16 +18,40 @@ export function describeDays(days = []) {
   return sorted.map((day) => WEEKDAYS[day]?.label).join(", ");
 }
 
-/** "08:00 – 17:00", or "22:00 – 06:00 (+1 day)" for a shift that runs overnight. */
-export const describeHours = ({ startTime, endTime }) =>
-  `${startTime} – ${endTime}${endTime < startTime ? " (+1 day)" : ""}`;
+// Non-breaking spaces: a narrow table wraps between the parts of a split shift, not inside one.
+const describePart = (start, end) => `${start} – ${end}${end < start ? " (+1 day)" : ""}`;
+
+/** "08:00 – 17:00", "22:00 – 06:00 (+1 day)" overnight, or both parts of a split shift. */
+export const describeHours = ({ startTime, endTime, isSplitShift, splitStartTime, splitEndTime }) =>
+  isSplitShift
+    ? `${describePart(startTime, endTime)}, ${describePart(splitStartTime, splitEndTime)}`
+    : describePart(startTime, endTime);
 
 export class WorkShift extends Entity {
-  constructor({ name, startTime, endTime, lunchMinutes, graceMinutes, workDays = [], deletedAt = null, ...base } = {}) {
+  constructor({
+    shiftId = null,
+    name,
+    startTime,
+    endTime,
+    isSplitShift = false,
+    splitStartTime = null,
+    splitEndTime = null,
+    scheduledWorkHours = null,
+    lunchMinutes,
+    graceMinutes,
+    workDays = [],
+    deletedAt = null,
+    ...base
+  } = {}) {
     super(base);
+    this.shiftId = shiftId;
     this.name = name;
     this.startTime = startTime;
     this.endTime = endTime;
+    this.isSplitShift = isSplitShift;
+    this.splitStartTime = splitStartTime;
+    this.splitEndTime = splitEndTime;
+    this.scheduledWorkHours = scheduledWorkHours; // worked out by the server
     this.lunchMinutes = lunchMinutes;
     this.graceMinutes = graceMinutes;
     this.workDays = workDays;
@@ -40,6 +64,11 @@ export class WorkShift extends Entity {
       name: raw.name,
       startTime: raw.startTime,
       endTime: raw.endTime,
+      shiftId: raw.shiftId ?? null,
+      isSplitShift: raw.isSplitShift ?? false,
+      splitStartTime: raw.splitStartTime ?? null,
+      splitEndTime: raw.splitEndTime ?? null,
+      scheduledWorkHours: raw.scheduledWorkHours ?? null,
       lunchMinutes: raw.lunchMinutes,
       graceMinutes: raw.graceMinutes,
       workDays: raw.workDays ?? [],
@@ -50,12 +79,25 @@ export class WorkShift extends Entity {
 
 /** Puts one employee on one shift from a day on ("YYYY-MM-DD"). */
 export class ShiftAssignment extends Entity {
-  constructor({ employeeId, shiftId, effectiveFrom, assignedBy, ...base } = {}) {
+  constructor({
+    employeeId,
+    shiftId,
+    effectiveFrom,
+    assignedBy,
+    hoursWorked = null,
+    overtimeHours = null,
+    days = null,
+    ...base
+  } = {}) {
     super(base);
     this.employeeId = employeeId;
     this.shiftId = shiftId;
     this.effectiveFrom = effectiveFrom;
     this.assignedBy = assignedBy;
+    // Filled in only by the hours report.
+    this.hoursWorked = hoursWorked;
+    this.overtimeHours = overtimeHours;
+    this.days = days;
   }
 
   static fromApi(raw = {}) {
@@ -65,6 +107,9 @@ export class ShiftAssignment extends Entity {
       shiftId: raw.shiftId,
       effectiveFrom: raw.effectiveFrom,
       assignedBy: raw.assignedBy,
+      hoursWorked: raw.hoursWorked ?? null,
+      overtimeHours: raw.overtimeHours ?? null,
+      days: raw.days ?? null,
     });
   }
 }

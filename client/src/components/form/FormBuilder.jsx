@@ -53,7 +53,7 @@ export default function FormBuilder({
 
   return (
     <form onSubmit={submit} className="grid gap-6 mb-6 md:grid-cols-2" noValidate>
-      {fields.map((field) => (
+      {fields.filter((field) => !field.showWhen || field.showWhen(values)).map((field) => (
         <div
           key={field.name}
           // Inline (not a utility class): the app's CSS is a prebuilt Flowbite file that lacks col-span.
