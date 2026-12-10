@@ -40,6 +40,7 @@ export const leaveTypeResource = {
   title: "Leave Types",
   singular: "Leave Type",
   basePath: "/leave-types",
+  modal: true,
   hooks: {
     useList: useLeaveTypes,
     usePage: useLeaveTypesPage,
@@ -75,6 +76,7 @@ export const leaveBalanceResource = {
   title: "Leave Balances",
   singular: "Leave Balance",
   basePath: "/leave-balances",
+  modal: true,
   hooks: {
     useList: useLeaveBalances,
     usePage: useLeaveBalancesPage,

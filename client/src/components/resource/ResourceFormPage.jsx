@@ -1,53 +1,20 @@
 import { useNavigate, useParams } from "react-router-dom";
-import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
-import FormBuilder from "../form/FormBuilder";
-
-const noHook = () => null;
+import ResourceForm from "./ResourceForm";
 
 /**
- * Add/edit page for any resource config (see src/resources). The same page
- * serves both: with an :id in the route it loads and updates, otherwise it
- * creates. The form itself is a FormBuilder driven by resource.fields.
+ * Add/edit page for any resource config (see src/resources). The same page serves both: with an :id
+ * in the route it loads and updates, otherwise it creates.
  */
 export default function ResourceFormPage({ resource }) {
-  const { singular, basePath, fields, hooks } = resource;
+  const { singular, basePath } = resource;
   const { id } = useParams();
-  const isEdit = Boolean(id);
   const navigate = useNavigate();
-
-  const { data: entity } = hooks.useOne(id);
-  const create = hooks.useCreate();
-  const update = (hooks.useUpdate ?? noHook)();
-
-  const save = (payload) => {
-    const request = isEdit ? update.mutateAsync({ id, data: payload }) : create.mutateAsync(payload);
-
-    return request
-      .then(() =>
-        Swal.fire({
-          title: "Success!",
-          text: `${singular} successfully ${isEdit ? "updated" : "added"}.`,
-          icon: "success",
-          confirmButtonColor: "#3F7D58",
-        }).then(() => navigate(basePath))
-      )
-      .catch((error) => {
-        // An expired session is already redirected to /login by the API client.
-        Swal.fire("Could not save", error.response?.data?.message ?? "Something went wrong.", "error");
-      });
-  };
+  const backToList = () => navigate(basePath);
 
   return (
-    <PageLayout title={`${isEdit ? "Edit" : "Add"} ${singular}`}>
-      <FormBuilder
-        fields={fields}
-        initialValues={entity}
-        onSubmit={save}
-        isEditing={isEdit}
-        isSubmitting={create.isPending || Boolean(update?.isPending)}
-        onCancel={() => navigate(basePath)}
-      />
+    <PageLayout title={`${id ? "Edit" : "Add"} ${singular}`}>
+      <ResourceForm resource={resource} id={id} onDone={backToList} onCancel={backToList} />
     </PageLayout>
   );
 }

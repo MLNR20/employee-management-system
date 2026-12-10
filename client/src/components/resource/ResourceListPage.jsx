@@ -1,25 +1,35 @@
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
 import DataTable from "../datatable/DataTable";
 import ResourceTabs from "./ResourceTabs";
+import ResourceFormModal from "./ResourceFormModal";
 import { useServerTable } from "../../hooks/useServerTable";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
 
 const noExtras = () => ({});
 const noHook = () => null;
+const addClass =
+  "text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5";
+const editClass =
+  "focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5";
 
 /**
  * List page for any resource config (see src/resources): a server-paginated DataTable with an
  * Add button, plus Edit and Delete per row when the resource supports them
  * (it has a useUpdate / useRemove hook). A resource can add its own row buttons
  * with rowActions(row), e.g. Approve/Reject for leave requests. Resources with a shared `group`
- * are shown as one screen with a tab for each.
+ * are shown as one screen with a tab for each. With `modal: true`, Add and Edit open a dialog over
+ * the list instead of leaving it.
  */
 export default function ResourceListPage({ resource }) {
   const { title, singular, basePath, hooks } = resource;
   const table = useServerTable();
+  // The open add/edit dialog: null when closed, { id } while open (no id when adding).
+  const [editor, setEditor] = useState(null);
+  const closeEditor = useCallback(() => setEditor(null), []);
   const { data: page, isLoading, isFetching, isPlaceholderData, error } = hooks.usePage(table.params);
   const remove = (hooks.useRemove ?? noHook)();
   const extras = (resource.useExtras ?? noExtras)(); // e.g. lookup lists for readable columns
@@ -48,6 +58,18 @@ export default function ResourceListPage({ resource }) {
       });
     });
 
+  // A dialog button for modal resources, a link to the add/edit page for the others.
+  const openButton = (target, to, className, label) =>
+    resource.modal ? (
+      <button type="button" className={className} onClick={() => setEditor(target)}>
+        {label}
+      </button>
+    ) : (
+      <Link to={to} className={className}>
+        {label}
+      </Link>
+    );
+
   const hasOperations = canEdit || canDelete || Boolean(resource.rowActions);
 
   const columns = [
@@ -69,14 +91,7 @@ export default function ResourceListPage({ resource }) {
                     Delete
                   </button>
                 )}
-                {canEdit && (
-                  <Link
-                    to={`${basePath}/edit/${row.id}`}
-                    className="focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5"
-                  >
-                    Edit
-                  </Link>
-                )}
+                {canEdit && openButton({ id: row.id }, `${basePath}/edit/${row.id}`, editClass, "Edit")}
               </div>
             ),
           },
@@ -88,14 +103,7 @@ export default function ResourceListPage({ resource }) {
     <PageLayout
       title={resource.group?.title ?? title}
       actions={
-        canCreate && (
-          <Link
-            to={`${basePath}/add`}
-            className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5"
-          >
-            {resource.addLabel ?? `Add ${singular}`}
-          </Link>
-        )
+        canCreate && openButton({}, `${basePath}/add`, addClass, resource.addLabel ?? `Add ${singular}`)
       }
     >
       {resource.group && <ResourceTabs group={resource.group} />}
@@ -111,6 +119,7 @@ export default function ResourceListPage({ resource }) {
         error={error}
         emptyMessage="No records found."
       />
+      {editor && <ResourceFormModal resource={resource} id={editor.id} onClose={closeEditor} />}
     </PageLayout>
   );
 }
