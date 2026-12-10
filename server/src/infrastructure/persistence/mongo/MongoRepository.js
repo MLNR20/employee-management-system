@@ -21,14 +21,16 @@ export class MongoRepository extends Repository {
    * @param {string[]} [options.searchFields] text fields a page search looks in (none: search is ignored)
    * @param {object} [options.baseFilter] a condition every read and write is limited to, e.g. { deletedAt: null }
    *   so that soft-deleted documents are invisible
+   * @param {string[]} [options.filterFields] fields a page request may narrow by exact value
    */
-  constructor({ model, toEntity, duplicateError, searchFields = [], baseFilter = {} }) {
+  constructor({ model, toEntity, duplicateError, searchFields = [], baseFilter = {}, filterFields = [] }) {
     super();
     this.model = model;
     this.toEntity = toEntity;
     this.duplicateError = duplicateError;
     this.searchFields = searchFields;
     this.baseFilter = baseFilter;
+    this.filterFields = filterFields;
   }
 
   async findAll() {
@@ -36,8 +38,11 @@ export class MongoRepository extends Repository {
     return docs.map(this.toEntity);
   }
 
-  async findPage({ page, pageSize, search, sortBy, sortDir = 1 }) {
-    const filter = { ...this.baseFilter, ...this.#searchFilter(search) };
+  async findPage({ page, pageSize, search, sortBy, sortDir = 1, active, ...exact }) {
+    // Documents saved before the flag existed count as active, as in summary().
+    const status = active === undefined ? {} : { isActive: active ? { $ne: false } : false };
+    const chosen = Object.fromEntries(this.filterFields.filter((field) => exact[field]).map((field) => [field, exact[field]]));
+    const filter = { ...this.baseFilter, ...status, ...chosen, ...this.#searchFilter(search) };
     // Only real fields of the model can be sorted on; anything else falls back to newest first.
     const sort = sortBy && this.model.schema.path(sortBy) ? { [sortBy]: sortDir } : { createdAt: -1 };
 

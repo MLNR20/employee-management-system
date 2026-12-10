@@ -4,7 +4,7 @@ import express from "express";
 import { normalizePageQuery, toPage, MAX_PAGE_SIZE } from "../src/domain/pagination.js";
 import { createCrudUseCases } from "../src/application/shared/crudUseCases.js";
 import { createCrudRouter } from "../src/presentation/http/routes/crudRouter.js";
-import { createInMemoryDepartmentRepository } from "./fakes.js";
+import { createInMemoryDepartmentRepository, createInMemoryEmployeeRepository } from "./fakes.js";
 
 test("normalizePageQuery applies defaults and clamps bad values", () => {
   assert.deepEqual(normalizePageQuery({}), { page: 1, pageSize: 10, search: "", sortBy: undefined, sortDir: 1 });
@@ -17,6 +17,36 @@ test("normalizePageQuery applies defaults and clamps bad values", () => {
   assert.equal(normalizePageQuery({ search: "  ann " }).search, "ann");
   assert.equal(normalizePageQuery({ search: ["a", "b"] }).search, "");
   assert.equal(normalizePageQuery({ sortBy: "name", sortDir: "DESC" }).sortDir, -1);
+});
+
+test("listPage can keep only active or inactive records", async () => {
+  assert.equal("active" in normalizePageQuery({ active: "yes" }), false);
+
+  const repository = createInMemoryDepartmentRepository();
+  await repository.create({ name: "Open", code: "O", isActive: true });
+  await repository.create({ name: "Closed", code: "C", isActive: false });
+  const { listPage } = createCrudUseCases({ repository, entityName: "Department", validate: () => {}, pickFields: (i) => i });
+
+  assert.deepEqual((await listPage({ active: "true" })).items.map((d) => d.name), ["Open"]);
+  assert.deepEqual((await listPage({ active: "false" })).items.map((d) => d.name), ["Closed"]);
+  assert.equal((await listPage({})).total, 2);
+});
+
+test("an employee page can be narrowed to a department and a position", async () => {
+  const repository = createInMemoryEmployeeRepository();
+  const add = (first_name, department, position) =>
+    repository.create({ first_name, last_name: "Cruz", email: `${first_name}@example.com`, department, position });
+  await add("Ann", "Finance", "Accountant");
+  await add("Ben", "Finance", "Auditor");
+  await add("Cat", "Sales", "Auditor");
+  const names = async (query) =>
+    (await repository.findPage(normalizePageQuery(query))).items.map((e) => e.first_name);
+
+  assert.deepEqual(await names({ department: "Finance" }), ["Ann", "Ben"]);
+  assert.deepEqual(await names({ department: "Finance", position: "Auditor" }), ["Ben"]);
+  assert.deepEqual(await names({ position: "Auditor" }), ["Ben", "Cat"]);
+  // Anything but a plain string is ignored, so a query object never reaches the database.
+  assert.deepEqual(await names({ department: { $ne: null } }), ["Ann", "Ben", "Cat"]);
 });
 
 test("toPage reports at least one page, even when empty", () => {

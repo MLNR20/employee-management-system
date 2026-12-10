@@ -78,8 +78,12 @@ export class InMemoryRepository extends Repository {
     return [...this.items.values()];
   }
 
-  async findPage({ page, pageSize, search, sortBy, sortDir = 1 }) {
+  async findPage({ page, pageSize, search, sortBy, sortDir = 1, active, ...exact }) {
     let matches = [...this.items.values()];
+    if (active !== undefined) matches = matches.filter((item) => (item.isActive !== false) === active);
+    for (const field of this.filterFields ?? []) {
+      if (exact[field]) matches = matches.filter((item) => item[field] === exact[field]);
+    }
     const needle = search?.toLowerCase();
     if (needle) {
       matches = matches.filter((item) =>
@@ -125,6 +129,7 @@ export class InMemoryRepository extends Repository {
 }
 
 export class InMemoryEmployeeRepository extends InMemoryRepository {
+  filterFields = ["department", "position"];
   passwords = new Map();
 
   constructor() {

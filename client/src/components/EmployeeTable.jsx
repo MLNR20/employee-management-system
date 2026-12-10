@@ -1,4 +1,6 @@
+import { useState } from "react";
 import DataTable from "./datatable/DataTable";
+import EmployeeFilter from "./EmployeeFilter";
 import { useAccess, useEmployeesPage, useRemoveEmployee } from "../hooks/useEntities";
 import { useServerTable } from "../hooks/useServerTable";
 import Swal from "sweetalert2";
@@ -55,10 +57,25 @@ const columns = [
   },
 ];
 
-/** The server-paginated employees datatable, with Delete, Edit and Offboarding on each row. */
+const statusFilters = [
+  { label: "All", active: undefined },
+  { label: "Active", active: true },
+  { label: "Inactive", active: false },
+];
+
+/**
+ * The server-paginated employees datatable, with Delete, Edit and Offboarding on each row, and tabs
+ * above it to show everyone, only active or only inactive employees, and a filter by department and position.
+ */
 export default function EmployeeTable() {
   const table = useServerTable();
-  const { data: page, isLoading, isFetching, isPlaceholderData, error } = useEmployeesPage(table.params);
+  const [active, setActive] = useState(undefined);
+  const [filters, setFilters] = useState({ department: "", position: "" });
+  const { data: page, isLoading, isFetching, isPlaceholderData, error } = useEmployeesPage({
+    ...table.params,
+    ...filters,
+    active,
+  });
   const removeEmployee = useRemoveEmployee();
   const { can } = useAccess();
 
@@ -118,17 +135,48 @@ export default function EmployeeTable() {
     },
   ];
 
+  const show = (next) => {
+    setActive(next);
+    table.setPage(1);
+  };
+  const narrow = (next) => {
+    setFilters(next);
+    table.setPage(1);
+  };
+
   return (
-    <DataTable
-      columns={tableColumns}
-      data={page?.items ?? []}
-      total={page?.total ?? 0}
-      server={table}
-      isLoading={isLoading}
-      isFetching={isFetching}
-      isRendering={isPlaceholderData}
-      error={error}
-      emptyMessage="No records found."
-    />
+    <>
+      <div role="group" aria-label="Filter by status" className="flex flex-wrap mb-4 border-b border-gray-200 text-sm font-medium">
+        {statusFilters.map((filter) => (
+          <button
+            key={filter.label}
+            type="button"
+            aria-pressed={active === filter.active}
+            onClick={() => show(filter.active)}
+            className={`px-4 py-3 -mb-px border-b-2 rounded-t-lg ${
+              active === filter.active
+                ? "text-blue-700 border-blue-700"
+                : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300"
+            }`}
+          >
+            {filter.label}
+          </button>
+        ))}
+        <div className="ml-auto mb-2">
+          <EmployeeFilter {...filters} onChange={narrow} />
+        </div>
+      </div>
+      <DataTable
+        columns={tableColumns}
+        data={page?.items ?? []}
+        total={page?.total ?? 0}
+        server={table}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isRendering={isPlaceholderData}
+        error={error}
+        emptyMessage="No records found."
+      />
+    </>
   );
 }

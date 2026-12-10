@@ -34,6 +34,7 @@ export class MongoEmployeeRepository extends MongoRepository {
     super({
       model: EmployeeModel,
       searchFields: ["employmentCode", "first_name", "last_name", "email", "position", "department"],
+      filterFields: ["department", "position"],
       toEntity: toEmployee,
       duplicateError: () => new DuplicateEmployeeError(),
     });
