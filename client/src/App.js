@@ -13,7 +13,6 @@ import EmployeeTickets from './pages/employee/tickets';
 import HrTickets from './pages/tickets/tickets';
 import Dashboard from './pages/dashboard';
 import ViewEmployees from "./pages/crud/view_employees";
-import EmployeeList from "./pages/crud/employee_list";
 import AddEmployees from "./pages/crud/add_employees";
 import EditEmployees from "./pages/crud/edit_employees";
 import RolePermissions from './pages/roles/permissions';
@@ -69,7 +68,6 @@ function App() {
             <Route path="/shift-planner" element={guard("shift-planner", <ShiftPlanner />, "shift-assignments:view")} />
             <Route path="/payroll" element={guard("payroll", <Payroll />, "salary-rates:view")} />
             <Route path="/employees" element={guard("employees", <ViewEmployees />, "employees:view")} />
-            <Route path="/employee-list" element={guard("employee-list", <EmployeeList />, "employees:view")} />
             <Route path="/employees/add" element={guard("employees-add", <AddEmployees />, "employees:create")} />
             <Route path="/employees/edit/:id" element={guard("employees-edit", <EditEmployees />, "employees:edit")} />
             <Route path="/administrators" element={guard("administrators", <Administrators />, "role-assignments:create")} />

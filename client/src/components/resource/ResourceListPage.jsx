@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
 import DataTable from "../datatable/DataTable";
+import ResourceTabs from "./ResourceTabs";
 import { useServerTable } from "../../hooks/useServerTable";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
@@ -13,7 +14,8 @@ const noHook = () => null;
  * List page for any resource config (see src/resources): a server-paginated DataTable with an
  * Add button, plus Edit and Delete per row when the resource supports them
  * (it has a useUpdate / useRemove hook). A resource can add its own row buttons
- * with rowActions(row), e.g. Approve/Reject for leave requests.
+ * with rowActions(row), e.g. Approve/Reject for leave requests. Resources with a shared `group`
+ * are shown as one screen with a tab for each.
  */
 export default function ResourceListPage({ resource }) {
   const { title, singular, basePath, hooks } = resource;
@@ -84,7 +86,7 @@ export default function ResourceListPage({ resource }) {
 
   return (
     <PageLayout
-      title={title}
+      title={resource.group?.title ?? title}
       actions={
         canCreate && (
           <Link
@@ -96,6 +98,7 @@ export default function ResourceListPage({ resource }) {
         )
       }
     >
+      {resource.group && <ResourceTabs group={resource.group} />}
       <DataTable
         columns={columns}
         data={page?.items ?? []}

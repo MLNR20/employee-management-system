@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, matchPath, useLocation } from "react-router-dom";
 import { initFlowbite } from "flowbite";
 import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -16,9 +16,23 @@ const resourceLink = (resource) => ({
   permission: resourceAccess(resource).view, // only administrators holding it see the link
 });
 
+// Resources sharing a tabbed screen (resource.group) get one link between them, listed once.
+const resourceLinks = (list) =>
+  list
+    .filter((resource) => !resource.group || resource.group.resources[0] === resource)
+    .map((resource) =>
+      resource.group
+        ? {
+            ...resourceLink(resource),
+            label: resource.group.title,
+            tabs: resource.group.resources.map(resourceLink),
+          }
+        : resourceLink(resource)
+    );
+
 const sectionKeys = [
   { label: "Organization", keys: ["departments", "positions", "employment-types", "roles", "role-assignments"] },
-  { label: "Leave Management", keys: ["leave-requests", "leave-balances", "leave-types"] },
+  { label: "Leave Management", keys: ["leave-requests", "leave-types", "leave-balances"] },
   { label: "Time & Pay", keys: ["attendance", "salary-rates", "payroll-deductions"] },
   { label: "Assets", keys: ["inventory"] },
   { label: "Shift Management", keys: ["work-shifts", "shift-assignments", "holidays"] },
@@ -32,14 +46,13 @@ const sections = [
     items: [
       { to: "/dashboard", label: "Dashboard", icon: "home", permission: "dashboard:view" },
       { to: "/employees", label: "Employees", icon: "users", permission: "employees:view" },
-      { to: "/employee-list", label: "Employee List", icon: "users", permission: "employees:view" },
       { to: "/offboarding", label: "Offboarding", icon: "userMinus", permission: "employees:view" },
       { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
     ],
   },
   ...sectionKeys.map(({ label, keys }) => ({
     label,
-    items: keys.map((key) => resources.find((r) => r.key === key)).filter(Boolean).map(resourceLink),
+    items: resourceLinks(keys.map((key) => resources.find((r) => r.key === key)).filter(Boolean)),
   })),
 ];
 
@@ -75,7 +88,7 @@ onboarding?.items.unshift({
 
 const placed = new Set(sectionKeys.flatMap(({ keys }) => keys));
 const unplaced = resources.filter((r) => !placed.has(r.key));
-if (unplaced.length) sections.push({ label: "More", items: unplaced.map(resourceLink) });
+if (unplaced.length) sections.push({ label: "More", items: resourceLinks(unplaced) });
 
 const SideBar=()=> {
 
@@ -83,10 +96,15 @@ const SideBar=()=> {
 
   // Links stay hidden until it is known the administrator holds their permission.
   const { can } = useAccess();
+  const { pathname } = useLocation();
+  // A tabbed screen's link leads to the first tab the administrator may see.
+  const allowed = (item) => (item.tabs ?? [item]).find((tab) => can(tab.permission));
+  // ...and stays highlighted on the other tabs and their add and edit pages.
+  const onOtherTab = (item) => item.tabs?.some((tab) => matchPath({ path: tab.to, end: false }, pathname));
   const visibleSections = sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => can(item.permission)),
+      items: section.items.filter(allowed).map((item) => ({ ...item, to: allowed(item).to })),
     }))
     .filter((section) => section.items.length > 0);
 
@@ -119,7 +137,7 @@ const SideBar=()=> {
                                             title={item.label}
                                             // The page you are on keeps the same light gray as a hovered link.
                                             className={({ isActive }) =>
-                                                `sidebar-link flex items-center p-2 rounded-lg hover:bg-gray-100 group ${isActive ? "bg-gray-100 text-gray-900" : "text-gray-500"}`
+                                                `sidebar-link flex items-center p-2 rounded-lg hover:bg-gray-100 group ${isActive || onOtherTab(item) ? "bg-gray-100 text-gray-900" : "text-gray-500"}`
                                             }
                                         >
                                             <SidebarIcon name={item.icon} />

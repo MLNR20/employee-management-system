@@ -2,7 +2,7 @@ import DataTable from "./datatable/DataTable";
 import { useAccess, useEmployeesPage, useRemoveEmployee } from "../hooks/useEntities";
 import { useServerTable } from "../hooks/useServerTable";
 import Swal from "sweetalert2";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ManagerName } from "./ManagerSelect";
 import { EmploymentTypeName } from "./EmploymentTypeSelect";
 import RehireTag from "./RehireTag";
@@ -61,8 +61,6 @@ export default function EmployeeTable() {
   const { data: page, isLoading, isFetching, isPlaceholderData, error } = useEmployeesPage(table.params);
   const removeEmployee = useRemoveEmployee();
   const { can } = useAccess();
-  // The edit view returns to the page it was opened from.
-  const { pathname } = useLocation();
 
   const confirmDelete = (id) => {
     Swal.fire({
@@ -104,7 +102,6 @@ export default function EmployeeTable() {
           {can("employees:edit") && (
             <Link
               to={`/employees/edit/${e.id}`}
-              state={{ from: pathname }}
               className="focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5"
             >
               Edit

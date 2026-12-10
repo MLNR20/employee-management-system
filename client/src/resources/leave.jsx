@@ -111,6 +111,12 @@ export const leaveBalanceResource = {
   ],
 };
 
+// Types and balances share one screen: each keeps its own address, and its tabs switch between them.
+leaveTypeResource.group = leaveBalanceResource.group = {
+  title: "Leave Types & Balances",
+  resources: [leaveTypeResource, leaveBalanceResource],
+};
+
 // --- Leave requests (filed leave) and who approved them -------------------------------------
 
 const statusTones = {

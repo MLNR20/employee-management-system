@@ -11,7 +11,7 @@ import Swal from "sweetalert2";
 import GovernmentIdFields from "../../components/GovernmentIdFields";
 import PortalPasswordField, { validatePortalPassword } from "../../components/PortalPasswordField";
 import { governmentIdValues, validateGovernmentIds } from "../../domain/employee/governmentIds";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import RehireTag from "../../components/RehireTag";
 import { employmentStage } from "../../domain/employee/separation";
 import { validatePersonName } from "../../validation/personName";
@@ -37,8 +37,6 @@ export default function Edit_Employees() {
   const [contacts, setContacts] = useState([]);
   const [contactErrors, setContactErrors] = useState({});
   const navigate = useNavigate();
-  // The list this view was opened from, to go back to after saving.
-  const returnTo = useLocation().state?.from ?? "/employees";
 
   const [errors, setErrors] = useState({});
   const {id} = useParams();
@@ -167,7 +165,7 @@ export default function Edit_Employees() {
               confirmButtonText: "OK",
             }).then(() => {
               if (result.isConfirmed) {
-                navigate(returnTo);
+                navigate("/employees");
               }
             });
           })
