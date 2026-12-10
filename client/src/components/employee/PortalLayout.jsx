@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import icon from "../../pages/assets/icon.png";
 import SidebarIcon from "../SidebarIcon";
 import NotificationBell from "../NotificationBell";
@@ -20,6 +20,8 @@ const links = [
  */
 export default function PortalLayout({ children }) {
   const { employee: me, logout: signOut } = useEmployeeAuth();
+  // Only the first of their given names, so "Mary Jane" is greeted as "Mary".
+  const firstName = me?.first_name?.trim().split(/\s+/)[0] ?? "";
 
   return (
     <div className="portal-shell">
@@ -30,7 +32,12 @@ export default function PortalLayout({ children }) {
         </div>
         <div className="portal-topbar-end">
           <NotificationBell useData={usePortalNotifications} />
-          <span className="portal-user">{me ? `${me.first_name} ${me.last_name}` : ""}</span>
+          <Link to="/employee/profile" title="My profile" className="portal-user flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100">
+            <span aria-hidden="true" className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 text-white text-sm">
+              {(firstName[0] || "?").toUpperCase()}
+            </span>
+            <span>{firstName}</span>
+          </Link>
         </div>
       </nav>
 
