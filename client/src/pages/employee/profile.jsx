@@ -4,7 +4,10 @@ import ChangePasswordForm from "../../components/ChangePasswordForm";
 import { employeePortal } from "../../container";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 
-const initialOf = (me) => (me?.first_name?.trim()?.[0] || "?").toUpperCase();
+// Only the first of their given names, as in the portal's top bar.
+const firstNameOf = (me) => me?.first_name?.trim().split(/\s+/)[0] || "?";
+// Smaller type for longer names, so the name stays inside the round picture.
+const nameSize = (name) => `${Math.max(0.75, Math.min(1.75, 7 / name.length))}rem`;
 
 /** The rows of the "My details" section. */
 const details = (me) => [
@@ -46,8 +49,8 @@ export default function EmployeeProfile() {
       <section className="profile-card" aria-label="Profile">
         <div className="profile-banner" />
         <div className="profile-head">
-          <div className="profile-avatar" aria-hidden="true">
-            {initialOf(me)}
+          <div className="profile-avatar overflow-hidden" style={{ fontSize: nameSize(firstNameOf(me)) }} aria-hidden="true">
+            {firstNameOf(me)}
           </div>
           <div className="profile-identity">
             <h2 className="profile-name">{me ? `${me.first_name} ${me.last_name}` : isLoading ? "Loading…" : "—"}</h2>
