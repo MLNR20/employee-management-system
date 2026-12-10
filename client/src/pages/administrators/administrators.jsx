@@ -5,6 +5,8 @@ import Swal from "sweetalert2";
 import PageLayout from "../../components/PageLayout";
 import FormBuilder from "../../components/form/FormBuilder";
 import TableSkeleton from "../../components/Skeleton";
+import ResourceTabs from "../../components/resource/ResourceTabs";
+import { accessGroup } from "../../resources";
 import { useAdministrators } from "../../hooks/useEntities";
 import { useAuth } from "../../context/AuthContext";
 import { accountUseCases } from "../../container";
@@ -68,7 +70,7 @@ export default function Administrators() {
 
   return (
     <PageLayout
-      title="Administrators"
+      title={accessGroup.title}
       actions={
         !adding && (
           <button
@@ -81,6 +83,8 @@ export default function Administrators() {
         )
       }
     >
+      <ResourceTabs group={accessGroup} />
+
       {adding && (
         <section className="mb-6">
           <FormBuilder fields={fields} onSubmit={add} isSubmitting={saving} onCancel={() => setAdding(false)} />

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import PageLayout from "../../components/PageLayout";
 import TableSkeleton from "../../components/Skeleton";
+import ResourceTabs from "../../components/resource/ResourceTabs";
+import { accessGroup } from "../../resources";
 import { useAccess, useRoles, useUpdateRole, usePermissionCatalog } from "../../hooks/useEntities";
 import { permissionKey } from "../../domain/role/Role";
 import {
@@ -237,7 +239,7 @@ export default function RolePermissions() {
 
   return (
     <PageLayout
-      title="Roles & Permissions"
+      title={accessGroup.title}
       actions={
         can("roles:create") && (
           <Link to="/roles/add" className="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5">
@@ -246,6 +248,7 @@ export default function RolePermissions() {
         )
       }
     >
+      <ResourceTabs group={accessGroup} canLeave={confirmDiscard} />
       {body}
     </PageLayout>
   );

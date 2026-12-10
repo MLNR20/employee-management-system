@@ -17,6 +17,19 @@ departmentResource.group = positionResource.group = {
   resources: [departmentResource, positionResource],
 };
 
+// Everything about who may do what is one screen too. Permissions and Administrators are pages of their
+// own rather than resources, so they are listed with just what a tab and a sidebar link need.
+export const accessGroup = {
+  title: "Roles & Access",
+  resources: [
+    roleResource,
+    roleAssignmentResource,
+    { key: "permissions", title: "Permissions", basePath: "/permissions", permission: "roles:view" },
+    { key: "administrators", title: "Administrators", basePath: "/administrators", permission: "role-assignments:create" },
+  ],
+};
+roleResource.group = roleAssignmentResource.group = accessGroup;
+
 /**
  * Every resource that gets a list page, an add page and (when it has an update
  * hook) an edit page. App.js builds the routes and the sidebar builds its links from this list.

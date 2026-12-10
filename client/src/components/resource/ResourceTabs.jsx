@@ -1,13 +1,15 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
 
 /**
  * Tabs across the list pages of resources that share one screen (resource.group). Each tab is a link
  * to that resource's own address, so a tab can be bookmarked and the add/edit pages return to it.
+ * A page with unsaved work passes `canLeave`; returning false keeps the administrator on it.
  */
-export default function ResourceTabs({ group }) {
+export default function ResourceTabs({ group, canLeave }) {
   const { can } = useAccess();
+  const { pathname } = useLocation();
 
   return (
     <nav aria-label={group.title} className="mb-4 border-b border-gray-200">
@@ -18,6 +20,9 @@ export default function ResourceTabs({ group }) {
             <li key={resource.key}>
               <NavLink
                 to={resource.basePath}
+                onClick={(event) => {
+                  if (resource.basePath !== pathname && canLeave && !canLeave()) event.preventDefault();
+                }}
                 className={({ isActive }) =>
                   `inline-block px-4 py-3 border-b-2 rounded-t-lg ${
                     isActive

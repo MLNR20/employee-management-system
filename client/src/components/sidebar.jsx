@@ -56,14 +56,6 @@ const sections = [
   })),
 ];
 
-// The permission matrix is a page of its own (not a resource list), so it is added by hand,
-// straight after Roles and Role Assignments.
-const organization = sections.find((section) => section.label === "Organization");
-organization?.items.push(
-  { to: "/permissions", label: "Permissions", icon: "lock", permission: "roles:view" },
-  { to: "/administrators", label: "Administrators", icon: "userPlus", permission: "role-assignments:create" }
-);
-
 // Payroll is a page of its own (not a resource list), HR only like the salary rates it is built from.
 const timeAndPay = sections.find((section) => section.label === "Time & Pay");
 timeAndPay?.items.push({ to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" });
