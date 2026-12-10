@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { SkeletonBar, SkeletonRows } from "../Skeleton";
 
+// Every cell, heading and placeholder included, is ruled off from the one below.
+const cellBorder = "border-b border-gray-200";
+
 /**
  * Reusable table with search, sorting and pagination.
  *
@@ -183,7 +186,7 @@ export default function DataTable({
               return (
                 <th
                   key={column.key}
-                  className="px-6 py-3"
+                  className={`px-6 py-3 ${cellBorder}`}
                   aria-sort={
                     active ? (sort.direction === "asc" ? "ascending" : "descending") : undefined
                   }
@@ -216,11 +219,11 @@ export default function DataTable({
               rows={(!isLoading && visibleRows.length) || pageSize}
               columns={columns.length}
               rowClassName="odd:bg-white even:bg-gray-50"
-              cellClassName="px-6 py-4"
+              cellClassName={`px-6 py-4 ${cellBorder}`}
             />
           ) : visibleRows.length === 0 ? (
             <tr>
-              <td className="px-6 py-4 text-center" colSpan={columns.length}>
+              <td className={`px-6 py-4 text-center ${cellBorder}`} colSpan={columns.length}>
                 {emptyMessage}
               </td>
             </tr>
@@ -228,7 +231,7 @@ export default function DataTable({
             visibleRows.map((row, i) => (
               <tr key={getRowId(row)} className="odd:bg-white even:bg-gray-50">
                 {columns.map((column) => (
-                  <td key={column.key} className="px-6 py-4">
+                  <td key={column.key} className={`px-6 py-4 ${cellBorder}`}>
                     {column.render ? column.render(row, start + i) : valueOf(row, column)}
                   </td>
                 ))}
