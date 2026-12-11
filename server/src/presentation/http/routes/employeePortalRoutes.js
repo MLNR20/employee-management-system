@@ -145,6 +145,12 @@ export const createEmployeePortalRouter = ({
         timeOut: record.timeOut,
         hoursWorked: record.hoursWorked,
         lateMinutes: record.lateMinutes,
+        isHoliday: record.isHoliday,
+        overtimeHours: record.overtimeHours,
+        nightHours: record.nightHours,
+        nightDifferential: record.nightDifferential,
+        lunchTime: record.lunchTime,
+        overbreak: record.overbreak,
       };
 
     router.get("/attendance", async (req, res) => {

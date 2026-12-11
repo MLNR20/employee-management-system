@@ -64,10 +64,20 @@ export const attendanceResource = {
       sortKey: "hoursWorked",
       render: (r) => (typeof r.hoursWorked === "number" ? r.hoursWorked.toFixed(2) : "Still in"),
     },
+    { key: "overtimeHours", header: "Overtime (h)", sortKey: "overtimeHours" },
+    { key: "nightHours", header: "Night (h)", sortKey: "nightHours" },
+    {
+      key: "nightDifferential",
+      header: "Night diff.",
+      accessor: (r) => (r.nightDifferential ? "Yes" : "No"),
+    },
+    { key: "isHoliday", header: "Holiday", accessor: (r) => (r.isHoliday ? "Yes" : "No") },
+    { key: "lunchTime", header: "Lunch (min)", sortKey: "lunchTime" },
+    { key: "overbreak", header: "Overbreak (min)", sortKey: "overbreak" },
     ...(canSeeRates
       ? [
           { key: "hourlyRate", header: "Hourly rate", sortKey: "hourlyRate", render: (r) => money(r.hourlyRate) },
-          { key: "pay", header: "Pay", accessor: (r) => r.pay, render: (r) => money(r.pay) },
+          { key: "pay", header: "Basic pay", accessor: (r) => r.pay, render: (r) => money(r.pay) },
         ]
       : []),
   ],

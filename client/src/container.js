@@ -129,6 +129,7 @@ export const auditLogUseCases = restCrud("audit-logs", AuditLog.fromApi);
 
 const payrollRepository = new HttpPayrollRepository();
 export const payrollUseCases = {
+  periods: () => payrollRepository.getPeriods(),
   report: (period) => payrollRepository.getReport(period),
   finalPay: (employeeId, input) => payrollRepository.getFinalPay(employeeId, input),
 };

@@ -371,6 +371,9 @@ export const {
   useRemove: useRemovePayrollDeduction,
 } = createCrudHooks("payroll-deductions", payrollDeductionUseCases);
 
+/** The payroll periods to pick from. The server's payroll period job creates them. */
+export const usePayrollPeriods = () => useQuery({ queryKey: ["payroll-periods"], queryFn: payrollUseCases.periods });
+
 /** HR's payroll report for the days from `from` to `to` ("YYYY-MM-DD"). Waits until both are set. */
 export const usePayroll = ({ from, to }) =>
   useQuery({

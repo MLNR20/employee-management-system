@@ -20,7 +20,7 @@ import { createDepartmentRouter } from "../src/presentation/http/routes/departme
 import { createEmploymentTypeRouter } from "../src/presentation/http/routes/employmentTypeRoutes.js";
 import { createAttendanceRouter } from "../src/presentation/http/routes/attendanceRoutes.js";
 import { createSalaryRateRouter } from "../src/presentation/http/routes/salaryRateRoutes.js";
-import { createPayrollDeductionRouter, createPayrollRouter } from "../src/presentation/http/routes/payrollRoutes.js";
+import { createPayrollDeductionRouter, createPayrollPeriodRouter, createPayrollRouter } from "../src/presentation/http/routes/payrollRoutes.js";
 import { createPositionRouter } from "../src/presentation/http/routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "../src/presentation/http/routes/shiftRoutes.js";
 import { createDocumentRequirementRouter, createEmployeeDocumentRouter } from "../src/presentation/http/routes/documentRoutes.js";
@@ -111,6 +111,7 @@ const RULES = [
   ["POST", "/document-requirements", "document-requirements:create"],
   ["POST", "/salary-rates", "salary-rates:assign"],
   ["GET", "/payroll", "salary-rates:view"],
+  ["GET", "/payroll-periods", "salary-rates:view"],
   ["POST", `/payroll/final-pay/${ID}`, "salary-rates:view"],
   ["POST", "/payroll-deductions", "salary-rates:assign"],
   ["DELETE", `/payroll-deductions/${ID}`, "salary-rates:assign"],
@@ -189,6 +190,7 @@ test("every administrator route the routers serve has a rule", async () => {
     ["/salary-rates", createSalaryRateRouter],
     ["/payroll", createPayrollRouter],
     ["/payroll-deductions", createPayrollDeductionRouter],
+    ["/payroll-periods", createPayrollPeriodRouter],
     ["/positions", createPositionRouter],
     ["/work-shifts", createWorkShiftRouter],
     ["/shift-assignments", createShiftAssignmentRouter],

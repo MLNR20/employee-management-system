@@ -6,6 +6,12 @@ export class HttpPayrollRepository {
     this.client = client;
   }
 
+  /** The payroll periods the server has created: [{ from, to }]. */
+  async getPeriods() {
+    const { data } = await this.client.get("/payroll-periods");
+    return data.data;
+  }
+
   /**
    * What a leaving employee is still owed (see the server's finalPayRules). Nothing is stored.
    * @param {string} employeeId

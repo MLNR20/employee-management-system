@@ -2,11 +2,12 @@ import { ValidationError } from "../errors.js";
 import { isMissing } from "../pickFields.js";
 import { WORKING_HOURS_PER_DAY, hourlyRateFromSalary } from "../attendance/attendanceRules.js";
 import { applyDeductions } from "./deductionRules.js";
+import { dayPay } from "./premiumRules.js";
 import { rateInForce, round2 } from "./payrollRules.js";
 
 // What a leaving employee is still owed:
-//   unpaid salary      attendance from `from` to the last working day
-//   13th month pay     one twelfth of the salary earned in the year of the last working day
+//   unpaid salary      attendance from `from` to the last working day, premiums included
+//   13th month pay     one twelfth of the basic pay (no premiums) of the year of the last working day
 //   leave conversion   unused paid leave days at the daily rate (hourly rate x 8)
 // less the payroll deductions on the unpaid salary, plus or minus whatever HR adds by hand.
 
@@ -50,7 +51,6 @@ export function readFinalPayInput({ from, leaveDays, adjustments = [] } = {}, la
   return { from: start, leaveDays: days, adjustments: lines };
 }
 
-const payOf = (record) => round2((record.hoursWorked ?? 0) * (record.hourlyRate ?? 0));
 const sum = (values) => round2(values.reduce((total, value) => total + value, 0));
 
 /**
@@ -61,16 +61,27 @@ const sum = (values) => round2(values.reduce((total, value) => total + value, 0)
  * @param {Array} input.deductionRules
  * @param {Array<{name: string, availableDays: number}>} input.paidLeave unused days of each paid leave type
  * @param {string} input.lastWorkingDay
+ * @param {Array<{date: string, type?: string}>} [input.holidays] those from `from` to the last working day
  * @param {{from: string, leaveDays: number | null, adjustments: Array}} input.options see readFinalPayInput
  */
-export function buildFinalPay({ employee, attendance, rates, deductionRules, paidLeave, lastWorkingDay, options }) {
+export function buildFinalPay({
+  employee,
+  attendance,
+  rates,
+  deductionRules,
+  paidLeave,
+  lastWorkingDay,
+  options,
+  holidays = [],
+}) {
+  const holidayTypes = new Map(holidays.map((holiday) => [holiday.date, holiday.type ?? "regular"]));
   const { from, adjustments } = options;
   const yearStart = `${lastWorkingDay.slice(0, 4)}-01-01`;
   const between = (start) => attendance.filter((record) => record.date >= start && record.date <= lastWorkingDay);
 
   const unpaidDays = between(from);
-  const unpaidSalary = sum(unpaidDays.map(payOf));
-  const earnedThisYear = sum(between(yearStart).map(payOf));
+  const unpaidSalary = sum(unpaidDays.map((record) => dayPay(record, holidayTypes.get(record.date) ?? null).pay));
+  const earnedThisYear = sum(between(yearStart).map((record) => dayPay(record).basicPay));
   const thirteenthMonth = round2(earnedThisYear / 12);
 
   const hourlyRate = rateInForce(rates, lastWorkingDay) ?? hourlyRateFromSalary(employee.salary);

@@ -45,6 +45,11 @@ export const createAttendanceRouter = ({ attendanceUseCases, requireAuth, canVie
   clock("/lunch-in", "lunchIn");
   clock("/time-out", "timeOut");
 
+  router.get("/:id/punches", async (req, res) => {
+    const punches = await attendanceUseCases.listPunches(req.params.id);
+    res.status(200).json({ count: punches.length, data: punches.map(toDto) });
+  });
+
   return createCrudRouter({
     router,
     entityName: "Attendance record",

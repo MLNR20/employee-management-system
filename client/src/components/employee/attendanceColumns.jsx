@@ -27,6 +27,24 @@ const timeColumn = (key, header) => ({
 const hoursText = (record) => (record.hoursWorked == null ? "Open" : `${record.hoursWorked} h`);
 const lateText = (record) => (record.lateMinutes > 0 ? `${record.lateMinutes} min` : "—");
 
+/** A whole-number column that shows a dash for none. */
+const countColumn = (key, header, unit) => ({
+  key,
+  header,
+  accessor: (record) => record[key] ?? 0,
+  searchValue: (record) => (record[key] > 0 ? `${record[key]} ${unit}` : undefined),
+  render: (record) => cell(record[key] > 0 ? `${record[key]} ${unit}` : "—"),
+});
+
+/** A yes-or-no column. */
+const flagColumn = (key, header) => ({
+  key,
+  header,
+  accessor: (record) => (record[key] ? 1 : 0),
+  searchValue: (record) => (record[key] ? header : undefined),
+  render: (record) => cell(record[key] ? "Yes" : "—"),
+});
+
 export const attendanceColumns = [
   {
     key: "date",
@@ -54,4 +72,8 @@ export const attendanceColumns = [
     searchValue: (record) => (record.lateMinutes > 0 ? lateText(record) : undefined),
     render: (record) => cell(lateText(record)),
   },
+  countColumn("overtimeHours", "Overtime", "h"),
+  countColumn("overbreak", "Overbreak", "min"),
+  flagColumn("nightDifferential", "Night diff."),
+  flagColumn("isHoliday", "Holiday"),
 ];

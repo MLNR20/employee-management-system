@@ -1,0 +1,44 @@
+import { HolidayType } from "../holiday/Holiday.js";
+
+// What a day pays on top of hours worked times the hourly rate. These are the Philippine Labor Code's
+// minimums, as fractions of a rate. On a holiday, overtime and night work are worked out on the holiday rate.
+export const PREMIUMS = Object.freeze({
+  overtime: 0.25, // an overtime hour on an ordinary day
+  holidayOvertime: 0.3, // an overtime hour on a holiday
+  night: 0.1, // an hour between 10 PM and 6 AM
+  regularHoliday: 1, // every hour worked on a regular holiday (200% in all)
+  specialHoliday: 0.3, // every hour worked on a special non-working day (130% in all)
+});
+
+const round2 = (number) => Math.round(number * 100) / 100;
+
+/**
+ * One attendance record's pay, in its parts. Overtime and night hours are the whole hours on the record.
+ * A day still timed in earns nothing yet.
+ *
+ * @param {{hoursWorked?: number | null, hourlyRate?: number, overtimeHours?: number, nightHours?: number}} record
+ * @param {"regular" | "special" | null} [holidayType] null on a day that is not a holiday
+ */
+export function dayPay(record, holidayType = null) {
+  const hours = record.hoursWorked ?? 0;
+  const rate = record.hourlyRate ?? 0;
+  const holidayPremium =
+    holidayType === null ? 0 : holidayType === HolidayType.SPECIAL ? PREMIUMS.specialHoliday : PREMIUMS.regularHoliday;
+  const dayRate = rate * (1 + holidayPremium);
+  // Never more premium hours than hours worked (time past the shift end can include a break).
+  const overtimeHours = Math.min(record.overtimeHours ?? 0, Math.floor(hours));
+  const nightHours = Math.min(record.nightHours ?? 0, Math.floor(hours));
+
+  const parts = {
+    basicPay: round2(hours * rate),
+    holidayPay: round2(hours * rate * holidayPremium),
+    overtimePay: round2(overtimeHours * dayRate * (holidayType === null ? PREMIUMS.overtime : PREMIUMS.holidayOvertime)),
+    nightPay: round2(nightHours * dayRate * PREMIUMS.night),
+  };
+  return {
+    overtimeHours,
+    nightHours,
+    ...parts,
+    pay: round2(parts.basicPay + parts.holidayPay + parts.overtimePay + parts.nightPay),
+  };
+}

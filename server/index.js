@@ -5,6 +5,7 @@ import * as useCases from './src/container.js';
 import { createApp } from './src/presentation/http/app.js';
 import { createSocketServer } from './src/infrastructure/realtime/createSocketServer.js';
 import { replaceLegacyUniqueIndexes } from './src/infrastructure/persistence/mongo/softDeleteIndexes.js';
+import { startPayrollPeriodJob } from './src/infrastructure/jobs/payrollPeriodJob.js';
 
 const DATABASE_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
 const app = createApp({
@@ -35,9 +36,16 @@ httpServer.listen(config.PORT, () =>{
 // Log connection status
 mongoose.connect(config.dbConnection).then(async ()=>{
     console.log('App connected to database');
+    // Creates the 1st-15th and 16th-end payroll periods now, then checks again every day.
+    startPayrollPeriodJob({
+        payrollPeriodUseCases: useCases.payrollPeriodUseCases,
+        utcOffsetMinutes: config.WORK_UTC_OFFSET_MINUTES,
+    });
     // Before soft delete, unique indexes counted every document. Replace any that are left.
     const dropped = await replaceLegacyUniqueIndexes();
     if (dropped.length) console.log(`Replaced unique indexes: ${dropped.join(', ')}`);
+    // Attendance on a date in the holiday table is a holiday, including records written before it was added.
+    await useCases.holidayUseCases.markAttendance();
     // Permissions are enforced, so somebody must always be able to grant them.
     await useCases.authUseCases.ensureAdministratorsExist();
     const { granted } = await useCases.accessUseCases.ensureAccessManager();

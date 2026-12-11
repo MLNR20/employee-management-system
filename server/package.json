@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "job:payroll-periods": "node scripts/generatePayrollPeriods.js",
     "start": "nodemon index.js"
   },
   "keywords": [],

@@ -2,6 +2,8 @@ import { Holiday } from "../src/domain/holiday/Holiday.js";
 import { InvalidStateError } from "../src/domain/errors.js";
 // In-memory implementations of the domain contracts, for tests.
 import { Repository } from "../src/domain/Repository.js";
+import { Punch } from "../src/domain/attendance/Punch.js";
+import { PayrollPeriod } from "../src/domain/payroll/PayrollPeriod.js";
 import { AdministratorRepository } from "../src/domain/administrator/AdministratorRepository.js";
 import { Administrator } from "../src/domain/administrator/Administrator.js";
 import { Employee } from "../src/domain/employee/Employee.js";
@@ -573,6 +575,10 @@ export class InMemoryAttendanceRepository extends InMemoryRepository {
     super((props) => new Attendance(props), [["employeeId", "date"]], () => new Error("duplicate"));
   }
 
+  async setHoliday(date, isHoliday) {
+    for (const record of this.items.values()) if (record.date === date) record.isHoliday = isHoliday;
+  }
+
   async findByEmployeeAndDate(employeeId, date) {
     return [...this.items.values()].find((a) => a.employeeId === employeeId && a.date === date) ?? null;
   }
@@ -786,5 +792,37 @@ export class InMemoryHolidayRepository extends InMemoryRepository {
 
   async findBetween(from, to) {
     return [...this.items.values()].filter((h) => h.date >= from && h.date <= to);
+  }
+}
+
+export class InMemoryPayrollPeriodRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new PayrollPeriod(props), [["from"]], () => new Error("duplicate period"));
+  }
+
+  async addMissing(periods) {
+    let added = 0;
+    for (const period of periods) {
+      if ([...this.items.values()].some((item) => item.from === period.from)) continue;
+      await this.create(period);
+      added++;
+    }
+    return added;
+  }
+}
+
+export class InMemoryPunchRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new Punch(props), [], () => new Error("duplicate"));
+  }
+
+  async findByAttendanceId(attendanceId) {
+    return [...this.items.values()]
+      .filter((punch) => punch.attendanceId === attendanceId)
+      .sort((a, b) => new Date(a.punchTimestamp) - new Date(b.punchTimestamp));
+  }
+
+  async removeForAttendance(attendanceId) {
+    for (const punch of await this.findByAttendanceId(attendanceId)) this.items.delete(punch.id);
   }
 }

@@ -14,6 +14,8 @@ import { buildFinalPay, readFinalPayInput } from "../../domain/payroll/finalPayR
  * @param {import("../../domain/Repository").Repository} [deps.payrollDeductionRepository] without it nothing is deducted
  * @param {import("../../domain/leave/LeaveBalanceRepository").LeaveBalanceRepository} [deps.leaveBalanceRepository]
  *   with leaveTypeRepository, the unused paid leave that final pay converts
+ * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ *   without it no day earns a holiday premium
  * @param {import("../../domain/leave/LeaveTypeRepository").LeaveTypeRepository} [deps.leaveTypeRepository]
  */
 export const createPayrollUseCases = ({
@@ -23,19 +25,21 @@ export const createPayrollUseCases = ({
   payrollDeductionRepository,
   leaveBalanceRepository,
   leaveTypeRepository,
+  holidayRepository,
 }) => ({
   /** Payroll for the days from `from` to `to` ("YYYY-MM-DD", both included). */
   async report({ from, to } = {}) {
     assertValidPeriod({ from, to });
 
-    const [employees, attendance, rates, deductionRules] = await Promise.all([
+    const [employees, attendance, rates, deductionRules, holidays] = await Promise.all([
       employeeRepository.findAll(),
       attendanceRepository.findBetween(from, to),
       salaryRateRepository.findAll(),
       payrollDeductionRepository?.findAll() ?? [],
+      holidayRepository?.findBetween(from, to) ?? [],
     ]);
 
-    return buildPayroll({ employees, attendance, rates, deductionRules, from, to });
+    return buildPayroll({ employees, attendance, rates, deductionRules, holidays, from, to });
   },
 
   /**
@@ -52,12 +56,13 @@ export const createPayrollUseCases = ({
     const options = readFinalPayInput(input, lastWorkingDay);
     const yearStart = `${lastWorkingDay.slice(0, 4)}-01-01`;
 
-    const [attendance, rates, deductionRules, balances, leaveTypes] = await Promise.all([
+    const [attendance, rates, deductionRules, balances, leaveTypes, holidays] = await Promise.all([
       attendanceRepository.findBetween(options.from < yearStart ? options.from : yearStart, lastWorkingDay, employeeId),
       salaryRateRepository.findByEmployeeId(employeeId),
       payrollDeductionRepository?.findAll() ?? [],
       leaveBalanceRepository?.findByEmployeeId(employeeId) ?? [],
       leaveTypeRepository?.findAll() ?? [],
+      holidayRepository?.findBetween(options.from, lastWorkingDay) ?? [],
     ]);
 
     const paidLeave = balances.flatMap((balance) => {
@@ -67,6 +72,6 @@ export const createPayrollUseCases = ({
         : [];
     });
 
-    return buildFinalPay({ employee, attendance, rates, deductionRules, paidLeave, lastWorkingDay, options });
+    return buildFinalPay({ employee, attendance, rates, deductionRules, paidLeave, lastWorkingDay, options, holidays });
   },
 });

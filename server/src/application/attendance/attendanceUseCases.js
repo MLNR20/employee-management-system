@@ -1,15 +1,23 @@
 import { createCrudUseCases } from "../shared/crudUseCases.js";
+import { PunchSource, PunchType } from "../../domain/attendance/Punch.js";
 import { InvalidStateError, NotFoundError, ValidationError } from "../../domain/errors.js";
 import { localDay, lateMinutesFor } from "../../domain/attendance/localTime.js";
 import {
+  DERIVED_FIELDS,
   assertValidAttendance,
   hourlyRateFromSalary,
   pickAttendanceFields,
 } from "../../domain/attendance/attendanceRules.js";
-import { computeHoursWorked } from "../../domain/attendance/hourComputationService.js";
+import { computeDayDetails, computeHoursWorked } from "../../domain/attendance/hourComputationService.js";
 
 const TIME_FIELDS = ["employeeId", "timeIn", "lunchOut", "lunchIn", "timeOut", "hourlyRate"];
 const RECENT_RECORDS = 14; // how many past days an employee sees in the portal
+const PUNCH_FOR = {
+  timeIn: PunchType.CLOCK_IN,
+  lunchOut: PunchType.LUNCH_START,
+  lunchIn: PunchType.LUNCH_END,
+  timeOut: PunchType.CLOCK_OUT,
+};
 
 /**
  * Daily time records. An employee times in (which fixes the hourly rate for the day and, when they
@@ -23,6 +31,10 @@ const RECENT_RECORDS = 14; // how many past days an employee sees in the portal
  *   without it the rate always comes from the salary
  * @param {{effectiveShift: (employeeId: string, day: string) => Promise<import("../../domain/shift/WorkShift").WorkShift | null>}} [deps.shiftLookup]
  *   without it no shift is recorded and nobody is ever late
+ * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ *   without it no day is a holiday
+ * @param {import("../../domain/attendance/PunchRepository").PunchRepository} [deps.punchRepository]
+ *   without it no punches are kept
  * @param {number} [deps.utcOffsetMinutes] the workplace clock: shifts and the working day are in local time
  * @param {() => Date} [deps.now] the clock; tests pass a fixed one
  */
@@ -31,6 +43,8 @@ export const createAttendanceUseCases = ({
   employeeRepository,
   salaryRateRepository,
   shiftLookup,
+  holidayRepository,
+  punchRepository,
   utcOffsetMinutes = 0,
   now = () => new Date(),
 }) => {
@@ -76,6 +90,50 @@ export const createAttendanceUseCases = ({
       : { shiftId: null, lateMinutes: 0 };
   };
 
+  /** Holiday, overtime, night work and lunch figures for a record, from its times, shift and day. */
+  const detailsFor = async ({ employeeId, timeIn, lunchOut, lunchIn, timeOut }) => {
+    const date = dayOf(timeIn);
+    const [shift, holidays] = await Promise.all([
+      shiftLookup ? shiftLookup.effectiveShift(employeeId, date) : null,
+      holidayRepository ? holidayRepository.findBetween(date, date) : [],
+    ]);
+    return computeDayDetails(
+      { date, timeIn, lunchOut, lunchIn, timeOut },
+      { shift, isHoliday: holidays.length > 0, utcOffsetMinutes }
+    );
+  };
+
+  /**
+   * Brings a record's punches into line with its times and returns the record. The record is already
+   * saved, so a failure here is logged and never turned into an error for the person clocking.
+   */
+  const withPunches = async (record) => {
+    if (!punchRepository) return record;
+    try {
+      const punches = (await punchRepository.findByAttendanceId(record.id)).filter((punch) => punch.isActive !== false);
+      for (const [field, punchType] of Object.entries(PUNCH_FOR)) {
+        const time = record[field] ? new Date(record[field]) : null;
+        const existing = punches.filter((punch) => punch.punchType === punchType);
+        const current = existing.find((punch) => time && new Date(punch.punchTimestamp).getTime() === time.getTime());
+
+        for (const punch of existing) {
+          if (punch !== current) await punchRepository.update(punch.id, { isActive: false });
+        }
+        if (time && !current) {
+          await punchRepository.create({
+            attendanceId: record.id,
+            punchType,
+            punchTimestamp: time,
+            punchSource: PunchSource.WEB,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Could not record the punches of an attendance record", error);
+    }
+    return record;
+  };
+
   const assertOneRecordPerDay = async (employeeId, date, exceptId) => {
     const existing = await attendanceRepository.findByEmployeeAndDate(employeeId, date);
     if (existing && existing.id !== exceptId) {
@@ -94,17 +152,31 @@ export const createAttendanceUseCases = ({
   const stamp = async (open, changes) => {
     const next = { ...open, ...changes };
     assertValidAttendance(next);
-    return attendanceRepository.update(open.id, {
-      ...changes,
-      hoursWorked: computeHoursWorked(next),
-    });
+    return withPunches(
+      await attendanceRepository.update(open.id, {
+        ...changes,
+        hoursWorked: computeHoursWorked(next),
+        ...(await detailsFor(next)),
+      })
+    );
   };
 
   return {
     listAttendance: crud.list,
     listAttendancePage: crud.listPage,
     getAttendance: crud.get,
-    deleteAttendance: crud.remove,
+
+    /** Deleting a record deletes its punches with it. */
+    async deleteAttendance(id) {
+      await crud.remove(id);
+      await punchRepository?.removeForAttendance(id);
+    },
+
+    /** The punches of one record, earliest first, replaced ones included (isActive false). */
+    async listPunches(id) {
+      await crud.get(id);
+      return punchRepository ? punchRepository.findByAttendanceId(id) : [];
+    },
 
     /** Administrator enters a whole record. The rate and shift come from what is on file for that day. */
     async addAttendance(input = {}) {
@@ -113,11 +185,13 @@ export const createAttendanceUseCases = ({
       const day = dayOf(input.timeIn);
       await assertOneRecordPerDay(input.employeeId, day);
 
-      return crud.add({
+      const record = await crud.add({
         ...input,
         hourlyRate: await resolveHourlyRate(employee, day),
         ...(await scheduleFor(input.employeeId, input.timeIn)),
+        ...(await detailsFor(input)),
       });
+      return withPunches(record);
     },
 
     /**
@@ -126,7 +200,8 @@ export const createAttendanceUseCases = ({
      */
     async updateAttendance(id, input = {}) {
       const existing = await crud.get(id);
-      const { hourlyRate, shiftId, lateMinutes, ...changes } = input; // none of these may be set by hand
+      // What is worked out here may not be set by hand.
+      const changes = Object.fromEntries(Object.entries(input).filter(([field]) => !DERIVED_FIELDS.includes(field)));
       const merged = { ...Object.fromEntries(TIME_FIELDS.map((field) => [field, existing[field]])), ...changes };
 
       assertValidAttendance(merged);
@@ -134,7 +209,12 @@ export const createAttendanceUseCases = ({
 
       const moved =
         merged.employeeId !== existing.employeeId || new Date(merged.timeIn).getTime() !== new Date(existing.timeIn).getTime();
-      return crud.update(id, moved ? { ...merged, ...(await scheduleFor(merged.employeeId, merged.timeIn)) } : merged);
+      const record = await crud.update(id, {
+        ...merged,
+        ...(moved && (await scheduleFor(merged.employeeId, merged.timeIn))),
+        ...(await detailsFor(merged)),
+      });
+      return withPunches(record);
     },
 
     /**
@@ -161,7 +241,14 @@ export const createAttendanceUseCases = ({
 
       const rate = await resolveHourlyRate(employee, dayOf(time));
       assertValidAttendance({ employeeId, timeIn: time, hourlyRate: rate });
-      return crud.add({ employeeId, timeIn: time, hourlyRate: rate, ...(await scheduleFor(employeeId, time)) });
+      const record = await crud.add({
+        employeeId,
+        timeIn: time,
+        hourlyRate: rate,
+        ...(await scheduleFor(employeeId, time)),
+        ...(await detailsFor({ employeeId, timeIn: time })),
+      });
+      return withPunches(record);
     },
 
     async lunchOut(employeeId) {

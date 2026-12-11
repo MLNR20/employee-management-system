@@ -25,7 +25,23 @@ export const fromLocalInput = (value) => {
  * administrator is HR: the server leaves it out for everyone else.
  */
 export class Attendance extends Entity {
-  constructor({ employeeId, date, timeIn, lunchOut, lunchIn, timeOut, hoursWorked, hourlyRate, ...base } = {}) {
+  constructor({
+    employeeId,
+    date,
+    timeIn,
+    lunchOut,
+    lunchIn,
+    timeOut,
+    hoursWorked,
+    hourlyRate,
+    isHoliday = false,
+    overtimeHours = 0,
+    nightHours = 0,
+    nightDifferential = false,
+    lunchTime = 0,
+    overbreak = 0,
+    ...base
+  } = {}) {
     super(base);
     this.employeeId = employeeId;
     this.date = date;
@@ -35,6 +51,12 @@ export class Attendance extends Entity {
     this.timeOut = timeOut;
     this.hoursWorked = hoursWorked;
     this.hourlyRate = hourlyRate;
+    this.isHoliday = isHoliday;
+    this.overtimeHours = overtimeHours;
+    this.nightHours = nightHours;
+    this.nightDifferential = nightDifferential;
+    this.lunchTime = lunchTime;
+    this.overbreak = overbreak;
   }
 
   /** Hours worked times the hourly rate, or undefined while the day is open or the rate is hidden. */
@@ -54,6 +76,12 @@ export class Attendance extends Entity {
       timeOut: toLocalInput(raw.timeOut),
       hoursWorked: raw.hoursWorked ?? undefined,
       hourlyRate: raw.hourlyRate,
+      isHoliday: raw.isHoliday,
+      overtimeHours: raw.overtimeHours,
+      nightHours: raw.nightHours,
+      nightDifferential: raw.nightDifferential,
+      lunchTime: raw.lunchTime,
+      overbreak: raw.overbreak,
     });
   }
 }

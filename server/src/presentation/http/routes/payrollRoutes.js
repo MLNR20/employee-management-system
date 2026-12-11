@@ -1,5 +1,5 @@
 import express from "express";
-import { createCrudRouter } from "./crudRouter.js";
+import { createCrudRouter, toDto } from "./crudRouter.js";
 
 /**
  * Payroll: HR only, behind "salary-rates:view" like the hourly rates it is built from.
@@ -17,6 +17,19 @@ export const createPayrollRouter = ({ payrollUseCases, requireAuth, requirePermi
 
   router.post("/final-pay/:employeeId", requirePermission("salary-rates:view"), async (req, res) => {
     res.status(200).json(await payrollUseCases.finalPay(req.params.employeeId, req.body ?? {}));
+  });
+
+  return router;
+};
+
+/** GET /payroll-periods: the cut-offs to pick from, newest first. The payroll period job creates them. */
+export const createPayrollPeriodRouter = ({ payrollPeriodUseCases, requireAuth }) => {
+  const router = express.Router();
+  router.use(requireAuth);
+
+  router.get("/", async (req, res) => {
+    const periods = await payrollPeriodUseCases.listPeriods();
+    res.status(200).json({ count: periods.length, data: periods.map(toDto) });
   });
 
   return router;

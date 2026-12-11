@@ -5,60 +5,13 @@ import SideBar from "../../components/sidebar";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
 import DataTable from "../../components/datatable/DataTable";
-import { usePayroll } from "../../hooks/useEntities";
+import { usePayroll, usePayrollPeriods } from "../../hooks/useEntities";
+import { defaultPeriod, startedPeriods } from "../../domain/payroll/periods";
 
 const money = (value) =>
   value === undefined || value === null
     ? "-"
     : Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const pad = (number) => String(number).padStart(2, "0");
-const day = (year, month, date) => `${year}-${pad(month + 1)}-${pad(date)}`;
-
-/** The first month the payroll schedule covers. */
-const SCHEDULE_START = { year: 2026, month: 9 }; // October
-
-const periodLabel = ({ from, to }) => {
-  const start = new Date(`${from}T00:00:00`);
-  const month = start.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  return `${month} ${start.getDate()}-${new Date(`${to}T00:00:00`).getDate()}`;
-};
-
-/**
- * The payroll schedule: every month is paid in two cut-offs, the 1st to the 15th and the 16th to the
- * end of the month. Lists every cut-off that has started, from SCHEDULE_START to today, newest first.
- */
-export function payrollSchedule(today = new Date()) {
-  const periods = [];
-  let year = SCHEDULE_START.year;
-  let month = SCHEDULE_START.month;
-  while (year < today.getFullYear() || (year === today.getFullYear() && month <= today.getMonth())) {
-    const lastDay = new Date(year, month + 1, 0).getDate();
-    const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
-    periods.push({ from: day(year, month, 1), to: day(year, month, 15) });
-    if (!isCurrentMonth || today.getDate() >= 16) periods.push({ from: day(year, month, 16), to: day(year, month, lastDay) });
-    month += 1;
-    if (month > 11) {
-      month = 0;
-      year += 1;
-    }
-  }
-  return periods.reverse().map((period) => ({ ...period, id: `${period.from}_${period.to}`, label: periodLabel(period) }));
-}
-
-/**
- * The latest cut-off that has finished: the 1st to the 15th once the 16th has come, otherwise the 16th
- * to the end of last month. That is the one HR is normally about to pay.
- */
-export function lastClosedPeriod(today = new Date()) {
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  if (today.getDate() >= 16) return { from: day(year, month, 1), to: day(year, month, 15) };
-
-  const previous = new Date(year, month - 1, 1);
-  const lastDay = new Date(year, month, 0).getDate();
-  return { from: day(previous.getFullYear(), previous.getMonth(), 16), to: day(previous.getFullYear(), previous.getMonth(), lastDay) };
-}
 
 const showTime = (value) =>
   value ? new Date(value).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "-";
@@ -87,6 +40,10 @@ const columns = [
   { key: "daysWorked", header: "Days" },
   { key: "hoursWorked", header: "Hours", render: (row) => money(row.hoursWorked) },
   { key: "lateMinutes", header: "Late (min)" },
+  { key: "basicPay", header: "Basic Pay", render: (row) => money(row.basicPay) },
+  { key: "overtimePay", header: "Overtime", render: (row) => money(row.overtimePay) },
+  { key: "nightPay", header: "Night Diff.", render: (row) => money(row.nightPay) },
+  { key: "holidayPay", header: "Holiday", render: (row) => money(row.holidayPay) },
   { key: "grossPay", header: "Gross Pay", render: (row) => money(row.grossPay) },
   { key: "totalDeductions", header: "Deductions", render: (row) => money(row.totalDeductions) },
   { key: "netPay", header: "Net Pay", render: (row) => <span className="font-semibold text-gray-900">{money(row.netPay)}</span> },
@@ -99,15 +56,15 @@ const columns = [
  * (the route is guarded and the server refuses everyone else).
  */
 export default function Payroll() {
-  const schedule = payrollSchedule();
-  const [periodId, setPeriodId] = useState(() => {
-    const closed = lastClosedPeriod();
-    return `${closed.from}_${closed.to}`;
-  });
+  const periods = usePayrollPeriods();
+  const schedule = startedPeriods(periods.data ?? []);
+  const [periodId, setPeriodId] = useState(null);
   const [openId, setOpenId] = useState(null);
-  const selected = schedule.find((item) => item.id === periodId) ?? schedule[0];
-  const period = { from: selected.from, to: selected.to };
-  const { data: report, isLoading, isPlaceholderData, error } = usePayroll(period);
+  const selected = schedule.find((item) => item.id === periodId) ?? defaultPeriod(schedule);
+  const period = { from: selected?.from, to: selected?.to };
+  const { data: report, isLoading: loadingReport, isPlaceholderData, error: reportError } = usePayroll(period);
+  const isLoading = periods.isLoading || loadingReport;
+  const error = periods.error ?? reportError;
 
   const rows = report?.data ?? [];
   // The totals on hand while another period loads belong to the old one.
@@ -154,7 +111,8 @@ export default function Payroll() {
               <span>Payroll period</span>
               <select
                 aria-label="Payroll period"
-                value={selected.id}
+                value={selected?.id ?? ""}
+                disabled={!selected}
                 onChange={(e) => {
                   setPeriodId(e.target.value);
                   setOpenId(null);
@@ -171,8 +129,9 @@ export default function Payroll() {
           }
         >
           <p className="mb-4 text-sm text-gray-500">
-            Gross pay is the hours worked each day multiplied by the hourly rate HR assigned for that day. Net pay is gross
-            pay less the{" "}
+            Basic pay is the hours worked each day at the hourly rate HR assigned for that day. Gross pay adds overtime
+            (+25%, or +30% on a holiday), night differential (+10%, 10 PM to 6 AM) and holiday pay (+100% regular, +30%
+            special). Net pay is gross pay less the{" "}
             <Link to="/payroll-deductions" className="text-blue-700 hover:underline">
               deductions
             </Link>{" "}
@@ -210,6 +169,9 @@ export default function Payroll() {
                     <th className="px-6 py-3">Hours</th>
                     <th className="px-6 py-3">Rate</th>
                     <th className="px-6 py-3">Late (min)</th>
+                    <th className="px-6 py-3">OT (h)</th>
+                    <th className="px-6 py-3">Night (h)</th>
+                    <th className="px-6 py-3">Holiday</th>
                     <th className="px-6 py-3">Pay</th>
                   </tr>
                 </thead>
@@ -222,6 +184,9 @@ export default function Payroll() {
                       <td className="px-6 py-4">{record.hoursWorked === null ? "In progress" : money(record.hoursWorked)}</td>
                       <td className="px-6 py-4">{money(record.hourlyRate)}</td>
                       <td className="px-6 py-4">{record.lateMinutes}</td>
+                      <td className="px-6 py-4">{record.overtimeHours}</td>
+                      <td className="px-6 py-4">{record.nightHours}</td>
+                      <td className="px-6 py-4 capitalize">{record.holidayType ?? "-"}</td>
                       <td className="px-6 py-4 text-gray-900">{money(record.pay)}</td>
                     </tr>
                   ))}

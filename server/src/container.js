@@ -45,6 +45,8 @@ import { createAttendanceUseCases } from "./application/attendance/attendanceUse
 import { MongoAttendanceRepository } from "./infrastructure/persistence/mongo/MongoAttendanceRepository.js";
 import { createSalaryRateUseCases } from "./application/salary/salaryRateUseCases.js";
 import { createPayrollUseCases } from "./application/payroll/payrollUseCases.js";
+import { createPayrollPeriodUseCases } from "./application/payroll/periodUseCases.js";
+import { MongoPayrollPeriodRepository } from "./infrastructure/persistence/mongo/MongoPayrollPeriodRepository.js";
 import { MongoSalaryRateRepository } from "./infrastructure/persistence/mongo/MongoSalaryRateRepository.js";
 import { createAuthorizationUseCases } from "./application/role/authorizationUseCases.js";
 import { createAccessUseCases } from "./application/role/accessUseCases.js";
@@ -52,6 +54,7 @@ import { createJobUseCases } from "./application/job/jobUseCases.js";
 import { createJobApplicationUseCases } from "./application/job/jobApplicationUseCases.js";
 import { MongoJobRepository } from "./infrastructure/persistence/mongo/MongoJobRepository.js";
 import { MongoJobApplicationRepository } from "./infrastructure/persistence/mongo/MongoJobApplicationRepository.js";
+import { MongoPunchRepository } from "./infrastructure/persistence/mongo/MongoPunchRepository.js";
 import { createHolidayUseCases } from "./application/holiday/holidayUseCases.js";
 import { MongoHolidayRepository } from "./infrastructure/persistence/mongo/MongoHolidayRepository.js";
 import { createWorkShiftUseCases } from "./application/shift/workShiftUseCases.js";
@@ -122,7 +125,7 @@ export const workShiftUseCases = createWorkShiftUseCases({ workShiftRepository }
 const attendanceRepository = new MongoAttendanceRepository();
 const holidayRepository = new MongoHolidayRepository();
 
-export const holidayUseCases = createHolidayUseCases({ holidayRepository });
+export const holidayUseCases = createHolidayUseCases({ holidayRepository, attendanceRepository });
 
 export const shiftAssignmentUseCases = createShiftAssignmentUseCases({
   shiftAssignmentRepository,
@@ -138,6 +141,8 @@ export const attendanceUseCases = createAttendanceUseCases({
   employeeRepository,
   salaryRateRepository,
   shiftLookup: shiftAssignmentUseCases,
+  holidayRepository,
+  punchRepository: new MongoPunchRepository(),
   utcOffsetMinutes,
 });
 
@@ -152,6 +157,12 @@ export const payrollUseCases = createPayrollUseCases({
   payrollDeductionRepository,
   leaveBalanceRepository,
   leaveTypeRepository,
+  holidayRepository,
+});
+
+export const payrollPeriodUseCases = createPayrollPeriodUseCases({
+  payrollPeriodRepository: new MongoPayrollPeriodRepository(),
+  utcOffsetMinutes,
 });
 
 const documentRequirementRepository = new MongoDocumentRequirementRepository();

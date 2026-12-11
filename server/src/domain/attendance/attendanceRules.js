@@ -6,8 +6,19 @@ import { computeHoursWorked } from "./hourComputationService.js";
 export { computeHoursWorked };
 
 const TIME_FIELDS = ["timeIn", "lunchOut", "lunchIn", "timeOut"];
-// hourlyRate, shiftId and lateMinutes are never taken from a request: the use cases work them out and pass them in.
-const ALLOWED = ["employeeId", ...TIME_FIELDS, "hourlyRate", "shiftId", "lateMinutes", "isActive"];
+// What the use cases work out themselves and pass in; none of these is ever taken from a request.
+export const DERIVED_FIELDS = [
+  "hourlyRate",
+  "shiftId",
+  "lateMinutes",
+  "isHoliday",
+  "overtimeHours",
+  "nightHours",
+  "nightDifferential",
+  "lunchTime",
+  "overbreak",
+];
+const ALLOWED = ["employeeId", ...TIME_FIELDS, ...DERIVED_FIELDS, "isActive"];
 
 // The employee record holds a monthly salary, not an hourly rate. When no rate is given at time in,
 // the rate is worked out from the salary: 22 working days a month, 8 hours a day.

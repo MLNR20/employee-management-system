@@ -18,6 +18,12 @@ export class Attendance extends Entity {
    * @param {number | null} [props.hoursWorked] time in to time out, less the lunch break
    * @param {string | null} [props.shiftId] the shift the employee was on that day, when they had one
    * @param {number} [props.lateMinutes] minutes late at time in, 0 when on time or without a shift
+   * @param {boolean} [props.isHoliday] whether the working day is on the holiday calendar
+   * @param {number} [props.overtimeHours] completed hours past the shift's scheduled end
+   * @param {number} [props.nightHours] completed hours worked between 10 PM and 6 AM
+   * @param {boolean} [props.nightDifferential] true on a night shift, or when any of the work was at night
+   * @param {number} [props.lunchTime] minutes out to lunch
+   * @param {number} [props.overbreak] minutes of lunch beyond what the day allows
    */
   constructor({
     employeeId,
@@ -30,6 +36,12 @@ export class Attendance extends Entity {
     hoursWorked = null,
     shiftId = null,
     lateMinutes = 0,
+    isHoliday = false,
+    overtimeHours = 0,
+    nightHours = 0,
+    nightDifferential = false,
+    lunchTime = 0,
+    overbreak = 0,
     ...base
   } = {}) {
     super(base);
@@ -43,5 +55,11 @@ export class Attendance extends Entity {
     this.hoursWorked = hoursWorked;
     this.shiftId = shiftId;
     this.lateMinutes = lateMinutes;
+    this.isHoliday = isHoliday;
+    this.overtimeHours = overtimeHours;
+    this.nightHours = nightHours;
+    this.nightDifferential = nightDifferential;
+    this.lunchTime = lunchTime;
+    this.overbreak = overbreak;
   }
 }

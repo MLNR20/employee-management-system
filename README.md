@@ -7,8 +7,8 @@ tickets). The API also serves job openings and applications, which the client ha
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
-- **Tests:** 244 server tests (`node --test`; 5 of them need a local MongoDB and are skipped without one)
-  and 57 client tests (Jest), run by GitHub Actions on every push
+- **Tests:** 267 server tests (`node --test`; 5 of them need a local MongoDB and are skipped without one)
+  and 62 client tests (Jest), run by GitHub Actions on every push
 
 ## Offboarding and the rehire tag
 
@@ -75,6 +75,54 @@ existing install does not grant these by itself:** tick them under Permissions (
 
   To run the database tests, name an empty throwaway database starting with `ems_test_` (it is dropped
   afterwards): `$env:MONGO_TEST_URI = "mongodb://127.0.0.1:27017/ems_test_local"`, then `npm test`.
+
+## Payroll periods and daily time records
+
+**Payroll periods** are the 1st to the 15th and the 16th to the end of every month (the 30th in most
+months), from October 2026. Nobody types them in: the server's payroll period job creates them when it
+starts and every day at 00:05 on the workplace clock, filling in any it missed. To run the job from an
+outside scheduler instead, such as cron or a Render Cron Job, run this from `server`:
+
+```powershell
+npm run job:payroll-periods
+```
+
+**The daily time record** (collection `attendances`, one per employee per day) works these out itself:
+
+| Field | Meaning |
+| --- | --- |
+| `isHoliday` | The day is in the holiday calendar. Adding, moving or deleting a holiday updates its records |
+| `overtimeHours` | One for each full hour past the shift's scheduled end. Every full hour on a day the shift does not cover; 0 without a shift |
+| `nightHours` | Full hours worked between 10 PM and 6 AM |
+| `nightDifferential` | True on a night shift (any scheduled hour between 10 PM and 6 AM), or after any night work |
+| `lunchTime`, `overbreak` | Minutes out to lunch, and minutes beyond what the shift allows (60 without a shift) |
+
+Each clock time is also kept as a **punch** (collection `punches`: `ClockIn`, `LunchStart`, `LunchEnd`,
+`ClockOut`). Correcting a time deactivates the old punch and adds a new one; deleting a record deletes its
+punches. `GET /attendance/:id/punches` lists them.
+
+**Premium pay.** Gross pay is basic pay (hours worked times the hourly rate) plus these, which follow the
+Philippine Labor Code's minimum rates (`server/src/domain/payroll/premiumRules.js`):
+
+| Premium | Added on top of basic pay |
+| --- | --- |
+| Overtime | 25% of the rate per overtime hour; 30% of the holiday rate on a holiday |
+| Night differential | 10% of the day's rate per night hour |
+| Regular holiday | 100% of the rate for every hour worked |
+| Special non-working day | 30% of the rate for every hour worked |
+
+Each holiday is marked **regular** or **special** on the Holidays page; ones saved earlier count as
+regular. Final pay includes the premiums in the unpaid salary, and works out the 13th month on basic pay
+only.
+
+Not covered:
+
+- pay for a regular holiday that was not worked
+- the rest-day premium (work on a rest day is paid as overtime, at 25% instead of the Labor Code's 30%)
+- night differential on the overtime rate (the two are added, not multiplied)
+- splitting an overnight shift between two calendar days (the day of time in decides the holiday)
+
+Records written before these fields existed earn no overtime or night premium.
 
 ## Repository layout
 

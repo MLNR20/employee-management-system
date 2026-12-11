@@ -33,6 +33,7 @@ export const GUARDED = [
   "/offboarding",
   "/payroll",
   "/payroll-deductions",
+  "/payroll-periods",
   "/positions",
   "/role-assignments",
   "/roles",
@@ -161,6 +162,7 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
     ["/attendance/time-in", "/attendance/lunch-out", "/attendance/lunch-in", "/attendance/time-out"],
     "attendance:create"
   );
+  allow("get", "/attendance/:id/punches", "attendance:view");
   crud("/attendance", "attendance");
   crud("/work-shifts", "work-shifts", ["shift-assignments:view", "attendance:view"]);
   allow("get", "/shift-assignments/employee/:employeeId", "shift-assignments:view");
@@ -176,6 +178,7 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   resource("/salary-rates", { view: ["salary-rates:view"], create: ["salary-rates:assign"] });
   allow("get", "/payroll", "salary-rates:view");
   allow("post", "/payroll/final-pay/:employeeId", "salary-rates:view"); // a calculation: nothing is stored
+  allow("get", "/payroll-periods", "salary-rates:view");
   resource("/payroll-deductions", {
     view: ["salary-rates:view"],
     create: ["salary-rates:assign"],

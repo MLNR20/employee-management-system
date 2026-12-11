@@ -18,6 +18,12 @@ const toAttendance = (doc) =>
     hoursWorked: doc.hoursWorked ?? null,
     shiftId: doc.shiftId ? String(doc.shiftId) : null,
     lateMinutes: doc.lateMinutes ?? 0,
+    isHoliday: doc.isHoliday ?? false,
+    overtimeHours: doc.overtimeHours ?? 0,
+    nightHours: doc.nightHours ?? 0,
+    nightDifferential: Boolean(doc.nightDifferential),
+    lunchTime: doc.lunchTime ?? 0,
+    overbreak: doc.overbreak ?? 0,
   });
 
 export class MongoAttendanceRepository extends MongoRepository {
@@ -28,6 +34,10 @@ export class MongoAttendanceRepository extends MongoRepository {
       searchFields: ["date"],
       duplicateError: () => new InvalidStateError("This employee already has an attendance record for that day"),
     });
+  }
+
+  async setHoliday(date, isHoliday) {
+    await AttendanceModel.updateMany({ date }, { isHoliday });
   }
 
   async findByEmployeeAndDate(employeeId, date) {

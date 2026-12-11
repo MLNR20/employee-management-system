@@ -1,6 +1,13 @@
 import mongoose from "mongoose";
 import { createEntitySchema } from "./baseSchema.js";
 
+const wholeNumber = {
+  type: Number,
+  default: 0,
+  min: 0,
+  validate: { validator: Number.isInteger, message: "{PATH} must be a whole number" },
+};
+
 const attendancesSchema = createEntitySchema({
   employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "employees", required: true },
   // The working day as "YYYY-MM-DD" (UTC), taken from timeIn.
@@ -15,6 +22,13 @@ const attendancesSchema = createEntitySchema({
   // Worked out at time in from the employee's shift; never set by a request.
   shiftId: { type: mongoose.Schema.Types.ObjectId, ref: "workshifts", default: null },
   lateMinutes: { type: Number, default: 0, min: 0 },
+  // The rest of the daily time record, worked out from the times, the shift and the holiday calendar.
+  isHoliday: { type: Boolean, default: false },
+  overtimeHours: wholeNumber,
+  nightHours: wholeNumber,
+  nightDifferential: { type: Boolean, default: false },
+  lunchTime: wholeNumber, // minutes
+  overbreak: wholeNumber, // minutes
 });
 
 // One record per employee per day. A write that races a second time in fails here.

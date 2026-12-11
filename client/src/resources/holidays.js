@@ -6,9 +6,10 @@ import {
   useUpdateHoliday,
   useRemoveHoliday,
 } from "../hooks/useEntities";
+import { HOLIDAY_TYPES } from "../domain/holiday/Holiday";
 
-// The days that count as holidays in the hours report. The server guards them with the attendance
-// permissions.
+// The days that count as holidays in the hours report, attendance and payroll. The server guards them with
+// the attendance permissions.
 export const holidayResource = {
   key: "holidays",
   title: "Holidays",
@@ -31,9 +32,11 @@ export const holidayResource = {
   columns: () => [
     { key: "date", header: "Date", sortKey: "date", accessor: (h) => h.date },
     { key: "name", header: "Holiday", sortKey: "name" },
+    { key: "type", header: "Type", accessor: (h) => HOLIDAY_TYPES.find((t) => t.value === h.type)?.label ?? h.type },
   ],
   fields: [
     { name: "date", label: "Date", type: "date", required: true, hint: "One holiday per date." },
     { name: "name", label: "Holiday name", type: "text", required: true },
+    { name: "type", label: "Type", type: "select", required: true, default: "regular", options: HOLIDAY_TYPES },
   ],
 };

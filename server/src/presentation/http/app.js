@@ -7,7 +7,11 @@ import { createDepartmentRouter } from "./routes/departmentRoutes.js";
 import { createEmploymentTypeRouter } from "./routes/employmentTypeRoutes.js";
 import { createAttendanceRouter } from "./routes/attendanceRoutes.js";
 import { createSalaryRateRouter } from "./routes/salaryRateRoutes.js";
-import { createPayrollDeductionRouter, createPayrollRouter } from "./routes/payrollRoutes.js";
+import {
+  createPayrollDeductionRouter,
+  createPayrollPeriodRouter,
+  createPayrollRouter,
+} from "./routes/payrollRoutes.js";
 import { createPositionRouter } from "./routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "./routes/shiftRoutes.js";
 import { createHolidayRouter } from "./routes/holidayRoutes.js";
@@ -67,6 +71,7 @@ export const createApp = ({
   attendanceUseCases, // optional: without it /attendance is not served
   salaryRateUseCases, // optional, with authorizationUseCases: without both /salary-rates is not served
   payrollUseCases, // optional, with authorizationUseCases: without both /payroll is not served
+  payrollPeriodUseCases, // optional, with authorizationUseCases: without both /payroll-periods is not served
   authorizationUseCases, // optional only for tests: without it administrators' permissions are not enforced
   workShiftUseCases, // optional: without it /work-shifts is not served
   shiftAssignmentUseCases, // optional: without it /shift-assignments is not served
@@ -148,6 +153,9 @@ export const createApp = ({
   // HR only: like salary rates, never served without the permission checks.
   if (payrollDeductionUseCases && authorizationUseCases) {
     app.use("/payroll-deductions", createPayrollDeductionRouter({ payrollDeductionUseCases, requireAuth }));
+  }
+  if (payrollPeriodUseCases && authorizationUseCases) {
+    app.use("/payroll-periods", createPayrollPeriodRouter({ payrollPeriodUseCases, requireAuth }));
   }
   if (salaryRateUseCases && authorizationUseCases) {
     const requirePermission = createRequirePermission(authorizationUseCases);

@@ -4,7 +4,7 @@ import { InvalidStateError } from "../../../domain/errors.js";
 import { HolidayModel } from "./models/holidayModel.js";
 import { toBaseProps } from "./models/baseSchema.js";
 
-const toHoliday = (doc) => new Holiday({ ...toBaseProps(doc), date: doc.date, name: doc.name });
+const toHoliday = (doc) => new Holiday({ ...toBaseProps(doc), date: doc.date, name: doc.name, type: doc.type ?? "regular" });
 
 export class MongoHolidayRepository extends MongoRepository {
   constructor() {
