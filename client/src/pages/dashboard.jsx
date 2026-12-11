@@ -47,10 +47,10 @@ export default function Dashboard() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="grid grid-cols-1 gap-6 mt-14 sm:grid-cols-3">
-          <StatCard label="Total Employees" value={summary?.total ?? "-"} loading={loadingSummary} icon="users" />
-          <StatCard label="Present Today" value={summary?.present ?? "-"} loading={loadingSummary} icon="checkCircle" accent="green" />
-          <StatCard label="Absent Today" value={summary?.absent ?? "-"} loading={loadingSummary} icon="xCircle" accent="red" />
+        <div className="stat-grid mt-14">
+          <StatCard value={summary?.total ?? "-"} label={summary?.total === 1 ? "employee" : "employees"} hint="in total" loading={loadingSummary} icon="users" />
+          <StatCard value={summary?.present ?? "-"} label="present" hint="today" loading={loadingSummary} icon="checkCircle" accent="green" />
+          <StatCard value={summary?.absent ?? "-"} label="absent" hint="today" loading={loadingSummary} icon="xCircle" accent="red" />
         </div>
 
         <div className="grid grid-cols-1 gap-6 mt-6 xl:grid-cols-5">

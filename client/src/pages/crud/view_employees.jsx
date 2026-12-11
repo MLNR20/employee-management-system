@@ -38,10 +38,10 @@ export default function View_Employees() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="grid grid-cols-1 gap-6 mt-14 sm:grid-cols-3">
-          <StatCard label="Total Employees" value={counts.total} loading={loadingSummary} icon="users" />
-          <StatCard label="Active" value={counts.active} loading={loadingSummary} icon="checkCircle" accent="green" />
-          <StatCard label="Inactive" value={counts.inactive} loading={loadingSummary} icon="xCircle" accent="red" />
+        <div className="stat-grid mt-14">
+          <StatCard value={counts.total} label={counts.total === 1 ? "employee" : "employees"} hint="in total" loading={loadingSummary} icon="users" />
+          <StatCard value={counts.active} label="active" hint="employees" loading={loadingSummary} icon="checkCircle" accent="green" />
+          <StatCard value={counts.inactive} label="inactive" hint="employees" loading={loadingSummary} icon="xCircle" accent="red" />
         </div>
         <Card
           title="Employees Management"

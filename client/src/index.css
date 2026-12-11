@@ -17,6 +17,13 @@ code {
     monospace;
 }
 
+/* A row of summary cards (StatCard): as many to a line as fit without squeezing the words. */
+.stat-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
 /* Placeholder shown in place of content while a table loads. Styled like the login inputs:
    gray-50 fill, gray-300 border, rounded-lg. */
 .skeleton {
