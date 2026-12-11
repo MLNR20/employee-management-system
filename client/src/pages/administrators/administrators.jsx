@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import PageLayout from "../../components/PageLayout";
 import FormBuilder from "../../components/form/FormBuilder";
-import TableSkeleton from "../../components/Skeleton";
+import DataTable from "../../components/datatable/DataTable";
 import ResourceTabs from "../../components/resource/ResourceTabs";
 import { accessGroup } from "../../resources";
 import { useAdministrators } from "../../hooks/useEntities";
@@ -68,6 +68,30 @@ export default function Administrators() {
       .catch(showError("Could not reset the password"));
   };
 
+  const columns = [
+    {
+      key: "fullName",
+      header: "Name",
+      render: (account) => <span className="font-medium text-gray-900">{account.fullName}</span>,
+    },
+    { key: "username", header: "Username" },
+    { key: "email", header: "Email" },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (account) =>
+        account.id === me?.id ? (
+          <Link to="/profile" className="text-blue-700 font-medium hover:underline">
+            Change my password
+          </Link>
+        ) : (
+          <button type="button" className="text-blue-700 font-medium hover:underline" onClick={() => reset(account)}>
+            Reset password
+          </button>
+        ),
+    },
+  ];
+
   return (
     <PageLayout
       title={accessGroup.title}
@@ -91,44 +115,15 @@ export default function Administrators() {
         </section>
       )}
 
-      {isLoading && (
-        <TableSkeleton label="Loading the administrators" headers={["Name", "Username", "Email", "Actions"]} />
-      )}
-      {error && <p className="text-red-600">{error.response?.data?.message ?? "Could not load the administrators."}</p>}
-
-      {administrators.length > 0 && (
-        <div className="overflow-x-auto border border-gray-200 rounded-lg">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs text-gray-500 uppercase bg-gray-50">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Username</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {administrators.map((account) => (
-                <tr key={account.id} className="border-t border-gray-100">
-                  <th scope="row" className="px-4 py-3 font-medium text-gray-900">{account.fullName}</th>
-                  <td className="px-4 py-3">{account.username}</td>
-                  <td className="px-4 py-3">{account.email}</td>
-                  <td className="px-4 py-3">
-                    {account.id === me?.id ? (
-                      <Link to="/profile" className="text-blue-700 font-medium hover:underline">
-                        Change my password
-                      </Link>
-                    ) : (
-                      <button type="button" className="text-blue-700 font-medium hover:underline" onClick={() => reset(account)}>
-                        Reset password
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {error ? (
+        <p className="text-red-600">{error.response?.data?.message ?? "Could not load the administrators."}</p>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={administrators}
+          isLoading={isLoading}
+          emptyMessage="No administrators found."
+        />
       )}
     </PageLayout>
   );
