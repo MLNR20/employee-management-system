@@ -46,7 +46,7 @@ export default function View_Employees() {
         <Card
           title="Employees Management"
           actions={
-            <div className="flex flex-row gap-2">
+            <div className="flex flex-row flex-wrap gap-2">
               {can("employees:create") && (
                 <Link
                   to="/employees/add"
@@ -58,6 +58,7 @@ export default function View_Employees() {
               <ExportButtons getTable={async () => exportTable(await employeeUseCases.list())} />
             </div>
           }
+          stackActions
           className="mt-6"
         >
           <EmployeeTable />

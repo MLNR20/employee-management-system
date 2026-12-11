@@ -9,7 +9,7 @@ export default function PageLayout({ title, actions, children }) {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <Card title={title} actions={actions} className="mt-14">
+        <Card title={title} actions={actions} stackActions className="mt-14">
           {children}
         </Card>
       </div>

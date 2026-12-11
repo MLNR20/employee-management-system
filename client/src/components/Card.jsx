@@ -7,9 +7,10 @@
  *   </Card>
  *
  * compact trims the padding for small cards such as stat tiles.
+ * stackActions moves the actions to the bottom of the card on small screens.
  * className is appended to the outer element, e.g. for spacing from the parent.
  */
-export default function Card({ title, actions, compact = false, className = "", children, ...rest }) {
+export default function Card({ title, actions, compact = false, stackActions = false, className = "", children, ...rest }) {
   const hasHeader = Boolean(title || actions);
 
   return (
@@ -17,11 +18,15 @@ export default function Card({ title, actions, compact = false, className = "", 
       className={`p-4 border-2 bg-white border-gray-200 border-solid rounded-lg ${className}`.trim()}
       {...rest}
     >
-      <div className={compact ? "p-2" : "p-8 mb-4"}>
+      <div className={`${compact ? "p-2" : "p-8 mb-4"}${stackActions ? " card-stack" : ""}`}>
         {hasHeader && (
-          <div className="flex flex-row items-center justify-between">
+          <div className={stackActions ? "card-stack-header" : "flex flex-row items-center justify-between"}>
             {title && <h1 className="font-bold text-2xl">{title}</h1>}
-            {actions}
+            {stackActions && actions ? (
+              <div className="card-stack-actions">{actions}</div>
+            ) : (
+              actions
+            )}
           </div>
         )}
         <div className={`overflow-auto ${hasHeader ? "mt-6" : ""}`.trim()}>

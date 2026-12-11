@@ -516,3 +516,14 @@ code {
 .leave-submit:hover:not(:disabled) { background: #1e40af; }
 .leave-submit:focus-visible { outline: none; box-shadow: 0 0 0 4px #93c5fd; }
 .leave-submit:disabled { opacity: 0.6; cursor: default; }
+
+/* A card with stackActions: its header actions sit at the bottom of the card on small screens.
+   "contents" lets them be ordered after the body. */
+.card-stack { display: flex; flex-direction: column; }
+.card-stack-header { display: contents; }
+.card-stack-actions { order: 1; align-self: flex-start; margin-top: 1rem; }
+
+@media (min-width: 640px) {
+  .card-stack-header { display: flex; align-items: center; justify-content: space-between; }
+  .card-stack-actions { order: 0; align-self: auto; margin-top: 0; }
+}
