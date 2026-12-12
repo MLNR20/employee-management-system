@@ -17,6 +17,12 @@ export const createBorrowingUseCases = ({ itemRepository, borrowingRepository, e
   };
 
   return {
+    /** Every borrowing by anyone, open or returned, newest first: the inventory ledger. */
+    async listLedger() {
+      const borrowings = await borrowingRepository.findAll();
+      return borrowings.sort((a, b) => new Date(b.borrowedAt) - new Date(a.borrowedAt));
+    },
+
     /** What this employee can borrow now, and what they hold. Items held by others are not in either. */
     async listForEmployee(employeeId) {
       await assertActiveEmployee(employeeId);

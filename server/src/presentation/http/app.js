@@ -196,7 +196,7 @@ export const createApp = ({
       })
     );
   }
-  app.use("/inventory", createInventoryRouter({ inventoryUseCases, requireAuth }));
+  app.use("/inventory", createInventoryRouter({ inventoryUseCases, borrowingUseCases, requireAuth }));
   if (jobUseCases) app.use("/jobs", createJobRouter({ jobUseCases, requireAuth }));
   if (jobUseCases && jobApplicationUseCases) {
     app.use("/job-applications", createJobApplicationRouter({ jobApplicationUseCases, requireAuth }));

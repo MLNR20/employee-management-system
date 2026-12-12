@@ -31,6 +31,7 @@ import { Position } from "./domain/position/Position";
 import { PayrollDeduction } from "./domain/payroll/PayrollDeduction";
 import { HttpEmergencyContactRepository } from "./infrastructure/repositories/HttpEmergencyContactRepository";
 import { SalaryRate } from "./domain/salary/SalaryRate";
+import { HttpBorrowingRepository } from "./infrastructure/repositories/HttpBorrowingRepository";
 import { HttpAttendanceRepository } from "./infrastructure/repositories/HttpAttendanceRepository";
 import { HttpPayrollRepository } from "./infrastructure/repositories/HttpPayrollRepository";
 import { HttpNotificationRepository } from "./infrastructure/repositories/HttpNotificationRepository";
@@ -120,6 +121,8 @@ export const employeeNotifications = {
   subscribe: (handlers) => subscribeToNotifications({ ...handlers, getToken: () => employeeTokenStorage.get() }),
 };
 
+const borrowingRepository = new HttpBorrowingRepository();
+export const borrowingUseCases = { ledger: () => borrowingRepository.getLedger() };
 const dashboardRepository = new HttpDashboardRepository();
 export const dashboardUseCases = {
   summary: () => dashboardRepository.getSummary(),

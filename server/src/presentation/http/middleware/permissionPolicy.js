@@ -185,6 +185,7 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
     edit: ["salary-rates:assign"],
     remove: ["salary-rates:assign"],
   });
+  allow("get", "/inventory/borrowings", "inventory:view");
   crud("/inventory", "inventory");
   crud("/document-requirements", "document-requirements", ["documents:view"]);
   allow("get", "/employee-documents/checklist/:employeeId", "documents:view");

@@ -1,9 +1,21 @@
 import express from "express";
-import { createCrudRouter } from "./crudRouter.js";
+import { createCrudRouter, toDto } from "./crudRouter.js";
 
-export const createInventoryRouter = ({ inventoryUseCases, requireAuth }) => {
+export const createInventoryRouter = ({
+  inventoryUseCases,
+  borrowingUseCases, // optional: without it /inventory/borrowings is not served
+  requireAuth,
+}) => {
   const router = express.Router();
   router.use(requireAuth);
+
+  // Before the CRUD routes, so "borrowings" is not read as an item id.
+  if (borrowingUseCases) {
+    router.get("/borrowings", async (req, res) => {
+      const borrowings = await borrowingUseCases.listLedger();
+      res.status(200).json({ count: borrowings.length, data: borrowings.map(toDto) });
+    });
+  }
 
   return createCrudRouter({
     router,

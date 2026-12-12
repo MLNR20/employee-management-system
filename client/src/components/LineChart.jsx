@@ -28,12 +28,13 @@ const dayLabel = (day) =>
  *
  * series: [{ key, label, color }]   one line each; keys read from every point
  * points: [{ date: "YYYY-MM-DD", <key>: number, ... }]   oldest first
+ * formatDate, dateHeading: how a point's date reads, and its column in the table (default: the day)
  *
  * Two or more series always get a legend and a direct label at the line end. Hovering (or
  * moving the pointer across) the chart shows a crosshair and a tooltip with every value, and
  * "Show table" swaps the plot for the same numbers as a table.
  */
-export default function LineChart({ series, points, title, valueLabel = "employees" }) {
+export default function LineChart({ series, points, title, valueLabel = "employees", formatDate = dayLabel, dateHeading = "Date" }) {
   const [hover, setHover] = useState(null);
   const [asTable, setAsTable] = useState(false);
 
@@ -70,7 +71,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
 
   const summary = `${title ?? "Line chart"}: ${series
     .map((s) => `${s.label} ${points.at(-1)[s.key] ?? 0}`)
-    .join(", ")} on ${dayLabel(points.at(-1).date)}`;
+    .join(", ")} on ${formatDate(points.at(-1).date)}`;
 
   const hovered = hover === null ? null : points[hover];
 
@@ -98,7 +99,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
         <table className="text-sm w-full text-left text-gray-500">
           <thead className="bg-gray-100">
             <tr>
-              <th className="px-4 py-2">Date</th>
+              <th className="px-4 py-2">{dateHeading}</th>
               {series.map((s) => (
                 <th key={s.key} className="px-4 py-2">{s.label}</th>
               ))}
@@ -107,7 +108,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
           <tbody>
             {points.map((p) => (
               <tr key={p.date} className="odd:bg-white even:bg-gray-50">
-                <td className="px-4 py-2">{dayLabel(p.date)}</td>
+                <td className="px-4 py-2">{formatDate(p.date)}</td>
                 {series.map((s) => (
                   <td key={s.key} className="px-4 py-2">{p[s.key] ?? 0}</td>
                 ))}
@@ -135,7 +136,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
             {points.map((p, i) =>
               i % labelEvery === 0 || i === points.length - 1 ? (
                 <text key={p.date} x={x(i)} y={HEIGHT - 12} textAnchor="middle" fontSize="11" fill={AXIS_TEXT}>
-                  {dayLabel(p.date)}
+                  {formatDate(p.date)}
                 </text>
               ) : null
             )}
@@ -198,7 +199,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
                 whiteSpace: "nowrap",
               }}
             >
-              <div style={{ fontWeight: 600, marginBottom: 4 }}>{dayLabel(hovered.date)}</div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatDate(hovered.date)}</div>
               {series.map((s) => (
                 <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: s.color, display: "inline-block" }} />

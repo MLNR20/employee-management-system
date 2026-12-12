@@ -45,6 +45,7 @@ const sections = [
     label: "Employees",
     items: [
       { to: "/dashboard", label: "Dashboard", icon: "home", permission: "dashboard:view" },
+      { to: "/analytics", label: "Analytics", icon: "chartBar", permission: "dashboard:view" },
       { to: "/employees", label: "Employees", icon: "users", permission: "employees:view" },
       { to: "/offboarding", label: "Offboarding", icon: "userMinus", permission: "employees:view" },
       { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
@@ -59,6 +60,10 @@ const sections = [
 // Payroll is a page of its own (not a resource list), HR only like the salary rates it is built from.
 const timeAndPay = sections.find((section) => section.label === "Time & Pay");
 timeAndPay?.items.push({ to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" });
+
+// The borrowing ledger is a page of its own, listed under the inventory it records.
+const assets = sections.find((section) => section.label === "Assets");
+assets?.items.push({ to: "/inventory-ledger", label: "Inventory Ledger", icon: "clipboardList", permission: "inventory:view" });
 
 // The shift planner is a page of its own (not a resource list), so it leads the Shift Management section.
 const shiftManagement = sections.find((section) => section.label === "Shift Management");

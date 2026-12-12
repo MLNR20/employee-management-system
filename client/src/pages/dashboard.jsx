@@ -2,14 +2,14 @@ import { useState } from "react";
 import Navbar_DS from "../components/navbar_ds";
 import SideBar from "../components/sidebar";
 import Card from "../components/Card";
-import StatCard from "../components/StatCard";
+import HeadcountCards from "../components/HeadcountCards";
 import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
 import UrgentLeaves from "../components/UrgentLeaves";
 import PendingTasks from "../components/PendingTasks";
 import { ChartSkeleton, ListSkeleton, PieSkeleton } from "../components/Skeleton";
 import { LeaveStatus } from "../domain/leave/Leave";
-import { useDashboardSummary, useDashboardAttendance, useLeaveRequests } from "../hooks/useEntities";
+import { useDashboardAttendance, useLeaveRequests } from "../hooks/useEntities";
 
 // Pending is the urgent slice, so it takes the warm colour; the rest are calmer.
 const taskStatuses = [
@@ -33,7 +33,6 @@ const ranges = [
 
 export default function Dashboard() {
   const [days, setDays] = useState(14);
-  const { data: summary, isLoading: loadingSummary } = useDashboardSummary();
   const { data: attendance = [], isLoading, isPlaceholderData, error } = useDashboardAttendance(days);
   const { data: leaveRequests = [], isLoading: leaveLoading, error: leaveError } = useLeaveRequests();
 
@@ -47,11 +46,7 @@ export default function Dashboard() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="stat-grid mt-14">
-          <StatCard value={summary?.total ?? "-"} label={summary?.total === 1 ? "employee" : "employees"} hint="in total" loading={loadingSummary} icon="users" />
-          <StatCard value={summary?.present ?? "-"} label="present" hint="today" loading={loadingSummary} icon="checkCircle" accent="green" />
-          <StatCard value={summary?.absent ?? "-"} label="absent" hint="today" loading={loadingSummary} icon="xCircle" accent="red" />
-        </div>
+        <HeadcountCards className="mt-14" />
 
         <div className="grid grid-cols-1 gap-6 mt-6 xl:grid-cols-5">
           <Card

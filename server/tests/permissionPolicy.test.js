@@ -120,6 +120,7 @@ const RULES = [
   ["GET", `/employee-documents/files/${ID}`, "documents:view"],
   ["PUT", `/employee-documents/${ID}/file`, "documents:create"],
   ["DELETE", `/employee-documents/${ID}/file`, "documents:edit"],
+  ["GET", "/inventory/borrowings", "inventory:view"],
   ["DELETE", `/inventory/${ID}`, "inventory:delete"],
   ["GET", "/audit-logs", "audit-logs:view"],
   ["POST", "/jobs", "employees:create"],

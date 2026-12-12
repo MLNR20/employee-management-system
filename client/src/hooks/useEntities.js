@@ -19,6 +19,7 @@ import {
   inventoryUseCases,
   auditLogUseCases,
   dashboardUseCases,
+  borrowingUseCases,
   payrollUseCases,
   permissionUseCases,
   workShiftUseCases,
@@ -394,6 +395,10 @@ export const useUpdateTicketStatus = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tickets"] }),
   });
 };
+
+/** Every borrowing, newest first. Under the "inventory" key, so changing an item refreshes it. */
+export const useBorrowingLedger = () =>
+  useQuery({ queryKey: ["inventory", "borrowings"], queryFn: borrowingUseCases.ledger });
 
 /** Today's headcount for the dashboard: total, present and absent (on approved leave). */
 export const useDashboardSummary = () =>

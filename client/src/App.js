@@ -12,6 +12,8 @@ import EmployeeEquipment from './pages/employee/equipment';
 import EmployeeTickets from './pages/employee/tickets';
 import HrTickets from './pages/tickets/tickets';
 import Dashboard from './pages/dashboard';
+import Analytics from './pages/analytics';
+import InventoryLedger from './pages/assets/ledger';
 import ViewEmployees from "./pages/crud/view_employees";
 import AddEmployees from "./pages/crud/add_employees";
 import EditEmployees from "./pages/crud/edit_employees";
@@ -62,6 +64,8 @@ function App() {
             <Route path="/employee/equipment" element={<EmployeeProtectedRoute><EmployeeEquipment /></EmployeeProtectedRoute>} />
             <Route path="/employee/tickets" element={<EmployeeProtectedRoute><EmployeeTickets /></EmployeeProtectedRoute>} />
             <Route path="/dashboard" element={guard("dashboard", <Dashboard />, "dashboard:view")} />
+            <Route path="/analytics" element={guard("analytics", <Analytics />, "dashboard:view")} />
+            <Route path="/inventory-ledger" element={guard("inventory-ledger", <InventoryLedger />, "inventory:view")} />
             <Route path="/tickets" element={guard("tickets", <HrTickets />, "tickets:view")} />
             <Route path="/permissions" element={guard("permissions", <RolePermissions />, "roles:view")} />
             <Route path="/documents/checklist" element={guard("checklist", <DocumentChecklist />, "documents:view")} />
