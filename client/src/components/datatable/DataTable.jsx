@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { SkeletonBar, SkeletonRows } from "../Skeleton";
+import SidebarIcon from "../SidebarIcon";
 
 // Every cell, heading and placeholder included, is ruled off from the one below.
 const cellBorder = "border-b border-gray-200";
@@ -246,79 +247,59 @@ export default function DataTable({
           <SkeletonBar width="10rem" />
         ) : (
           <span>
-            Showing {totalRows === 0 ? 0 : start + 1}-{Math.min(start + pageSize, totalRows)} of{" "}
-            {totalRows} rows
+            Showing{" "}
+            <strong className="font-bold text-gray-900">
+              {totalRows === 0 ? 0 : start + 1}-{Math.min(start + pageSize, totalRows)}
+            </strong>{" "}
+            of <strong className="font-bold text-gray-900">{totalRows}</strong>
           </span>
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <nav className="pager" aria-label="Table pages">
           <button
             type="button"
-            className="px-3 py-1.5 border border-gray-300 rounded-lg"
-            style={{ opacity: currentPage === 0 ? 0.5 : 1 }}
-            disabled={isLoading || currentPage === 0}
-            onClick={() => goToPage(0)}
-          >
-            First
-          </button>
-          <button
-            type="button"
-            className="px-3 py-1.5 border border-gray-300 rounded-lg"
-            style={{ opacity: currentPage === 0 ? 0.5 : 1 }}
+            aria-label="Previous page"
             disabled={isLoading || currentPage === 0}
             onClick={() => goToPage(currentPage - 1)}
           >
-            Previous
+            <SidebarIcon name="chevronLeft" />
           </button>
-          {pageCount > 3 &&
-            pageItems(currentPage, pageCount).map((item, i) =>
-              item === "gap" ? (
-                <span key={`gap-${i}`} className="px-1" aria-hidden="true">
-                  ...
-                </span>
-              ) : (
-                <button
-                  key={item}
-                  type="button"
-                  className={`min-w-9 px-3 py-1.5 rounded-lg ${
-                    item === currentPage ? "bg-gray-200 font-semibold text-gray-900" : "hover:bg-gray-100"
-                  }`}
-                  aria-label={`Page ${item + 1}`}
-                  aria-current={item === currentPage ? "page" : undefined}
-                  onClick={() => goToPage(item)}
-                >
-                  {item + 1}
-                </button>
-              )
-            )}
+          {pageItems(currentPage, pageCount).map((item, i) =>
+            item === "gap" ? (
+              <span key={`gap-${i}`} aria-hidden="true">
+                ...
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                aria-label={`Page ${item + 1}`}
+                aria-current={item === currentPage ? "page" : undefined}
+                onClick={() => goToPage(item)}
+              >
+                {item + 1}
+              </button>
+            )
+          )}
           <button
             type="button"
-            className="px-3 py-1.5 border border-gray-300 rounded-lg"
-            style={{ opacity: currentPage >= pageCount - 1 ? 0.5 : 1 }}
+            aria-label="Next page"
             disabled={isLoading || currentPage >= pageCount - 1}
             onClick={() => goToPage(currentPage + 1)}
           >
-            Next
+            <SidebarIcon name="chevronRight" />
           </button>
-          <button
-            type="button"
-            className="px-3 py-1.5 border border-gray-300 rounded-lg"
-            style={{ opacity: currentPage >= pageCount - 1 ? 0.5 : 1 }}
-            disabled={isLoading || currentPage >= pageCount - 1}
-            onClick={() => goToPage(pageCount - 1)}
-          >
-            Last
-          </button>
-        </div>
+        </nav>
       </div>
     </div>
   );
 }
 
 /**
- * The page buttons between Previous and Next: the first page, the last page and three pages around
- * the current one (zero-based), with "gap" where pages are skipped: 1 2 3 ... 100, 1 ... 4 5 6 ... 100.
+ * The page buttons between the two arrows: the first page, the last page and three pages around
+ * the current one (zero-based), with "gap" where pages are skipped: 1 2 3 4 ... 100, 1 ... 4 5 6 ... 100.
  */
 function pageItems(current, count) {
+  if (count <= 3) return Array.from({ length: count }, (_, page) => page);
   const windowStart = Math.min(Math.max(current - 1, 0), count - 3);
   const pages = [...new Set([0, windowStart, windowStart + 1, windowStart + 2, count - 1])].sort((a, b) => a - b);
   return pages.flatMap((page, i) => {
