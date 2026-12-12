@@ -7,8 +7,8 @@ import { assertValidTicket, assertValidTicketStatus } from "../../domain/ticket/
  * caller (the signed-in employee), never read from the request body.
  *
  * @param {Object} deps
- * @param {import("../../domain/ticket/TicketRepository").TicketRepository} deps.ticketRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/TicketRepository").TicketRepository} deps.ticketRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  */
 export const createTicketUseCases = ({ ticketRepository, employeeRepository }) => {
   /** Adds who sent each ticket, so reviewing them does not need access to the employee records. */

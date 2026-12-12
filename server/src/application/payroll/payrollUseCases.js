@@ -8,15 +8,15 @@ import { buildFinalPay, readFinalPayInput } from "../../domain/payroll/finalPayR
  * layer only routes HR here ("salary-rates:view").
  *
  * @param {Object} deps
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/attendance/AttendanceRepository").AttendanceRepository} deps.attendanceRepository
- * @param {import("../../domain/salary/SalaryRateRepository").SalaryRateRepository} deps.salaryRateRepository
- * @param {import("../../domain/Repository").Repository} [deps.payrollDeductionRepository] without it nothing is deducted
- * @param {import("../../domain/leave/LeaveBalanceRepository").LeaveBalanceRepository} [deps.leaveBalanceRepository]
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} deps.attendanceRepository
+ * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} deps.salaryRateRepository
+ * @param {import("../../domain/interfaces/Repository").Repository} [deps.payrollDeductionRepository] without it nothing is deducted
+ * @param {import("../../domain/interfaces/LeaveBalanceRepository").LeaveBalanceRepository} [deps.leaveBalanceRepository]
  *   with leaveTypeRepository, the unused paid leave that final pay converts
- * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ * @param {import("../../domain/interfaces/HolidayRepository").HolidayRepository} [deps.holidayRepository]
  *   without it no day earns a holiday premium
- * @param {import("../../domain/leave/LeaveTypeRepository").LeaveTypeRepository} [deps.leaveTypeRepository]
+ * @param {import("../../domain/interfaces/LeaveTypeRepository").LeaveTypeRepository} [deps.leaveTypeRepository]
  */
 export const createPayrollUseCases = ({
   employeeRepository,

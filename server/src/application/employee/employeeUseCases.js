@@ -9,16 +9,16 @@ const MAX_REPORTING_DEPTH = 100;
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/leave/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
- * @param {import("../../domain/leave/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
+ * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} [deps.passwordHasher] hashes portal passwords; without it they are refused
- * @param {import("../../domain/inventory/ItemRepository").ItemRepository} [deps.itemRepository] when given, an employee holding items cannot be deleted
- * @param {import("../../domain/employee/EmergencyContactRepository").EmergencyContactRepository} [deps.emergencyContactRepository] when given, an employee's emergency contacts are deleted with them
- * @param {import("../../domain/employmentType/EmploymentTypeRepository").EmploymentTypeRepository} [deps.employmentTypeRepository] when given, an employment type sent with an employee must exist and be active
- * @param {import("../../domain/attendance/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository] when given, an employee with attendance cannot be deleted
- * @param {import("../../domain/salary/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository] when given, an employee with pay rates cannot be deleted
- * @param {import("../../domain/inventory/BorrowingRepository").BorrowingRepository} [deps.borrowingRepository] when given, an employee who has borrowed equipment cannot be deleted
+ * @param {import("../../domain/interfaces/ItemRepository").ItemRepository} [deps.itemRepository] when given, an employee holding items cannot be deleted
+ * @param {import("../../domain/interfaces/EmergencyContactRepository").EmergencyContactRepository} [deps.emergencyContactRepository] when given, an employee's emergency contacts are deleted with them
+ * @param {import("../../domain/interfaces/EmploymentTypeRepository").EmploymentTypeRepository} [deps.employmentTypeRepository] when given, an employment type sent with an employee must exist and be active
+ * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository] when given, an employee with attendance cannot be deleted
+ * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository] when given, an employee with pay rates cannot be deleted
+ * @param {import("../../domain/interfaces/BorrowingRepository").BorrowingRepository} [deps.borrowingRepository] when given, an employee who has borrowed equipment cannot be deleted
  * @param {Array<{removeForEmployee: (id: string) => Promise<unknown>} | undefined>} [deps.employeeRecords]
  *   other records that only describe an employee (documents, schedule...), deleted along with them
  */

@@ -1,20 +1,20 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./LeaveBalance").LeaveBalance>} */
+/** @extends {Repository<import("../leave/LeaveBalance").LeaveBalance>} */
 export class LeaveBalanceRepository extends Repository {
-  /** @returns {Promise<import("./LeaveBalance").LeaveBalance[]>} */
+  /** @returns {Promise<import("../leave/LeaveBalance").LeaveBalance[]>} */
   async findByEmployeeId(employeeId) {
     throw new Error("LeaveBalanceRepository.findByEmployeeId not implemented");
   }
 
-  /** @returns {Promise<import("./LeaveBalance").LeaveBalance | null>} */
+  /** @returns {Promise<import("../leave/LeaveBalance").LeaveBalance | null>} */
   async findByEmployeeAndType(employeeId, leaveTypeId) {
     throw new Error("LeaveBalanceRepository.findByEmployeeAndType not implemented");
   }
 
   /**
    * Atomically subtracts `amount` from availableLeaves, but only if enough is left.
-   * @returns {Promise<import("./LeaveBalance").LeaveBalance | null>} null when there was not enough
+   * @returns {Promise<import("../leave/LeaveBalance").LeaveBalance | null>} null when there was not enough
    */
   async deductAvailable(id, amount) {
     throw new Error("LeaveBalanceRepository.deductAvailable not implemented");

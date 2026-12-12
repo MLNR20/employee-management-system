@@ -7,8 +7,8 @@ import { assertValidJob, pickJobFields } from "../../domain/job/jobRules.js";
  * keep pointing at a real job.
  *
  * @param {Object} deps
- * @param {import("../../domain/job/JobRepository").JobRepository} deps.jobRepository
- * @param {import("../../domain/job/JobApplicationRepository").JobApplicationRepository} deps.jobApplicationRepository
+ * @param {import("../../domain/interfaces/JobRepository").JobRepository} deps.jobRepository
+ * @param {import("../../domain/interfaces/JobApplicationRepository").JobApplicationRepository} deps.jobApplicationRepository
  */
 export const createJobUseCases = ({ jobRepository, jobApplicationRepository }) => {
   const crud = createCrudUseCases({

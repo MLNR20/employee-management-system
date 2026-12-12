@@ -14,12 +14,12 @@ import {
  * the shift on any day is the latest assignment that started on or before it.
  *
  * @param {Object} deps
- * @param {import("../../domain/shift/ShiftAssignmentRepository").ShiftAssignmentRepository} deps.shiftAssignmentRepository
- * @param {import("../../domain/shift/WorkShiftRepository").WorkShiftRepository} deps.workShiftRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/attendance/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository]
+ * @param {import("../../domain/interfaces/ShiftAssignmentRepository").ShiftAssignmentRepository} deps.shiftAssignmentRepository
+ * @param {import("../../domain/interfaces/WorkShiftRepository").WorkShiftRepository} deps.workShiftRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository]
  *   needed only for assignmentHours
- * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ * @param {import("../../domain/interfaces/HolidayRepository").HolidayRepository} [deps.holidayRepository]
  *   without it no day is a holiday
  * @param {number} [deps.utcOffsetMinutes] the workplace clock, used for "today"
  * @param {() => Date} [deps.now]

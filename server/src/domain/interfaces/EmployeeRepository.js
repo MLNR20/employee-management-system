@@ -1,9 +1,9 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
 /**
  * Employee persistence contract. Everything is inherited from the generic
  * Repository; add employee-specific queries here (e.g. findByDepartment).
- * @extends {Repository<import("./Employee").Employee>}
+ * @extends {Repository<import("../employee/Employee").Employee>}
  */
 export class EmployeeRepository extends Repository {
   /**
@@ -22,7 +22,7 @@ export class EmployeeRepository extends Repository {
     throw new Error("EmployeeRepository.findCredentialsByEmail not implemented");
   }
 
-  /** @returns {Promise<import("./Employee").Employee[]>} the employees who report directly to this one */
+  /** @returns {Promise<import("../employee/Employee").Employee[]>} the employees who report directly to this one */
   async findByManagerId(managerId) {
     throw new Error("EmployeeRepository.findByManagerId not implemented");
   }
@@ -34,7 +34,7 @@ export class EmployeeRepository extends Repository {
 
   /**
    * @param {object} ids government ID numbers by field name; blank ones match nothing
-   * @returns {Promise<import("./Employee").Employee[]>} non-rehireable employees holding any of them
+   * @returns {Promise<import("../employee/Employee").Employee[]>} non-rehireable employees holding any of them
    */
   async findNonRehireableByGovernmentIds(ids) {
     throw new Error("EmployeeRepository.findNonRehireableByGovernmentIds not implemented");

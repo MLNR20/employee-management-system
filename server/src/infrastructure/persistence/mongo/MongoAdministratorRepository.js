@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { AdministratorRepository } from "../../../domain/administrator/AdministratorRepository.js";
+import { AdministratorRepository } from "../../../domain/interfaces/AdministratorRepository.js";
 import { Administrator } from "../../../domain/administrator/Administrator.js";
 import { DuplicateAdministratorError } from "../../../domain/errors.js";
 import { AdministratorModel } from "./models/administratorModel.js";

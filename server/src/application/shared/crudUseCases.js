@@ -6,7 +6,7 @@ import { normalizePageQuery, toPage } from "../../domain/pagination.js";
  * repository, the validation rule and the allowed fields.
  *
  * @param {Object} deps
- * @param {import("../../domain/Repository").Repository} deps.repository
+ * @param {import("../../domain/interfaces/Repository").Repository} deps.repository
  * @param {string} deps.entityName used in error messages
  * @param {(input: object) => void} deps.validate throws ValidationError when input is invalid
  * @param {(input: object) => object} deps.pickFields whitelist of writable fields

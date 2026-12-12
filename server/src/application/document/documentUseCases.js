@@ -32,8 +32,8 @@ const DOCUMENT_FIELDS = ["employeeId", "requirementId", "status", "receivedAt", 
  * to the other checklist.
  *
  * @param {Object} deps
- * @param {import("../../domain/document/DocumentRepositories").DocumentRequirementRepository} deps.documentRequirementRepository
- * @param {import("../../domain/document/DocumentRepositories").EmployeeDocumentRepository} deps.employeeDocumentRepository
+ * @param {import("../../domain/interfaces/DocumentRepositories").DocumentRequirementRepository} deps.documentRequirementRepository
+ * @param {import("../../domain/interfaces/DocumentRepositories").EmployeeDocumentRepository} deps.employeeDocumentRepository
  */
 export const createDocumentRequirementUseCases = ({ documentRequirementRepository, employeeDocumentRepository }) => {
   const crud = createCrudUseCases({
@@ -105,10 +105,10 @@ export const createDocumentRequirementUseCases = ({ documentRequirementRepositor
  * (verify or reject) can mark it verified or rejected, and that records which administrator decided.
  *
  * @param {Object} deps
- * @param {import("../../domain/document/DocumentRepositories").EmployeeDocumentRepository} deps.employeeDocumentRepository
- * @param {import("../../domain/document/DocumentRepositories").DocumentRequirementRepository} deps.documentRequirementRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/document/DocumentRepositories").DocumentFileRepository} [deps.documentFileRepository]
+ * @param {import("../../domain/interfaces/DocumentRepositories").EmployeeDocumentRepository} deps.employeeDocumentRepository
+ * @param {import("../../domain/interfaces/DocumentRepositories").DocumentRequirementRepository} deps.documentRequirementRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/DocumentRepositories").DocumentFileRepository} [deps.documentFileRepository]
  *   without it no files can be uploaded
  * @param {typeof DEFAULT_FILE_LIMITS} [deps.fileLimits] how much can be uploaded
  * @param {number} [deps.utcOffsetMinutes] the workplace clock, used for "today" when checking expiry

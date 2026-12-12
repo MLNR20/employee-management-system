@@ -6,7 +6,7 @@ import {
   pickRoleAssignmentFields,
 } from "../../domain/role/roleAssignmentRules.js";
 
-/** @param {{roleRepository: import("../../domain/role/RoleRepository").RoleRepository, roleAssignmentRepository: import("../../domain/role/RoleAssignmentRepository").RoleAssignmentRepository}} deps */
+/** @param {{roleRepository: import("../../domain/interfaces/RoleRepository").RoleRepository, roleAssignmentRepository: import("../../domain/interfaces/RoleAssignmentRepository").RoleAssignmentRepository}} deps */
 export const createRoleUseCases = ({ roleRepository, roleAssignmentRepository }) => {
   const crud = createCrudUseCases({
     repository: roleRepository,

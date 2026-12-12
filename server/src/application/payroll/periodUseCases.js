@@ -5,7 +5,7 @@ import { FIRST_PERIOD_MONTH, periodsThrough } from "../../domain/payroll/periodR
  * The payroll periods HR picks from. Nobody types them in: the payroll period job calls `ensurePeriods`.
  *
  * @param {Object} deps
- * @param {import("../../domain/payroll/PayrollPeriodRepository").PayrollPeriodRepository} deps.payrollPeriodRepository
+ * @param {import("../../domain/interfaces/PayrollPeriodRepository").PayrollPeriodRepository} deps.payrollPeriodRepository
  * @param {number} [deps.utcOffsetMinutes] the workplace clock, which decides what month it is
  * @param {string} [deps.firstMonth] "YYYY-MM"
  */

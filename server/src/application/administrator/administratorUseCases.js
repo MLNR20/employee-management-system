@@ -7,7 +7,7 @@ import { assertValidPassword } from "../../domain/passwordRules.js";
  * forgotten password. The HTTP layer decides who may do the latter.
  *
  * @param {Object} deps
- * @param {import("../../domain/administrator/AdministratorRepository").AdministratorRepository} deps.administratorRepository
+ * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} [deps.passwordHasher] needed to reset passwords
  */
 export const createAdministratorUseCases = ({ administratorRepository, passwordHasher }) => ({

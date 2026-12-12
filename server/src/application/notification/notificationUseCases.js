@@ -5,7 +5,7 @@ import { NotFoundError, ValidationError } from "../../domain/errors.js";
  * Raising and reading the notifications behind the navbar bell.
  *
  * @param {Object} deps
- * @param {import("../../domain/notification/NotificationRepository").NotificationRepository} deps.notificationRepository
+ * @param {import("../../domain/interfaces/NotificationRepository").NotificationRepository} deps.notificationRepository
  * @param {import("../ports/NotificationPublisher").NotificationPublisher} [deps.notificationPublisher] optional: told about each new notification so connected clients see it at once
  */
 export const createNotificationUseCases = ({ notificationRepository, notificationPublisher }) => ({

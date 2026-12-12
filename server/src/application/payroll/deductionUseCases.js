@@ -5,7 +5,7 @@ import { assertValidDeduction, pickDeductionFields } from "../../domain/payroll/
  * The deductions HR takes from pay. Every name is unique. The HTTP layer decides who may manage them.
  *
  * @param {Object} deps
- * @param {import("../../domain/Repository").Repository} deps.payrollDeductionRepository
+ * @param {import("../../domain/interfaces/Repository").Repository} deps.payrollDeductionRepository
  */
 export const createPayrollDeductionUseCases = ({ payrollDeductionRepository }) => {
   const crud = createCrudUseCases({

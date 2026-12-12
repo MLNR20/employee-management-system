@@ -2,7 +2,7 @@
  * Generic repository contract for any Entity. Concrete repositories (and the
  * per-entity contracts that extend this) never expose their storage details.
  *
- * @template {import("./Entity").Entity} T
+ * @template {import("../Entity").Entity} T
  */
 export class Repository {
   /** @returns {Promise<T[]>} */

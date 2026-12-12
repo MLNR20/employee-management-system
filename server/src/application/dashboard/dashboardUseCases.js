@@ -12,8 +12,8 @@ const clampDays = (value) => {
  * Figures for the dashboard. "Absent" means on approved leave (see domain/dashboard/attendance.js).
  *
  * @param {Object} deps
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/leave/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
  * @param {() => Date} [deps.now] the clock, replaceable in tests
  */
 export const createDashboardUseCases = ({ employeeRepository, leaveRequestRepository, now = () => new Date() }) => ({

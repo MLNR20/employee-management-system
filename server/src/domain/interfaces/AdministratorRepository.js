@@ -3,17 +3,17 @@
  * storage errors into domain errors (e.g. DuplicateAdministratorError).
  */
 export class AdministratorRepository {
-  /** @returns {Promise<import("./Administrator").Administrator | null>} */
+  /** @returns {Promise<import("../administrator/Administrator").Administrator | null>} */
   async findById(id) {
     throw new Error("AdministratorRepository.findById not implemented");
   }
 
-  /** @returns {Promise<import("./Administrator").Administrator | null>} */
+  /** @returns {Promise<import("../administrator/Administrator").Administrator | null>} */
   async findByUsername(username) {
     throw new Error("AdministratorRepository.findByUsername not implemented");
   }
 
-  /** @returns {Promise<import("./Administrator").Administrator[]>} */
+  /** @returns {Promise<import("../administrator/Administrator").Administrator[]>} */
   async findAll() {
     throw new Error("AdministratorRepository.findAll not implemented");
   }
@@ -23,7 +23,7 @@ export class AdministratorRepository {
     throw new Error("AdministratorRepository.count not implemented");
   }
 
-  /** @param {Omit<import("./Administrator").Administrator, "id">} data */
+  /** @param {Omit<import("../administrator/Administrator").Administrator, "id">} data */
   async create(data) {
     throw new Error("AdministratorRepository.create not implemented");
   }

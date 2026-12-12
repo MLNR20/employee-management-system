@@ -10,8 +10,8 @@ import { assertValidSalaryRate, pickSalaryRateFields } from "../../domain/salary
  * history of what each employee was paid per hour stays intact.
  *
  * @param {Object} deps
- * @param {import("../../domain/salary/SalaryRateRepository").SalaryRateRepository} deps.salaryRateRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} deps.salaryRateRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {() => Date} [deps.now]
  */
 export const createSalaryRateUseCases = ({ salaryRateRepository, employeeRepository, now = () => new Date() }) => {

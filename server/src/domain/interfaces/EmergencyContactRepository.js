@@ -1,8 +1,8 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./EmergencyContact").EmergencyContact>} */
+/** @extends {Repository<import("../employee/EmergencyContact").EmergencyContact>} */
 export class EmergencyContactRepository extends Repository {
-  /** @returns {Promise<import("./EmergencyContact").EmergencyContact[]>} oldest first */
+  /** @returns {Promise<import("../employee/EmergencyContact").EmergencyContact[]>} oldest first */
   async findByEmployeeId(employeeId) {
     throw new Error("EmergencyContactRepository.findByEmployeeId not implemented");
   }

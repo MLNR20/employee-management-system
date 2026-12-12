@@ -11,7 +11,7 @@ import {
  * already hold it keep it.
  *
  * @param {Object} deps
- * @param {import("../../domain/employmentType/EmploymentTypeRepository").EmploymentTypeRepository} deps.employmentTypeRepository
+ * @param {import("../../domain/interfaces/EmploymentTypeRepository").EmploymentTypeRepository} deps.employmentTypeRepository
  */
 export const createEmploymentTypeUseCases = ({ employmentTypeRepository }) => {
   const crud = createCrudUseCases({

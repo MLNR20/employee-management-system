@@ -25,15 +25,15 @@ const PUNCH_FOR = {
  * worked are time in to time out less lunch. Administrators can also enter or correct a record by hand.
  *
  * @param {Object} deps
- * @param {import("../../domain/attendance/AttendanceRepository").AttendanceRepository} deps.attendanceRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/salary/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository]
+ * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} deps.attendanceRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository]
  *   without it the rate always comes from the salary
  * @param {{effectiveShift: (employeeId: string, day: string) => Promise<import("../../domain/shift/WorkShift").WorkShift | null>}} [deps.shiftLookup]
  *   without it no shift is recorded and nobody is ever late
- * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ * @param {import("../../domain/interfaces/HolidayRepository").HolidayRepository} [deps.holidayRepository]
  *   without it no day is a holiday
- * @param {import("../../domain/attendance/PunchRepository").PunchRepository} [deps.punchRepository]
+ * @param {import("../../domain/interfaces/PunchRepository").PunchRepository} [deps.punchRepository]
  *   without it no punches are kept
  * @param {number} [deps.utcOffsetMinutes] the workplace clock: shifts and the working day are in local time
  * @param {() => Date} [deps.now] the clock; tests pass a fixed one

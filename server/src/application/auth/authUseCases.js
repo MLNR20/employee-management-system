@@ -10,7 +10,7 @@ const isNonEmptyString = (value) => typeof value === "string" && value.length > 
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/administrator/AdministratorRepository").AdministratorRepository} deps.administratorRepository
+ * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @param {import("../ports/TokenService").TokenService} deps.tokenService
  * @param {{username?: string, password?: string, first_name?: string, last_name?: string, email?: string}} [deps.seedAdministrator]

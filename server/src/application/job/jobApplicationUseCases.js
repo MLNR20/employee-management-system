@@ -17,9 +17,9 @@ import {
  * in by the caller (the signed-in employee), never read from the request body.
  *
  * @param {Object} deps
- * @param {import("../../domain/job/JobApplicationRepository").JobApplicationRepository} deps.jobApplicationRepository
- * @param {import("../../domain/job/JobRepository").JobRepository} deps.jobRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/JobApplicationRepository").JobApplicationRepository} deps.jobApplicationRepository
+ * @param {import("../../domain/interfaces/JobRepository").JobRepository} deps.jobRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {() => Date} [deps.now]
  */
 export const createJobApplicationUseCases = ({

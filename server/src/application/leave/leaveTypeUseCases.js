@@ -7,9 +7,9 @@ import {
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/leave/LeaveTypeRepository").LeaveTypeRepository} deps.leaveTypeRepository
- * @param {import("../../domain/leave/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
- * @param {import("../../domain/leave/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
+ * @param {import("../../domain/interfaces/LeaveTypeRepository").LeaveTypeRepository} deps.leaveTypeRepository
+ * @param {import("../../domain/interfaces/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
+ * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
  */
 export const createLeaveTypeUseCases = ({
   leaveTypeRepository,

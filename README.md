@@ -255,6 +255,7 @@ inward: the outer layers know about the inner ones, never the reverse.
 
 ```
 domain/           Plain entities and rules: Employee, LeaveRequest, Item, pagination, errors. No Express, no Mongo.
+  interfaces/     The base Repository and each repository's interface, which infrastructure implements.
 application/      Use cases ("what the system does"). Talk to repositories and ports, never to Express or Mongoose.
   ports/          Interfaces for things the use cases need from outside: PasswordHasher, TokenService, NotificationPublisher.
   shared/         createCrudUseCases: list, page, get, add, update, remove, shared by simple entities.

@@ -6,9 +6,9 @@ import { InvalidStateError, NotFoundError, ValidationError } from "../../domain/
  * is returned. Each borrow and return is also kept as a Borrowing record.
  *
  * @param {Object} deps
- * @param {import("../../domain/inventory/ItemRepository").ItemRepository} deps.itemRepository
- * @param {import("../../domain/inventory/BorrowingRepository").BorrowingRepository} deps.borrowingRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/ItemRepository").ItemRepository} deps.itemRepository
+ * @param {import("../../domain/interfaces/BorrowingRepository").BorrowingRepository} deps.borrowingRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  */
 export const createBorrowingUseCases = ({ itemRepository, borrowingRepository, employeeRepository }) => {
   const assertActiveEmployee = async (employeeId) => {

@@ -10,12 +10,12 @@ import { normalizePageQuery, toPage } from "../../domain/pagination.js";
  * LeaveApproval naming who made it. Only approval touches the leave balance.
  *
  * @param {Object} deps
- * @param {import("../../domain/leave/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
- * @param {import("../../domain/leave/LeaveApprovalRepository").LeaveApprovalRepository} deps.leaveApprovalRepository
- * @param {import("../../domain/leave/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
- * @param {import("../../domain/leave/LeaveTypeRepository").LeaveTypeRepository} deps.leaveTypeRepository
- * @param {import("../../domain/administrator/AdministratorRepository").AdministratorRepository} deps.administratorRepository
+ * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
+ * @param {import("../../domain/interfaces/LeaveApprovalRepository").LeaveApprovalRepository} deps.leaveApprovalRepository
+ * @param {import("../../domain/interfaces/LeaveBalanceRepository").LeaveBalanceRepository} deps.leaveBalanceRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/LeaveTypeRepository").LeaveTypeRepository} deps.leaveTypeRepository
+ * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {{createNotification: Function}} [deps.notificationUseCases] optional: when set, filing leave notifies the employee's manager
  */
 export const createLeaveRequestUseCases = ({

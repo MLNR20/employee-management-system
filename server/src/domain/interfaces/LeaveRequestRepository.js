@@ -1,8 +1,8 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./LeaveRequest").LeaveRequest>} */
+/** @extends {Repository<import("../leave/LeaveRequest").LeaveRequest>} */
 export class LeaveRequestRepository extends Repository {
-  /** @returns {Promise<import("./LeaveRequest").LeaveRequest[]>} */
+  /** @returns {Promise<import("../leave/LeaveRequest").LeaveRequest[]>} */
   async findByEmployeeId(employeeId) {
     throw new Error("LeaveRequestRepository.findByEmployeeId not implemented");
   }
@@ -10,7 +10,7 @@ export class LeaveRequestRepository extends Repository {
   /**
    * Atomically moves a request from one status to another, only if it is still in `from`.
    * This is what stops two approvers (or a double click) from deciding the same request twice.
-   * @returns {Promise<import("./LeaveRequest").LeaveRequest | null>} null when it was not in `from`
+   * @returns {Promise<import("../leave/LeaveRequest").LeaveRequest | null>} null when it was not in `from`
    */
   async transitionStatus(id, from, to) {
     throw new Error("LeaveRequestRepository.transitionStatus not implemented");
@@ -18,7 +18,7 @@ export class LeaveRequestRepository extends Repository {
 
   /**
    * Approved requests that overlap the days from `fromDay` to `toDay` (both "YYYY-MM-DD", inclusive).
-   * @returns {Promise<import("./LeaveRequest").LeaveRequest[]>}
+   * @returns {Promise<import("../leave/LeaveRequest").LeaveRequest[]>}
    */
   async findApprovedBetween(fromDay, toDay) {
     throw new Error("LeaveRequestRepository.findApprovedBetween not implemented");

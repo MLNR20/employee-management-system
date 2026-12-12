@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Repository } from "../../../domain/Repository.js";
+import { Repository } from "../../../domain/interfaces/Repository.js";
 
 const DUPLICATE_KEY = 11000;
 

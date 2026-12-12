@@ -1,6 +1,6 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./Position").Position>} */
+/** @extends {Repository<import("../position/Position").Position>} */
 export class PositionRepository extends Repository {
   /** @returns {Promise<boolean>} whether any position belongs to this department */
   async existsForDepartment(departmentId) {

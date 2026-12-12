@@ -9,7 +9,7 @@ const isNonEmptyString = (value) => typeof value === "string" && value.trim() !=
  * never open an administrator route (or the other way round).
  *
  * @param {Object} deps
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @param {import("../ports/TokenService").TokenService} deps.tokenService a service using the employee secret
  */

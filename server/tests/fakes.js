@@ -1,10 +1,10 @@
 import { Holiday } from "../src/domain/holiday/Holiday.js";
 import { InvalidStateError } from "../src/domain/errors.js";
 // In-memory implementations of the domain contracts, for tests.
-import { Repository } from "../src/domain/Repository.js";
+import { Repository } from "../src/domain/interfaces/Repository.js";
 import { Punch } from "../src/domain/attendance/Punch.js";
 import { PayrollPeriod } from "../src/domain/payroll/PayrollPeriod.js";
-import { AdministratorRepository } from "../src/domain/administrator/AdministratorRepository.js";
+import { AdministratorRepository } from "../src/domain/interfaces/AdministratorRepository.js";
 import { Administrator } from "../src/domain/administrator/Administrator.js";
 import { Employee } from "../src/domain/employee/Employee.js";
 import { EmergencyContact } from "../src/domain/employee/EmergencyContact.js";

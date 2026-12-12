@@ -4,8 +4,8 @@ import { assertValidItem, pickItemFields } from "../../domain/inventory/itemRule
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/inventory/ItemRepository").ItemRepository} deps.itemRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/ItemRepository").ItemRepository} deps.itemRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  */
 export const createInventoryUseCases = ({ itemRepository, employeeRepository }) => {
   const crud = createCrudUseCases({

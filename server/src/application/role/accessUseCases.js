@@ -11,9 +11,9 @@ const MANAGES_ACCESS = ["roles:edit", "role-assignments:create"];
  * new install (or one whose administrators never had roles) would have nobody able to grant any.
  *
  * @param {Object} deps
- * @param {import("../../domain/administrator/AdministratorRepository").AdministratorRepository} deps.administratorRepository
- * @param {import("../../domain/role/RoleRepository").RoleRepository} deps.roleRepository
- * @param {import("../../domain/role/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
+ * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
+ * @param {import("../../domain/interfaces/RoleRepository").RoleRepository} deps.roleRepository
+ * @param {import("../../domain/interfaces/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
  * @param {{permissionsFor: (administratorId: string) => Promise<string[]>}} deps.authorizationUseCases
  * @param {{username?: string, email?: string}} [deps.preferred] the configured first administrator, chosen
  *   over the others when someone has to be given access

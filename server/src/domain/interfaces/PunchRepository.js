@@ -1,8 +1,8 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./Punch").Punch>} */
+/** @extends {Repository<import("../attendance/Punch").Punch>} */
 export class PunchRepository extends Repository {
-  /** @returns {Promise<import("./Punch").Punch[]>} every punch of a record, earliest first */
+  /** @returns {Promise<import("../attendance/Punch").Punch[]>} every punch of a record, earliest first */
   async findByAttendanceId(attendanceId) {
     throw new Error("PunchRepository.findByAttendanceId not implemented");
   }

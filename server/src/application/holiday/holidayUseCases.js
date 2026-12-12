@@ -6,7 +6,7 @@ import { assertValidHoliday, pickHolidayFields } from "../../domain/holiday/holi
  * holidays, so changing the calendar updates them.
  *
  * @param {Object} deps
- * @param {import("../../domain/holiday/HolidayRepository").HolidayRepository} deps.holidayRepository
+ * @param {import("../../domain/interfaces/HolidayRepository").HolidayRepository} deps.holidayRepository
  * @param {{setHoliday: (date: string, isHoliday: boolean) => Promise<void>}} [deps.attendanceRepository]
  *   without it attendance is left alone
  */

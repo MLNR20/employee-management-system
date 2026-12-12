@@ -3,8 +3,8 @@
  * permission is any "<module>:<action>" a role lists (see domain/role/permissions.js).
  *
  * @param {Object} deps
- * @param {import("../../domain/role/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
- * @param {import("../../domain/role/RoleRepository").RoleRepository} deps.roleRepository
+ * @param {import("../../domain/interfaces/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
+ * @param {import("../../domain/interfaces/RoleRepository").RoleRepository} deps.roleRepository
  */
 export const createAuthorizationUseCases = ({ roleAssignmentRepository, roleRepository }) => {
   /**

@@ -4,9 +4,9 @@
  * exists keeps the permissions it has been given since.
  *
  * @param {Object} deps
- * @param {import("../../domain/administrator/AdministratorRepository").AdministratorRepository} deps.administratorRepository
- * @param {import("../../domain/role/RoleRepository").RoleRepository} deps.roleRepository
- * @param {import("../../domain/role/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
+ * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
+ * @param {import("../../domain/interfaces/RoleRepository").RoleRepository} deps.roleRepository
+ * @param {import("../../domain/interfaces/RoleAssignmentRepository").RoleAssignmentRepository} deps.roleAssignmentRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @returns {(accounts: Array<{username: string, password: string, first_name: string, last_name: string, email: string, role: {name: string, description?: string, permissions: string[]}}>) => Promise<Array<{username: string, role: string, createdAccount: boolean, createdRole: boolean}>>}
  */

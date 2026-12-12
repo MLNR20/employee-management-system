@@ -1,8 +1,8 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./Attendance").Attendance>} */
+/** @extends {Repository<import("../attendance/Attendance").Attendance>} */
 export class AttendanceRepository extends Repository {
-  /** @returns {Promise<import("./Attendance").Attendance | null>} the employee's record for that "YYYY-MM-DD" day */
+  /** @returns {Promise<import("../attendance/Attendance").Attendance | null>} the employee's record for that "YYYY-MM-DD" day */
   async findByEmployeeAndDate(employeeId, date) {
     throw new Error("AttendanceRepository.findByEmployeeAndDate not implemented");
   }
@@ -11,7 +11,7 @@ export class AttendanceRepository extends Repository {
    * The employee's records, newest day first.
    * @param {string} employeeId
    * @param {number} limit the most records to return
-   * @returns {Promise<import("./Attendance").Attendance[]>}
+   * @returns {Promise<import("../attendance/Attendance").Attendance[]>}
    */
   async findByEmployeeId(employeeId, limit) {
     throw new Error("AttendanceRepository.findByEmployeeId not implemented");
@@ -19,7 +19,7 @@ export class AttendanceRepository extends Repository {
 
   /**
    * The employee's record that has no time out yet (the latest one, if several).
-   * @returns {Promise<import("./Attendance").Attendance | null>}
+   * @returns {Promise<import("../attendance/Attendance").Attendance | null>}
    */
   async findOpenByEmployeeId(employeeId) {
     throw new Error("AttendanceRepository.findOpenByEmployeeId not implemented");
@@ -27,7 +27,7 @@ export class AttendanceRepository extends Repository {
 
   /**
    * Every employee's records for the days from `from` to `to` ("YYYY-MM-DD", both included).
-   * @returns {Promise<import("./Attendance").Attendance[]>}
+   * @returns {Promise<import("../attendance/Attendance").Attendance[]>}
    */
   async findBetween(from, to) {
     throw new Error("AttendanceRepository.findBetween not implemented");

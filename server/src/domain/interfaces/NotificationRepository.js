@@ -1,6 +1,6 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./Notification").Notification>} */
+/** @extends {Repository<import("../notification/Notification").Notification>} */
 export class NotificationRepository extends Repository {
   /** One employee's notifications, newest first. @returns {Promise<{items: Array, total: number}>} */
   async findPageForEmployee(employeeId, { page, pageSize }) {

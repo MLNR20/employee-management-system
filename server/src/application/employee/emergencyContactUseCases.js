@@ -8,8 +8,8 @@ import {
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/employee/EmergencyContactRepository").EmergencyContactRepository} deps.emergencyContactRepository
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/EmergencyContactRepository").EmergencyContactRepository} deps.emergencyContactRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  */
 export const createEmergencyContactUseCases = ({ emergencyContactRepository, employeeRepository }) => {
   const getOrThrow = async (id) => {

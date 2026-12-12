@@ -7,8 +7,8 @@ import {
 
 /**
  * @param {Object} deps
- * @param {import("../../domain/department/DepartmentRepository").DepartmentRepository} deps.departmentRepository
- * @param {import("../../domain/position/PositionRepository").PositionRepository} [deps.positionRepository]
+ * @param {import("../../domain/interfaces/DepartmentRepository").DepartmentRepository} deps.departmentRepository
+ * @param {import("../../domain/interfaces/PositionRepository").PositionRepository} [deps.positionRepository]
  *   when given, a department with positions cannot be deleted
  */
 export const createDepartmentUseCases = ({ departmentRepository, positionRepository }) => {

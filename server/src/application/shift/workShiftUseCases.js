@@ -21,7 +21,7 @@ const FIELDS = [
  * pointing at it.
  *
  * @param {Object} deps
- * @param {import("../../domain/shift/WorkShiftRepository").WorkShiftRepository} deps.workShiftRepository
+ * @param {import("../../domain/interfaces/WorkShiftRepository").WorkShiftRepository} deps.workShiftRepository
  */
 export const createWorkShiftUseCases = ({ workShiftRepository }) => {
   const crud = createCrudUseCases({

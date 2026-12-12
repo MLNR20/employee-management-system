@@ -7,8 +7,8 @@ import { DEFAULT_ORGANIZATION } from "../../domain/department/defaultOrganizatio
  * The positions offered in each department. A title is unique within its department.
  *
  * @param {Object} deps
- * @param {import("../../domain/position/PositionRepository").PositionRepository} deps.positionRepository
- * @param {import("../../domain/department/DepartmentRepository").DepartmentRepository} deps.departmentRepository
+ * @param {import("../../domain/interfaces/PositionRepository").PositionRepository} deps.positionRepository
+ * @param {import("../../domain/interfaces/DepartmentRepository").DepartmentRepository} deps.departmentRepository
  */
 export const createPositionUseCases = ({ positionRepository, departmentRepository }) => {
   const crud = createCrudUseCases({

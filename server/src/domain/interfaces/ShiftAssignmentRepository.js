@@ -1,15 +1,15 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
-/** @extends {Repository<import("./ShiftAssignment").ShiftAssignment>} */
+/** @extends {Repository<import("../shift/ShiftAssignment").ShiftAssignment>} */
 export class ShiftAssignmentRepository extends Repository {
-  /** @returns {Promise<import("./ShiftAssignment").ShiftAssignment[]>} newest effective date first */
+  /** @returns {Promise<import("../shift/ShiftAssignment").ShiftAssignment[]>} newest effective date first */
   async findByEmployeeId(employeeId) {
     throw new Error("ShiftAssignmentRepository.findByEmployeeId not implemented");
   }
 
   /**
    * The assignment in force on a "YYYY-MM-DD" day: the latest one starting on or before it.
-   * @returns {Promise<import("./ShiftAssignment").ShiftAssignment | null>}
+   * @returns {Promise<import("../shift/ShiftAssignment").ShiftAssignment | null>}
    */
   async findEffective(employeeId, day) {
     throw new Error("ShiftAssignmentRepository.findEffective not implemented");

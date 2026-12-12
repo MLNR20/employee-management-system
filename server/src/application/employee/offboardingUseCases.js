@@ -23,10 +23,10 @@ import {
  * undone by rehiring, which a non-rehireable tag forbids.
  *
  * @param {Object} deps
- * @param {import("../../domain/employee/EmployeeRepository").EmployeeRepository} deps.employeeRepository
+ * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {ReturnType<import("../document/documentUseCases.js").createEmployeeDocumentUseCases>} deps.employeeDocumentUseCases
- * @param {import("../../domain/inventory/ItemRepository").ItemRepository} [deps.itemRepository] when given, items still held are reported
- * @param {import("../../domain/leave/LeaveRequestRepository").LeaveRequestRepository} [deps.leaveRequestRepository] when given, undecided leave is reported
+ * @param {import("../../domain/interfaces/ItemRepository").ItemRepository} [deps.itemRepository] when given, items still held are reported
+ * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} [deps.leaveRequestRepository] when given, undecided leave is reported
  * @param {number} [deps.utcOffsetMinutes] the workplace clock, used for "today"
  * @param {() => Date} [deps.now]
  */

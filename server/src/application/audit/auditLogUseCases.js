@@ -7,7 +7,7 @@ const FIELDS = ["actorId", "actorName", "action", "resource", "resourceId", "met
  * Recording and reading the audit trail. There is deliberately no update or delete:
  * the log is append-only, and the HTTP API only reads it.
  *
- * @param {{auditLogRepository: import("../../domain/audit/AuditLogRepository").AuditLogRepository}} deps
+ * @param {{auditLogRepository: import("../../domain/interfaces/AuditLogRepository").AuditLogRepository}} deps
  */
 export const createAuditLogUseCases = ({ auditLogRepository }) => ({
   /** Appends one entry. Only the known fields are kept. */

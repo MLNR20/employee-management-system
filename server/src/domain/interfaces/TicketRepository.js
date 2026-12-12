@@ -1,9 +1,9 @@
-import { Repository } from "../Repository.js";
+import { Repository } from "./Repository.js";
 
 /**
  * Tickets that employees send to HR. `findAll` returns them newest first.
  *
- * @extends {Repository<import("./Ticket").Ticket>}
+ * @extends {Repository<import("../ticket/Ticket").Ticket>}
  */
 export class TicketRepository extends Repository {
   /** The employee's own tickets, newest first. */
