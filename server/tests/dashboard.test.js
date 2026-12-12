@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildAttendance, absentOn } from "../src/domain/dashboard/attendance.js";
 import { createDashboardUseCases } from "../src/application/dashboard/dashboardUseCases.js";
-import { createInMemoryEmployeeRepository, InMemoryLeaveRequestRepository } from "./fakes.js";
+import {
+  createInMemoryEmployeeRepository,
+  InMemoryAttendanceRepository,
+  InMemoryHolidayRepository,
+  InMemoryLeaveRequestRepository,
+} from "./fakes.js";
 
 // 2025-10-15 is a Wednesday.
 const leave = (employeeId, startDate, endDate) => ({ employeeId, startDate: new Date(startDate), endDate: new Date(endDate) });
@@ -65,4 +70,62 @@ test("attendance covers the requested window, defaults to 14 days and caps at 90
   assert.equal((await useCases.attendance({})).length, 10); // 14 calendar days = 10 working days
   assert.equal((await useCases.attendance({ days: "abc" })).length, 10);
   assert.ok((await useCases.attendance({ days: "9999" })).length <= 65);
+});
+
+test("overview counts present, late, on leave and no record over the last ten working days", async () => {
+  const employeeRepository = createInMemoryEmployeeRepository();
+  const leaveRequestRepository = new InMemoryLeaveRequestRepository();
+  const attendanceRepository = new InMemoryAttendanceRepository();
+  const holidayRepository = new InMemoryHolidayRepository();
+  const base = { position: "Dev", department: "IT", salary: 1 };
+  const ids = [];
+  const hired = ["2020-01-06", "2020-01-06", "2020-01-06", "2020-01-06", "2025-10-20", "2020-01-06"];
+  for (const [i, hireDate] of hired.entries()) {
+    const isActive = i !== 5;
+    const employee = { ...base, first_name: `E${i}`, last_name: "X", email: `e${i}@x.com`, hireDate, isActive };
+    ids.push((await employeeRepository.create(employee)).id);
+  }
+  const clockIn = (employeeId, date, lateMinutes = 0) =>
+    attendanceRepository.create({ employeeId, date, timeIn: new Date(`${date}T00:00:00Z`), lateMinutes });
+  await clockIn(ids[0], "2025-10-17");
+  await clockIn(ids[1], "2025-10-17", 12);
+  await clockIn(ids[5], "2025-10-17"); // inactive: not expected, so not counted
+  await leaveRequestRepository.create({
+    employeeId: ids[2], leaveTypeId: "t", startDate: new Date("2025-10-17"), endDate: new Date("2025-10-17"), days: 1, status: "approved",
+  });
+  await holidayRepository.create({ date: "2025-10-15", name: "Past holiday" });
+  await holidayRepository.create({ date: "2025-12-25", name: "Christmas Day" });
+  await holidayRepository.create({ date: "2025-10-31", name: "Special day", type: "special" });
+
+  // Saturday the 18th: the latest working day is Friday the 17th.
+  const useCases = createDashboardUseCases({
+    employeeRepository,
+    leaveRequestRepository,
+    attendanceRepository,
+    holidayRepository,
+    now: () => new Date("2025-10-18T09:00:00Z"),
+  });
+  const overview = await useCases.overview();
+
+  assert.equal(overview.today, "2025-10-18");
+  assert.equal(overview.total, 6);
+  assert.equal(overview.todayHoliday, null);
+  // The fifth employee starts on the 20th, so only four are expected on the 17th.
+  assert.deepEqual(overview.day, { date: "2025-10-17", present: 1, late: 1, onLeave: 1, noRecord: 1 });
+  assert.equal(overview.history.length, 10);
+  assert.ok(!overview.history.some((point) => point.date === "2025-10-15"), "holidays are not working days");
+  assert.equal(overview.history[0].date, "2025-10-03");
+  assert.deepEqual(overview.holidays.map((holiday) => holiday.name), ["Special day", "Christmas Day"]);
+});
+
+test("overview takes the working day from the workplace clock", async () => {
+  const useCases = createDashboardUseCases({
+    employeeRepository: createInMemoryEmployeeRepository(),
+    leaveRequestRepository: new InMemoryLeaveRequestRepository(),
+    utcOffsetMinutes: 480,
+    now: () => new Date("2025-10-14T20:00:00Z"), // already Wednesday the 15th at UTC+8
+  });
+  const overview = await useCases.overview();
+  assert.equal(overview.today, "2025-10-15");
+  assert.equal(overview.day.date, "2025-10-15");
 });

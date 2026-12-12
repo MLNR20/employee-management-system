@@ -12,9 +12,12 @@ export class HttpDashboardRepository {
     return data;
   }
 
-  /** [{ date: "YYYY-MM-DD", present, absent }] for the working days in the last `days` calendar days. */
-  async getAttendance(days) {
-    const { data } = await this.client.get("/dashboard/attendance", { params: { days } });
-    return data.data;
+  /**
+   * { today, total, todayHoliday, day, history, holidays }: history is where everyone was on each of the
+   * last ten working days ({ date, present, late, onLeave, noRecord }), and day is the latest of them.
+   */
+  async getOverview() {
+    const { data } = await this.client.get("/dashboard/overview");
+    return data;
   }
 }

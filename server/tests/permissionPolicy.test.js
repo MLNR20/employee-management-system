@@ -74,6 +74,7 @@ const status = async (method, path, permissions) => {
 // [method, path, a permission that is enough]
 const RULES = [
   ["GET", "/dashboard/summary", "dashboard:view"],
+  ["GET", "/dashboard/overview", "dashboard:view"],
   ["GET", "/employees", "employees:view"],
   ["GET", `/employees/${ID}`, "employees:view"],
   ["GET", "/employees/summary", "dashboard:view"],

@@ -1,4 +1,3 @@
-import Swal from "sweetalert2";
 import {
   useLeaveTypes,
   useLeaveTypesPage,
@@ -16,12 +15,12 @@ import {
   useLeaveRequestsPage,
   useLeaveRequest,
   useCreateLeaveRequest,
-  useDecideLeaveRequest,
   useLeaveApprovals,
   useEmployees,
   useAdministrators,
   useAccess,
 } from "../hooks/useEntities";
+import useLeaveDecision from "../hooks/useLeaveDecision";
 import { LeaveStatus, dateOnly } from "../domain/leave/Leave";
 import { statusColumn, dateColumn, Badge, nameOf, lookups } from "./shared";
 import { SkeletonBar } from "../components/Skeleton";
@@ -132,26 +131,9 @@ const buttonClass = "focus:outline-none text-white font-medium rounded-lg text-s
 
 /** Approve / reject / cancel for a pending request; decided requests show who decided. */
 function LeaveRequestActions({ row }) {
-  const decide = useDecideLeaveRequest();
+  const run = useLeaveDecision();
   const { can } = useAccess();
   const may = (action) => can(`leave-requests:${action}`);
-
-  const run = (action, title, withRemarks) =>
-    Swal.fire({
-      title,
-      ...(withRemarks ? { input: "text", inputLabel: "Remarks (optional)" } : { text: "This cannot be undone." }),
-      showCancelButton: true,
-      confirmButtonText: "Yes",
-    }).then((result) => {
-      if (!result.isConfirmed) return;
-      decide.mutate(
-        { id: row.id, action, remarks: result.value },
-        {
-          onError: (error) =>
-            Swal.fire("Could not " + action, error.response?.data?.message ?? "Something went wrong.", "error"),
-        }
-      );
-    });
 
   if (row.status !== LeaveStatus.PENDING || !["approve", "reject", "cancel"].some(may)) {
     return <span className="text-gray-400">-</span>;
@@ -160,17 +142,17 @@ function LeaveRequestActions({ row }) {
   return (
     <div className="flex flex-row gap-2">
       {may("approve") && (
-        <button className={`${buttonClass} bg-green-700 hover:bg-green-800`} onClick={() => run("approve", "Approve this leave?", true)}>
+        <button className={`${buttonClass} bg-green-700 hover:bg-green-800`} onClick={() => run(row.id, "approve", "Approve this leave?", true)}>
           Approve
         </button>
       )}
       {may("reject") && (
-        <button className={`${buttonClass} bg-red-700 hover:bg-red-800`} onClick={() => run("reject", "Reject this leave?", true)}>
+        <button className={`${buttonClass} bg-red-700 hover:bg-red-800`} onClick={() => run(row.id, "reject", "Reject this leave?", true)}>
           Reject
         </button>
       )}
       {may("cancel") && (
-        <button className="focus:outline-none text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2" onClick={() => run("cancel", "Cancel this request?", false)}>
+        <button className="focus:outline-none text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2" onClick={() => run(row.id, "cancel", "Cancel this request?", false)}>
           Cancel
         </button>
       )}

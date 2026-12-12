@@ -196,7 +196,7 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   crud("/employee-documents", "documents");
 
   // --- The dashboard ---
-  allow("get", ["/dashboard/summary", "/dashboard/attendance"], "dashboard:view");
+  allow("get", ["/dashboard/summary", "/dashboard/attendance", "/dashboard/overview"], "dashboard:view");
 
   // Anything else in a guarded group is refused.
   policy.use(GUARDED, requireAuth, (req, res, next) =>

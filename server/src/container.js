@@ -277,7 +277,13 @@ export const auditLogUseCases = createAuditLogUseCases({
 
 export const inventoryUseCases = createInventoryUseCases({ itemRepository, employeeRepository });
 
-export const dashboardUseCases = createDashboardUseCases({ employeeRepository, leaveRequestRepository });
+export const dashboardUseCases = createDashboardUseCases({
+  employeeRepository,
+  leaveRequestRepository,
+  attendanceRepository,
+  holidayRepository,
+  utcOffsetMinutes,
+});
 
 export const borrowingUseCases = createBorrowingUseCases({
   itemRepository,

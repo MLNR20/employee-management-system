@@ -404,13 +404,9 @@ export const useBorrowingLedger = () =>
 export const useDashboardSummary = () =>
   useQuery({ queryKey: ["dashboard", "summary"], queryFn: dashboardUseCases.summary });
 
-/** Present versus absent per working day over the last `days` days. */
-export const useDashboardAttendance = (days) =>
-  useQuery({
-    queryKey: ["dashboard", "attendance", days],
-    queryFn: () => dashboardUseCases.attendance(days),
-    placeholderData: keepPreviousData,
-  });
+/** What the dashboard screen shows: attendance over the last ten working days and the next holidays. */
+export const useDashboardOverview = () =>
+  useQuery({ queryKey: ["dashboard", "overview"], queryFn: dashboardUseCases.overview });
 
 /** Headcount for the employee cards: { total, active, inactive }. */
 export const useEmployeeSummary = () =>

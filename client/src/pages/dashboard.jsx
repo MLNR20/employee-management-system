@@ -1,122 +1,89 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar_DS from "../components/navbar_ds";
 import SideBar from "../components/sidebar";
-import Card from "../components/Card";
-import HeadcountCards from "../components/HeadcountCards";
-import LineChart from "../components/LineChart";
-import PieChart from "../components/PieChart";
-import UrgentLeaves from "../components/UrgentLeaves";
-import PendingTasks from "../components/PendingTasks";
-import { ChartSkeleton, ListSkeleton, PieSkeleton } from "../components/Skeleton";
-import { LeaveStatus } from "../domain/leave/Leave";
-import { useDashboardAttendance, useLeaveRequests } from "../hooks/useEntities";
+import AttendanceBars from "../components/dashboard/AttendanceBars";
+import DashboardStats from "../components/dashboard/DashboardStats";
+import PendingDecisions from "../components/dashboard/PendingDecisions";
+import { ComingUp, Holidays, OnLeaveThisWeek } from "../components/dashboard/SidePanels";
+import { formatDay } from "../domain/dashboard/overview";
+import { useAccess, useDashboardOverview, useLeaveRequests } from "../hooks/useEntities";
 
-// Pending is the urgent slice, so it takes the warm colour; the rest are calmer.
-const taskStatuses = [
-  { key: LeaveStatus.PENDING, label: "Pending", color: "#eb6834" },
-  { key: LeaveStatus.APPROVED, label: "Approved", color: "#2a78d6" },
-  { key: LeaveStatus.REJECTED, label: "Rejected", color: "#8a5cc2" },
-  { key: LeaveStatus.CANCELLED, label: "Cancelled", color: "#9ca3af" },
+const shortcuts = [
+  { to: "/employees/add", label: "+ Add employee", permission: "employees:create", primary: true },
+  { to: "/leave-requests/add", label: "File leave", permission: "leave-requests:create" },
+  { to: "/payroll", label: "Run payroll", permission: "salary-rates:view" },
 ];
 
-// Categorical slots 1 and 2 of the reference palette: an adjacent pair that stays apart for colour-blind readers.
-const series = [
-  { key: "present", label: "Present", color: "#2a78d6" },
-  { key: "absent", label: "Absent", color: "#eb6834" },
-];
+/** Today in the browser's time zone, for until (or unless) the server says what day it is at work. */
+const localToday = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
 
-const ranges = [
-  { days: 7, label: "Last 7 days" },
-  { days: 14, label: "Last 14 days" },
-  { days: 30, label: "Last 30 days" },
-];
+/** "Saturday, Dec 12, 2026 · Rest day, showing Friday, Dec 11" */
+function subtitle(today, overview) {
+  const date = formatDay(today, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+  if (!overview || overview.day.date === today) return date;
+  const why = overview.todayHoliday ? `Holiday (${overview.todayHoliday})` : "Rest day";
+  return `${date} · ${why}, showing ${formatDay(overview.day.date, { weekday: "long", month: "short", day: "numeric" })}`;
+}
 
 export default function Dashboard() {
-  const [days, setDays] = useState(14);
-  const { data: attendance = [], isLoading, isPlaceholderData, error } = useDashboardAttendance(days);
-  const { data: leaveRequests = [], isLoading: leaveLoading, error: leaveError } = useLeaveRequests();
+  const { can } = useAccess();
+  const { data: overview, isLoading, error } = useDashboardOverview();
+  const { data: requests = [], isLoading: leaveLoading, error: leaveError } = useLeaveRequests();
 
-  const taskSlices = taskStatuses.map((item) => ({
-    ...item,
-    value: leaveRequests.filter((request) => request.status === item.key).length,
-  }));
+  const today = overview?.today ?? localToday();
+  const seesLeave = can("leave-requests:view");
 
   return (
     <div>
       <SideBar />
       <Navbar_DS />
-      <div className="p-8 main-content">
-        <HeadcountCards className="mt-14" />
+      <main className="main-content dash">
+        <header className="dash-header">
+          <div>
+            <h1 className="dash-heading">Dashboard</h1>
+            <p className="dash-subtitle">{subtitle(today, overview)}</p>
+          </div>
+          <div className="dash-shortcuts">
+            {shortcuts
+              .filter((shortcut) => can(shortcut.permission))
+              .map((shortcut) => (
+                <Link
+                  key={shortcut.to}
+                  to={shortcut.to}
+                  className={`dash-button ${shortcut.primary ? "dash-button-primary" : "dash-button-light"}`}
+                >
+                  {shortcut.label}
+                </Link>
+              ))}
+          </div>
+        </header>
 
-        <div className="grid grid-cols-1 gap-6 mt-6 xl:grid-cols-5">
-          <Card
-            title="Present vs Absent"
-            className="xl:col-span-3"
-            actions={
-              <select
-                aria-label="Period"
-                value={days}
-                onChange={(e) => setDays(Number(e.target.value))}
-                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5"
-              >
-                {ranges.map((range) => (
-                  <option key={range.days} value={range.days}>
-                    {range.label}
-                  </option>
-                ))}
-              </select>
-            }
-          >
-            <p className="mb-4 text-sm text-gray-500">
-              Working days only. An employee counts as absent on any day covered by their approved leave; every other
-              active employee counts as present.
-            </p>
-            {/* Also while another period loads: the days on hand are the previous range's. */}
-            {isLoading || isPlaceholderData ? (
-              <ChartSkeleton label="Loading the attendance chart" />
-            ) : error ? (
-              <p className="text-sm text-red-600 p-4">Something went wrong loading the data.</p>
-            ) : (
-              <LineChart title="Present vs absent employees" series={series} points={attendance} />
+        <DashboardStats overview={overview} loading={isLoading} can={can} />
+
+        <div className="dash-columns">
+          <div className="dash-column">
+            {seesLeave && (
+              <PendingDecisions requests={requests} today={today} loading={leaveLoading} error={leaveError} can={can} />
             )}
-          </Card>
-
-          <div className="flex flex-col gap-6 xl:col-span-2">
-            <Card title="Pending Tasks">
-              <p className="mb-4 text-sm text-gray-500">Leave requests waiting for a decision.</p>
-              {leaveLoading ? (
-                <ListSkeleton label="Loading the pending tasks" />
-              ) : leaveError ? (
-                <p className="text-sm text-red-600 p-4">Something went wrong loading the leave requests.</p>
-              ) : (
-                <PendingTasks requests={leaveRequests} />
-              )}
-            </Card>
-
-            <Card title="Urgent Notifications">
-              <p className="mb-4 text-sm text-gray-500">Leave approved by a manager that is under way or coming up.</p>
-              {leaveLoading ? (
-                <ListSkeleton label="Loading the urgent notifications" />
-              ) : leaveError ? (
-                <p className="text-sm text-red-600 p-4">Something went wrong loading the leave requests.</p>
-              ) : (
-                <UrgentLeaves requests={leaveRequests} />
-              )}
-            </Card>
+            <AttendanceBars history={overview?.history} loading={isLoading} error={error} />
+          </div>
+          <div className="dash-column">
+            <ComingUp today={today} />
+            <Holidays holidays={overview?.holidays} today={today} loading={isLoading} error={error} />
+            {seesLeave && (
+              <OnLeaveThisWeek
+                requests={requests}
+                day={overview?.day.date ?? today}
+                loading={leaveLoading}
+                error={leaveError}
+              />
+            )}
           </div>
         </div>
-
-        <Card title="Urgent Tasks" className="mt-6">
-          <p className="mb-4 text-sm text-gray-500">
-            All leave requests by status. Pending requests are waiting for a manager's decision.
-          </p>
-          {leaveLoading ? (
-            <PieSkeleton slices={taskStatuses.length} label="Loading the leave chart" />
-          ) : (
-            <PieChart title="Leave requests by status" slices={taskSlices} />
-          )}
-        </Card>
-      </div>
+      </main>
     </div>
   );
 }

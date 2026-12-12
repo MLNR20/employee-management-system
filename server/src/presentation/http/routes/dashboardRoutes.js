@@ -8,6 +8,10 @@ export const createDashboardRouter = ({ dashboardUseCases, requireAuth }) => {
     res.status(200).json(await dashboardUseCases.summary());
   });
 
+  router.get("/overview", async (req, res) => {
+    res.status(200).json(await dashboardUseCases.overview());
+  });
+
   router.get("/attendance", async (req, res) => {
     const data = await dashboardUseCases.attendance({ days: req.query.days });
     res.status(200).json({ count: data.length, data });

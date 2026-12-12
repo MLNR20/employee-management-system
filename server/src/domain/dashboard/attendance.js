@@ -38,3 +38,41 @@ export function buildAttendance({ today, days, activeCount, leaves }) {
 
 /** The first day `days` calendar days ending on `today` covers. */
 export const rangeStart = (today, days) => addDays(today, -(days - 1));
+
+// The dashboard overview goes further than the figures above: it reads the time records, so it can tell
+// who came in (on time or late), who is on approved leave and who has no record at all.
+
+/** Monday to Friday, and not on the holiday calendar. */
+export const isWorkingDay = (day, holidays = new Set()) => !isWeekend(day) && !holidays.has(day);
+
+/** The last `count` working days up to and including `today`, oldest first. */
+export function workingDaysUntil(today, count, holidays = new Set()) {
+  const days = [];
+  for (let offset = 0; days.length < count && offset < 366; offset++) {
+    const day = addDays(today, -offset);
+    if (isWorkingDay(day, holidays)) days.unshift(day);
+  }
+  return days;
+}
+
+/**
+ * Where everyone was on one day. Each employee expected that day (active, and hired by then) is counted
+ * once: timed in on time (present) or late, else on approved leave, else with no record.
+ *
+ * @param {string} day "YYYY-MM-DD"
+ * @param {{employees: Array, records: Array, leaves: Array}} input records are attendance records
+ * @returns {{date: string, present: number, late: number, onLeave: number, noRecord: number}}
+ */
+export function dayBreakdown(day, { employees, records, leaves }) {
+  const recorded = new Map(records.filter((record) => record.date === day).map((record) => [record.employeeId, record]));
+  const onLeave = absentOn(day, leaves);
+  const counts = { date: day, present: 0, late: 0, onLeave: 0, noRecord: 0 };
+
+  for (const employee of employees) {
+    if (employee.isActive === false || (employee.hireDate && toDay(employee.hireDate) > day)) continue;
+    const record = recorded.get(employee.id);
+    if (record) counts[record.lateMinutes > 0 ? "late" : "present"]++;
+    else counts[onLeave.has(employee.id) ? "onLeave" : "noRecord"]++;
+  }
+  return counts;
+}
