@@ -8,10 +8,18 @@ import { Link } from "react-router-dom";
 import { ManagerName } from "./ManagerSelect";
 import { EmploymentTypeName } from "./EmploymentTypeSelect";
 import RehireTag from "./RehireTag";
+import Avatar from "./Avatar";
 import { rehireTagLabel } from "../domain/employee/separation";
 
 const columns = [
   { key: "index", header: "#", sortable: false, searchable: false, render: (_, index) => index + 1 },
+  {
+    key: "profile",
+    header: "Profile",
+    sortable: false,
+    searchable: false,
+    render: (e) => <Avatar firstName={e.first_name} seed={e.id} />,
+  },
   { key: "employmentCode", header: "Employment Code", sortKey: "employmentCode", render: (e) => e.employmentCode || "—" },
   { key: "fullName", header: "Full Name", sortKey: "first_name", accessor: (e) => e.fullName },
   { key: "email", header: "Email", sortKey: "email" },
@@ -64,7 +72,7 @@ const statusFilters = [
 ];
 
 /**
- * The server-paginated employees datatable, with Delete, Edit and Offboarding on each row, and tabs
+ * The server-paginated employees datatable, with Details, Delete, Edit and Offboarding on each row, and tabs
  * above it to show everyone, only active or only inactive employees, and a filter by department and position.
  */
 export default function EmployeeTable() {
@@ -108,6 +116,12 @@ export default function EmployeeTable() {
       header: "Operations",
       render: (e) => (
         <div className="flex flex-row gap-2">
+          <Link
+            to={`/employees/${e.id}`}
+            className="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5"
+          >
+            Details
+          </Link>
           {can("employees:delete") && (
             <button
               className="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5"

@@ -5,11 +5,11 @@ import icon from "../pages/assets/icon.png";
 export default function AuthLayout({ children }) {
   return (
     <div>
-      <div className="flex h-screen w-100">
-        <div className="flex-2 side-login-panel p-8 text-white w-50 hidden sm:block"></div>
-        <div className="flex-1 bg-white my-auto p-6 text-white">
+      <div className="flex h-screen">
+        <div className="side-login-panel p-8 text-white hidden sm:block"></div>
+        <div className="flex-1 bg-white p-6 text-white">
           <header>
-            <nav className="bg-white w-full border-gray-200 text-gray-900 w-100 mb-8 py-4 px-6">
+            <nav className="bg-white w-full border-gray-200 text-gray-900 mb-8 py-4 px-6">
               <div className="flex flex-wrap justify-between items-left mx-auto max-w-full">
                 <Link to="/login" className="flex items-center">
                   <img src={icon} className="mr-3 h-10 sm:h-9" alt="Gallium31 logo" />

@@ -17,7 +17,7 @@ const accents = {
  */
 export default function StatCard({ value, label, hint, icon, accent = "blue", loading = false }) {
   return (
-    <div className="flex items-center gap-4 p-5 bg-white border border-gray-100 rounded-xl shadow-sm">
+    <div className="flex items-center gap-4 p-5 bg-white border-2 border-gray-200 border-solid rounded-lg">
       {icon && (
         <span className={`flex items-center justify-center shrink-0 w-12 h-12 rounded-lg ${accents[accent] ?? accents.blue}`}>
           <SidebarIcon name={icon} />

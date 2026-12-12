@@ -8,7 +8,7 @@ import AuthLayout from "../../components/AuthLayout";
 export default function ForgotPassword() {
   return (
     <AuthLayout>
-      <h1 className="text-3xl text-black font-bold mt-12 lg:text-4xl">Forgot password?</h1>
+      <h1 className="text-3xl text-black font-bold">Forgot password?</h1>
       <p className="text-base font-normal text-gray-500 mt-4 lg:text-xl">
         No problem. Passwords can't be reset from this page.
       </p>

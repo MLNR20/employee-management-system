@@ -12,6 +12,32 @@ const fields = [
   { name: "address", label: "Address (optional)", placeholder: "Enter contact address...", maxLength: CONTACT_TEXT_MAX.address },
 ];
 
+/** The inputs of one contact. onChange is called with the field's name and its new value. */
+export function ContactInputs({ row, errors = {}, onChange }) {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {fields.map(({ name, label, placeholder, type = "text", maxLength }) => (
+        <div key={name}>
+          <label htmlFor={`contact_${row.key}_${name}`} className="block mb-2 text-sm font-medium text-gray-900">
+            {label}
+          </label>
+          <input
+            type={type}
+            id={`contact_${row.key}_${name}`}
+            value={row[name] ?? ""}
+            maxLength={maxLength}
+            onChange={(e) => onChange(name, e.target.value)}
+            className={inputClass}
+            placeholder={placeholder}
+            autoComplete="off"
+          />
+          {errors[name] && <label className="text-sm text-red-500">{errors[name]}</label>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The emergency contacts block of the Add and Edit Employee forms. An employee can have several, so
  * it shows one card per row (see emergencyContactRules) with Add and Remove buttons.
@@ -50,26 +76,7 @@ export default function EmergencyContactFields({ rows, errors = {}, onChange, on
               Remove
             </button>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            {fields.map(({ name, label, placeholder, type = "text", maxLength }) => (
-              <div key={name}>
-                <label htmlFor={`contact_${row.key}_${name}`} className="block mb-2 text-sm font-medium text-gray-900">
-                  {label}
-                </label>
-                <input
-                  type={type}
-                  id={`contact_${row.key}_${name}`}
-                  value={row[name] ?? ""}
-                  maxLength={maxLength}
-                  onChange={(e) => setField(row.key, name, e.target.value)}
-                  className={inputClass}
-                  placeholder={placeholder}
-                  autoComplete="off"
-                />
-                {errors[row.key]?.[name] && <label className="text-sm text-red-500">{errors[row.key][name]}</label>}
-              </div>
-            ))}
-          </div>
+          <ContactInputs row={row} errors={errors[row.key]} onChange={(name, value) => setField(row.key, name, value)} />
         </div>
       ))}
 

@@ -53,7 +53,7 @@ export default function EmployeeLogin() {
 
   return (
     <AuthLayout>
-      <h1 className="text-3xl text-black font-bold mt-12 lg:text-4xl">Employee Login</h1>
+      <h1 className="text-3xl text-black font-bold">Employee Login</h1>
       <p className="font-normal text-gray-500 mt-4 lg:text-xl">Sign in with your work email and portal password.</p>
 
       <form onSubmit={submit} noValidate>

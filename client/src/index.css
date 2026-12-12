@@ -159,6 +159,53 @@ code {
 /* The page gets its utility classes from the prebuilt flowbite stylesheet, which has no black text. */
 .text-black { color: #000; }
 
+/* Utility classes the app uses that the prebuilt stylesheet leaves out. A class that has no rule there
+   or here does nothing, so add one here before using it. Same names and values as Tailwind. */
+.-rotate-90 { transform: rotate(-90deg); }
+.align-top { vertical-align: top; }
+.bg-blue-50\/50 { background-color: color-mix(in oklab, var(--color-blue-50) 50%, transparent); }
+.border-solid { border-style: solid; }
+.break-words { overflow-wrap: break-word; }
+.capitalize { text-transform: capitalize; }
+.gap-y-2 { row-gap: 0.5rem; }
+.m-0 { margin: 0; }
+.max-h-96 { max-height: 24rem; }
+.max-w-\[calc\(100vw-2rem\)\] { max-width: calc(100vw - 2rem); }
+.min-w-\[1\.1rem\] { min-width: 1.1rem; }
+.mr-4 { margin-right: 1rem; }
+.opacity-60 { opacity: 0.6; }
+.overflow-auto { overflow: auto; }
+.pl-4 { padding-left: 1rem; }
+.pr-12 { padding-right: 3rem; }
+.right-0\.5 { right: 0.125rem; }
+.text-\[0\.65rem\] { font-size: 0.65rem; }
+.text-amber-600 { color: var(--color-amber-600); }
+.text-orange-700 { color: var(--color-orange-700); }
+.text-pink-700 { color: var(--color-pink-700); }
+.text-teal-700 { color: var(--color-teal-700); }
+.top-0\.5 { top: 0.125rem; }
+
+.hover\:bg-blue-50:hover { background-color: var(--color-blue-50); }
+.hover\:text-red-800:hover { color: var(--color-red-800); }
+.focus\:border-gray-400:focus { border-color: var(--color-gray-400); }
+.focus\:ring-red-600:focus { --tw-ring-color: var(--color-red-600); }
+.disabled\:no-underline:disabled { text-decoration-line: none; }
+.disabled\:opacity-50:disabled { opacity: 0.5; }
+
+@media (min-width: 768px) {
+  .md\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+@media (min-width: 1024px) {
+  .lg\:w-64 { width: 16rem; }
+}
+
+@media (min-width: 1280px) {
+  .xl\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .xl\:col-span-2 { grid-column: span 2 / span 2; }
+  .xl\:col-span-3 { grid-column: span 3 / span 3; }
+}
+
 .side-login-panel
 {
   background-image: linear-gradient(to bottom, #7f1d1d, #b91c1c);
@@ -453,8 +500,8 @@ code {
   .portal-columns { grid-template-columns: 1fr; }
 }
 
-/* Employee portal: profile page. */
-.profile-card { overflow: hidden; background: #fff; border: 1px solid #e5e7eb; border-radius: 1rem; }
+/* The profile card: the employee's own profile page and the administrator's view of an employee. */
+.profile-card { overflow: hidden; background: #fff; border: 2px solid var(--color-gray-200); border-radius: 0.5rem; }
 .profile-banner { height: 7rem; background-image: linear-gradient(to bottom, #7f1d1d, #b91c1c); }
 .profile-head { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; margin: 0 1.5rem; padding: 0 0 1.25rem 7.25rem; }
 .profile-avatar { position: absolute; left: 0; top: -2.5rem; display: flex; align-items: center; justify-content: center; width: 5.5rem; height: 5.5rem; border: 4px solid #fff; border-radius: 9999px; background: #1f2937; color: #fff; font-size: 2.25rem; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
@@ -462,19 +509,26 @@ code {
 .profile-name { margin: 0; font-size: 1.25rem; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
 .profile-sub { margin: 0.125rem 0 0; font-size: 0.875rem; color: #6b7280; overflow-wrap: anywhere; }
 .profile-actions { align-self: flex-start; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
-.profile-actions .leave-cancel { padding: 0.375rem 0.875rem; }
+.profile-actions .leave-cancel { display: inline-block; padding: 0.375rem 0.875rem; }
 .profile-badge { padding: 0.125rem 0.625rem; border-radius: 0.375rem; background: #15803d; color: #fff; font-size: 0.75rem; font-weight: 700; }
 /* The parts of the card under its header, each split off by a rule. */
 .profile-section { margin: 0; padding: 1.5rem; border-top: 1px solid #e5e7eb; }
-.profile-section .portal-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
-.profile-section .portal-detail-row:last-child { border-bottom: 1px solid #f3f4f6; }
+/* Two columns (one on phones), each label in bold over its value in gray. */
+.profile-section .portal-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2rem; }
+.profile-section .portal-detail-row { display: block; padding: 0; border-bottom: 0; }
+.profile-section .portal-detail-row dt { font-weight: 600; color: #111827; }
+.profile-section .portal-detail-row dd { margin-top: 0.25rem; font-weight: 400; color: #6b7280; text-align: left; }
 
 @media (max-width: 640px) {
   .profile-head { flex-wrap: wrap; padding-left: 0; padding-top: 3rem; }
   .profile-avatar { left: 0; }
   .profile-identity { flex-basis: 100%; }
-  .profile-section .portal-details { grid-template-columns: 1fr; }
+  .profile-section .portal-details { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* A pop-up dialog (components/Modal), bordered like the content cards. */
+.modal { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); margin: auto; padding: 1.5rem; overflow-y: auto; background: #fff; border: 2px solid var(--color-gray-200); border-radius: 0.5rem; }
+.modal::backdrop { background: rgba(17, 24, 39, 0.5); }
 
 /* Employee portal: leave page top button, available-leave icon cards and the requests inside the calendar card. */
 .leave-available { margin-bottom: 1.5rem; }

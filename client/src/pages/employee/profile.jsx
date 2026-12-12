@@ -1,13 +1,9 @@
 import { useState } from "react";
 import PortalLayout from "../../components/employee/PortalLayout";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
+import ProfileCard from "../../components/ProfileCard";
 import { employeePortal } from "../../container";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
-
-// Only the first of their given names, as in the portal's top bar.
-const firstNameOf = (me) => me?.first_name?.trim().split(/\s+/)[0] || "?";
-// Smaller type for longer names, so the name stays inside the round picture.
-const nameSize = (name) => `${Math.max(0.75, Math.min(1.75, 7 / name.length))}rem`;
 
 /** The rows of the "My details" section. */
 const details = (me) => [
@@ -46,18 +42,15 @@ export default function EmployeeProfile() {
 
   return (
     <PortalLayout>
-      <section className="profile-card" aria-label="Profile">
-        <div className="profile-banner" />
-        <div className="profile-head">
-          <div className="profile-avatar overflow-hidden" style={{ fontSize: nameSize(firstNameOf(me)) }} aria-hidden="true">
-            {firstNameOf(me)}
-          </div>
-          <div className="profile-identity">
-            <h2 className="profile-name">{me ? `${me.first_name} ${me.last_name}` : isLoading ? "Loading…" : "—"}</h2>
-            <p className="profile-sub">{me?.email || "—"}</p>
-          </div>
-          {me && (
-            <div className="profile-actions">
+      <ProfileCard
+        person={me}
+        isLoading={isLoading}
+        title="My details"
+        rows={me ? details(me) : []}
+        errorMessage="Your details could not be loaded."
+        actions={
+          me && (
+            <>
               <span className="profile-badge">Active</span>
               <button
                 type="button"
@@ -69,10 +62,10 @@ export default function EmployeeProfile() {
               >
                 {editing ? "Cancel" : "Edit password"}
               </button>
-            </div>
-          )}
-        </div>
-
+            </>
+          )
+        }
+      >
         {changed && (
           <p className="profile-section text-sm text-green-700" role="status">
             Password changed. Use it next time you sign in.
@@ -89,25 +82,7 @@ export default function EmployeeProfile() {
             </section>
           )}
         </div>
-
-        <section className="profile-section" aria-labelledby="profile-details-heading">
-          <h2 id="profile-details-heading" className="portal-panel-title">
-            My details
-          </h2>
-          {me ? (
-            <dl className="portal-details">
-              {details(me).map(({ label, value }) => (
-                <div key={label} className="portal-detail-row">
-                  <dt>{label}</dt>
-                  <dd>{value || "—"}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="portal-empty">{isLoading ? "Loading…" : "Your details could not be loaded."}</p>
-          )}
-        </section>
-      </section>
+      </ProfileCard>
     </PortalLayout>
   );
 }

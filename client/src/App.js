@@ -15,6 +15,7 @@ import Dashboard from './pages/dashboard';
 import ViewEmployees from "./pages/crud/view_employees";
 import AddEmployees from "./pages/crud/add_employees";
 import EditEmployees from "./pages/crud/edit_employees";
+import EmployeeDetails from "./pages/crud/employee_details";
 import RolePermissions from './pages/roles/permissions';
 import DocumentChecklist from './pages/documents/checklist';
 import Payroll from './pages/payroll/payroll';
@@ -70,6 +71,7 @@ function App() {
             <Route path="/employees" element={guard("employees", <ViewEmployees />, "employees:view")} />
             <Route path="/employees/add" element={guard("employees-add", <AddEmployees />, "employees:create")} />
             <Route path="/employees/edit/:id" element={guard("employees-edit", <EditEmployees />, "employees:edit")} />
+            <Route path="/employees/:id" element={guard("employees-details", <EmployeeDetails />, "employees:view")} />
             <Route path="/administrators" element={guard("administrators", <Administrators />, "role-assignments:create")} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
