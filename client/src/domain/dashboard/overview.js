@@ -12,6 +12,9 @@ export const daysBetween = (from, to) => Math.round((toDate(to) - toDate(from)) 
 
 export const addDays = (day, amount) => toDay(new Date(toDate(day).getTime() + amount * MS_PER_DAY));
 
+/** Today in the browser's own time zone. */
+export const localToday = (now = new Date()) => toDay(new Date(now.getTime() - now.getTimezoneOffset() * 60000));
+
 /** formatDay("2026-12-11", { weekday: "long", month: "short", day: "numeric" }) */
 export const formatDay = (day, options = { month: "short", day: "numeric" }) =>
   toDate(day).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });

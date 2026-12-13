@@ -404,9 +404,13 @@ export const useBorrowingLedger = () =>
 export const useDashboardSummary = () =>
   useQuery({ queryKey: ["dashboard", "summary"], queryFn: dashboardUseCases.summary });
 
-/** What the dashboard screen shows: attendance over the last ten working days and the next holidays. */
-export const useDashboardOverview = () =>
-  useQuery({ queryKey: ["dashboard", "overview"], queryFn: dashboardUseCases.overview });
+/** What the dashboard screen shows: attendance over the chosen period and the next holidays. */
+export const useDashboardOverview = (period) =>
+  useQuery({
+    queryKey: ["dashboard", "overview", period],
+    queryFn: () => dashboardUseCases.overview(period),
+    placeholderData: keepPreviousData, // the figures stay put while another period loads
+  });
 
 /** Headcount for the employee cards: { total, active, inactive }. */
 export const useEmployeeSummary = () =>

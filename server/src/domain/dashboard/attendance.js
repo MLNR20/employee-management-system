@@ -45,14 +45,31 @@ export const rangeStart = (today, days) => addDays(today, -(days - 1));
 /** Monday to Friday, and not on the holiday calendar. */
 export const isWorkingDay = (day, holidays = new Set()) => !isWeekend(day) && !holidays.has(day);
 
-/** The last `count` working days up to and including `today`, oldest first. */
-export function workingDaysUntil(today, count, holidays = new Set()) {
+/** The working days from `from` to `to` (both included), oldest first. */
+export function workingDaysBetween(from, to, holidays = new Set()) {
   const days = [];
-  for (let offset = 0; days.length < count && offset < 366; offset++) {
-    const day = addDays(today, -offset);
-    if (isWorkingDay(day, holidays)) days.unshift(day);
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    if (isWorkingDay(day, holidays)) days.push(day);
   }
   return days;
+}
+
+/** The first day of the month `months` months before the month `day` is in. */
+export function monthsBefore(day, months) {
+  const [year, month] = day.split("-").map(Number);
+  return toDay(Date.UTC(year, month - 1 - months, 1));
+}
+
+/** Adds day counts up into one per month, dated "YYYY-MM". The days must be in order. */
+export function byMonth(days) {
+  const months = [];
+  for (const { date, ...counts } of days) {
+    const month = date.slice(0, 7);
+    let total = months.at(-1);
+    if (total?.date !== month) months.push((total = { date: month, present: 0, late: 0, onLeave: 0, noRecord: 0 }));
+    for (const [key, value] of Object.entries(counts)) total[key] += value;
+  }
+  return months;
 }
 
 /**

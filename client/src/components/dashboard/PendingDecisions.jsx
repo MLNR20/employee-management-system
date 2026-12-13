@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useEmployees, useLeaveTypes } from "../../hooks/useEntities";
 import useLeaveDecision from "../../hooks/useLeaveDecision";
@@ -8,9 +9,14 @@ import { ListSkeleton } from "../Skeleton";
 
 const SHOWN = 6;
 
+const orders = [
+  { value: "oldest", label: "Oldest leave date first" },
+  { value: "newest", label: "Newest leave date first" },
+];
+
 /**
- * Leave requests still waiting for a decision, the oldest leave date first. They can be approved or
- * rejected here by whoever may do that.
+ * Leave requests still waiting for a decision, by leave date: the oldest first unless the newest is asked
+ * for. They can be approved or rejected here by whoever may do that.
  *
  * requests: LeaveRequest[]   every leave request; this component picks the pending ones
  */
@@ -18,10 +24,12 @@ export default function PendingDecisions({ requests, today, loading, error, can 
   const { data: employees = [], isLoading: loadingEmployees } = useEmployees();
   const { data: leaveTypes = [], isLoading: loadingTypes } = useLeaveTypes();
   const decide = useLeaveDecision();
+  const [order, setOrder] = useState("oldest");
+  const direction = order === "oldest" ? 1 : -1;
 
   const pending = requests
     .filter((request) => request.status === LeaveStatus.PENDING)
-    .sort((a, b) => dateOnly(a.startDate).localeCompare(dateOnly(b.startDate)));
+    .sort((a, b) => direction * dateOnly(a.startDate).localeCompare(dateOnly(b.startDate)));
   const actions = [
     { key: "approve", label: "Approve", title: "Approve this leave?", className: "dash-button-dark" },
     { key: "reject", label: "Reject", title: "Reject this leave?", className: "dash-button-light" },
@@ -101,12 +109,23 @@ export default function PendingDecisions({ requests, today, loading, error, can 
   }
 
   return (
-    <section className="dash-card">
+    <section className="dash-card dash-decisions">
       <div className="dash-card-head">
         <h2 className="dash-title">
           Needs your decision {!loading && !error && <span className="dash-count">({pending.length})</span>}
         </h2>
-        <span className="dash-muted">Oldest leave date first</span>
+        <select
+          className="dash-select"
+          aria-label="Order of the pending requests"
+          value={order}
+          onChange={(event) => setOrder(event.target.value)}
+        >
+          {orders.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       </div>
       {body}
     </section>

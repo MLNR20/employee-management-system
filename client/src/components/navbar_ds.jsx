@@ -4,8 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { useSidebarCollapse } from '../hooks/useSidebarCollapse';
 import SidebarIcon from './SidebarIcon';
 import NotificationBell from './NotificationBell';
+import { formatDay, localToday } from '../domain/dashboard/overview';
 
-const Navbars=() =>{
+// The date sits beside the bell. A page may pass its own `today` (the workplace's day) and a `note` under it.
+const Navbars=({ today = localToday(), note }) =>{
 
     const { administrator } = useAuth();
     const { collapsed, toggle } = useSidebarCollapse();
@@ -37,6 +39,13 @@ const Navbars=() =>{
           </Link>
         </div>
         <div className="flex items-center gap-3 lg:order-2">
+            {/* Not on phones, where the bar has no room for it. */}
+            <div className="hidden md:block text-right">
+              <p className="text-sm font-semibold text-gray-900">
+                {formatDay(today, { weekday: "long", month: "short", day: "numeric", year: "numeric" })}
+              </p>
+              {note && <p className="text-xs text-gray-500">{note}</p>}
+            </div>
             <NotificationBell />
             <Link to="/profile" title="My profile" className="flex items-center gap-2 p-1 font-semibold rounded-lg hover:bg-gray-100">
               <span aria-hidden="true" className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 text-white text-sm">

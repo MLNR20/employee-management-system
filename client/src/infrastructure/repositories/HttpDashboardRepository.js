@@ -13,11 +13,12 @@ export class HttpDashboardRepository {
   }
 
   /**
-   * { today, total, todayHoliday, day, history, holidays }: history is where everyone was on each of the
-   * last ten working days ({ date, present, late, onLeave, noRecord }), and day is the latest of them.
+   * { today, total, todayHoliday, day, period, history, holidays }: day is where everyone was on the latest
+   * working day ({ date, present, late, onLeave, noRecord }). history has the same for each working day of
+   * the period ("week" or "month"), or added up by month, dated "YYYY-MM", for "year".
    */
-  async getOverview() {
-    const { data } = await this.client.get("/dashboard/overview");
+  async getOverview(period) {
+    const { data } = await this.client.get("/dashboard/overview", { params: { period } });
     return data;
   }
 }

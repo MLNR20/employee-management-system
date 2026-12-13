@@ -1,16 +1,26 @@
 import {
   absentOn,
   buildAttendance,
+  byMonth,
   dayBreakdown,
+  monthsBefore,
   rangeStart,
   toDay,
-  workingDaysUntil,
+  workingDaysBetween,
 } from "../../domain/dashboard/attendance.js";
 import { localDay } from "../../domain/attendance/localTime.js";
 
 export const DEFAULT_DAYS = 14;
 export const MAX_DAYS = 90;
-export const HISTORY_DAYS = 10; // working days charted by the overview
+export const DEFAULT_PERIOD = "month";
+// Where the overview's chart starts for each period it offers. A year is charted month by month.
+const PERIOD_STARTS = {
+  week: (today) => rangeStart(today, 7),
+  month: (today) => rangeStart(today, 30),
+  year: (today) => monthsBefore(today, 11),
+};
+// Far enough back to find the latest working day, whatever the holidays.
+const LATEST_DAY_WINDOW = 60;
 const HOLIDAYS_SHOWN = 3;
 
 const clampDays = (value) => {
@@ -40,33 +50,47 @@ export const createDashboardUseCases = ({
   now = () => new Date(),
 }) => ({
   /**
-   * What the dashboard screen shows: where everyone was on each of the last ten working days (from the
-   * time records and approved leave) and the next holidays. `day` is the latest of those days, which is
-   * today unless today is a rest day or a holiday.
+   * What the dashboard screen shows: where everyone was over the chosen period (from the time records and
+   * approved leave) and the next holidays. `day` is the latest working day, which is today unless today
+   * is a rest day or a holiday. `history` has one entry per working day for "week" and "month" (the
+   * default), and one per month, adding its working days up, for "year".
    */
-  async overview() {
+  async overview({ period } = {}) {
+    const chosen = Object.hasOwn(PERIOD_STARTS, period) ? period : DEFAULT_PERIOD;
     const today = localDay(now(), utcOffsetMinutes);
-    // Far enough back to find ten working days, and far enough ahead to find the next holidays.
+    const start = PERIOD_STARTS[chosen](today);
+    const earliest = [start, rangeStart(today, LATEST_DAY_WINDOW)].sort()[0];
+    // Back over everything charted, and far enough ahead to find the next holidays.
     const holidays = holidayRepository
-      ? await holidayRepository.findBetween(rangeStart(today, 60), rangeStart(today, -366))
+      ? await holidayRepository.findBetween(earliest, rangeStart(today, -366))
       : [];
     holidays.sort((a, b) => a.date.localeCompare(b.date));
-    const days = workingDaysUntil(today, HISTORY_DAYS, new Set(holidays.map((holiday) => holiday.date)));
+    const workingDays = workingDaysBetween(earliest, today, new Set(holidays.map((holiday) => holiday.date)));
+    const latest = workingDays.at(-1);
+    const days = workingDays.filter((day) => day >= start);
 
     const [headcount, employees, records, leaves] = await Promise.all([
       employeeRepository.summary(),
       employeeRepository.findAll(),
-      attendanceRepository ? attendanceRepository.findBetween(days[0], days.at(-1)) : [],
-      leaveRequestRepository.findApprovedBetween(days[0], days.at(-1)),
+      attendanceRepository ? attendanceRepository.findBetween(earliest, latest) : [],
+      leaveRequestRepository.findApprovedBetween(earliest, latest),
     ]);
-    const history = days.map((day) => dayBreakdown(day, { employees, records, leaves }));
+    // Grouped once, so a year of records is not searched again for each of its days.
+    const recordsOn = new Map();
+    for (const record of records) {
+      if (!recordsOn.has(record.date)) recordsOn.set(record.date, []);
+      recordsOn.get(record.date).push(record);
+    }
+    const breakdown = (day) => dayBreakdown(day, { employees, records: recordsOn.get(day) ?? [], leaves });
+    const history = days.map(breakdown);
 
     return {
       today,
       total: headcount.total,
       todayHoliday: holidays.find((holiday) => holiday.date === today)?.name ?? null,
-      day: history.at(-1),
-      history,
+      day: breakdown(latest),
+      period: chosen,
+      history: chosen === "year" ? byMonth(history) : history,
       holidays: holidays
         .filter((holiday) => holiday.date >= today)
         .slice(0, HOLIDAYS_SHOWN)

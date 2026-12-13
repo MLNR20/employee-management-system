@@ -72,7 +72,7 @@ test("attendance covers the requested window, defaults to 14 days and caps at 90
   assert.ok((await useCases.attendance({ days: "9999" })).length <= 65);
 });
 
-test("overview counts present, late, on leave and no record over the last ten working days", async () => {
+test("overview counts present, late, on leave and no record over the chosen period", async () => {
   const employeeRepository = createInMemoryEmployeeRepository();
   const leaveRequestRepository = new InMemoryLeaveRequestRepository();
   const attendanceRepository = new InMemoryAttendanceRepository();
@@ -112,9 +112,23 @@ test("overview counts present, late, on leave and no record over the last ten wo
   assert.equal(overview.todayHoliday, null);
   // The fifth employee starts on the 20th, so only four are expected on the 17th.
   assert.deepEqual(overview.day, { date: "2025-10-17", present: 1, late: 1, onLeave: 1, noRecord: 1 });
-  assert.equal(overview.history.length, 10);
+  // The last 30 days unless another period is asked for: 19 September to 18 October.
+  assert.equal(overview.period, "month");
+  assert.equal(overview.history.length, 20);
+  assert.equal(overview.history[0].date, "2025-09-19");
   assert.ok(!overview.history.some((point) => point.date === "2025-10-15"), "holidays are not working days");
-  assert.equal(overview.history[0].date, "2025-10-03");
+
+  const week = await useCases.overview({ period: "week" });
+  assert.deepEqual(week.history.map((point) => point.date), ["2025-10-13", "2025-10-14", "2025-10-16", "2025-10-17"]);
+
+  const year = await useCases.overview({ period: "year" });
+  assert.equal(year.history.length, 12);
+  assert.deepEqual([year.history[0].date, year.history.at(-1).date], ["2024-11", "2025-10"]);
+  // October's working days added up: 12 of them for the four hired by then.
+  const october = year.history.at(-1);
+  assert.deepEqual(october, { date: "2025-10", present: 1, late: 1, onLeave: 1, noRecord: 45 });
+  assert.deepEqual(year.day, overview.day);
+  assert.equal((await useCases.overview({ period: "constructor" })).period, "month");
   assert.deepEqual(overview.holidays.map((holiday) => holiday.name), ["Special day", "Christmas Day"]);
 });
 
