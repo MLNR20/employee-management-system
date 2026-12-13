@@ -1,12 +1,7 @@
 import { ValidationError } from "../errors.js";
+import { isDay } from "../isDay.js";
 import { isMissing, pickFields } from "../pickFields.js";
 import { HolidayType } from "./Holiday.js";
-
-const isDay = (value) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value); // rejects 2026-02-30
-};
 
 /** Throws ValidationError unless there is a real date and a name, and any type sent is a known one. */
 export function assertValidHoliday(input) {

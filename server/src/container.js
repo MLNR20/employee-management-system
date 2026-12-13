@@ -36,6 +36,7 @@ import { createInventoryUseCases } from "./application/inventory/inventoryUseCas
 import { createBorrowingUseCases } from "./application/inventory/borrowingUseCases.js";
 import { MongoBorrowingRepository } from "./infrastructure/persistence/mongo/MongoBorrowingRepository.js";
 import { createDashboardUseCases } from "./application/dashboard/dashboardUseCases.js";
+import { createMilestoneUseCases } from "./application/milestone/milestoneUseCases.js";
 import { createEmployeeAuthUseCases } from "./application/employee/employeeAuthUseCases.js";
 import { createAuditLogUseCases } from "./application/audit/auditLogUseCases.js";
 import { createNotificationUseCases } from "./application/notification/notificationUseCases.js";
@@ -284,6 +285,8 @@ export const dashboardUseCases = createDashboardUseCases({
   holidayRepository,
   utcOffsetMinutes,
 });
+
+export const milestoneUseCases = createMilestoneUseCases({ employeeRepository, utcOffsetMinutes });
 
 export const borrowingUseCases = createBorrowingUseCases({
   itemRepository,

@@ -62,6 +62,7 @@ const employeesSchema = createEntitySchema({
     type: Date,
     default: Date.now
   },
+  birthDate: { type: String, default: "" }, // "YYYY-MM-DD", optional
   // Hash of the employee portal password. Never returned unless a query asks for it with select("+passwordHash").
   passwordHash: { type: String, select: false },
   // Government ID numbers, digits only. Optional.

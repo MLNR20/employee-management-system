@@ -6,6 +6,7 @@ import { createApp } from './src/presentation/http/app.js';
 import { createSocketServer } from './src/infrastructure/realtime/createSocketServer.js';
 import { replaceLegacyUniqueIndexes } from './src/infrastructure/persistence/mongo/softDeleteIndexes.js';
 import { startPayrollPeriodJob } from './src/infrastructure/jobs/payrollPeriodJob.js';
+import { startMilestoneJob } from './src/infrastructure/jobs/milestoneJob.js';
 
 const DATABASE_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
 const app = createApp({
@@ -39,6 +40,11 @@ mongoose.connect(config.dbConnection).then(async ()=>{
     // Creates the 1st-15th and 16th-end payroll periods now, then checks again every day.
     startPayrollPeriodJob({
         payrollPeriodUseCases: useCases.payrollPeriodUseCases,
+        utcOffsetMinutes: config.WORK_UTC_OFFSET_MINUTES,
+    });
+    // Checks for upcoming work anniversaries and birthdays now, then again every day.
+    startMilestoneJob({
+        milestoneUseCases: useCases.milestoneUseCases,
         utcOffsetMinutes: config.WORK_UTC_OFFSET_MINUTES,
     });
     // Before soft delete, unique indexes counted every document. Replace any that are left.

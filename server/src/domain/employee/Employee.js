@@ -10,6 +10,7 @@ export class Employee extends Entity {
     department,
     salary,
     hireDate,
+    birthDate = "",
     sssNumber,
     tinNumber,
     philhealthNumber,
@@ -30,6 +31,7 @@ export class Employee extends Entity {
     this.department = department;
     this.salary = salary;
     this.hireDate = hireDate;
+    this.birthDate = birthDate; // "YYYY-MM-DD", or "" when not recorded
     this.sssNumber = sssNumber;
     this.tinNumber = tinNumber;
     this.philhealthNumber = philhealthNumber;

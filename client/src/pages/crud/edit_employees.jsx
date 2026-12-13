@@ -18,6 +18,7 @@ import { validatePersonName } from "../../validation/personName";
 import ManagerSelect from "../../components/ManagerSelect";
 import { DepartmentSelect, PositionSelect } from "../../components/DepartmentPositionSelect";
 import EmploymentTypeSelect from "../../components/EmploymentTypeSelect";
+import { localToday } from "../../domain/dashboard/overview";
 import EmergencyContactFields from "../../components/EmergencyContactFields";
 import { contactRowFromEntity, validateContactRows } from "../../domain/employee/emergencyContactRules";
 
@@ -27,6 +28,7 @@ export default function Edit_Employees() {
   const [last_name, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [salary, setSalary] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [department, setDepartment] = useState("");
   const [position, setPosition] = useState("");
   const [status, setStatus] = useState("");
@@ -64,6 +66,7 @@ export default function Edit_Employees() {
     setLastName(employee.last_name);
     setEmail(employee.email);
     setSalary(employee.salary);
+    setBirthDate(employee.birthDate ?? "");
     setDepartment(employee.department);
     setPosition(employee.position);
     setStatus(String(employee.isActive));
@@ -128,6 +131,7 @@ export default function Edit_Employees() {
       last_name,
       email,
       salary,
+      birthDate,
       department,
       position,
       status,
@@ -356,6 +360,20 @@ export default function Edit_Employees() {
                         {errors.department}
                       </label>
                     )}
+                  </div>
+                  <div>
+                    <label htmlFor="birthDate" className="block mb-2 text-sm font-medium text-gray-900">
+                      Birth date
+                    </label>
+                    <input
+                      type="date"
+                      id="birthDate"
+                      value={birthDate}
+                      min="1900-01-01"
+                      max={localToday()}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                    />
                   </div>
                   <ManagerSelect value={managerId} onChange={setManagerId} excludeId={id} />
                   <EmploymentTypeSelect value={employmentTypeId} onChange={setEmploymentTypeId} />

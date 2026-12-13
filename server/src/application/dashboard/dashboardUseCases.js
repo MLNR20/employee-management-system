@@ -8,6 +8,7 @@ import {
   toDay,
   workingDaysBetween,
 } from "../../domain/dashboard/attendance.js";
+import { upcomingMilestones } from "../../domain/milestone/milestoneRules.js";
 import { localDay } from "../../domain/attendance/localTime.js";
 
 export const DEFAULT_DAYS = 14;
@@ -51,7 +52,7 @@ export const createDashboardUseCases = ({
 }) => ({
   /**
    * What the dashboard screen shows: where everyone was over the chosen period (from the time records and
-   * approved leave) and the next holidays. `day` is the latest working day, which is today unless today
+   * approved leave), the next holidays, and the anniversaries and birthdays coming up. `day` is the latest working day, which is today unless today
    * is a rest day or a holiday. `history` has one entry per working day for "week" and "month" (the
    * default), and one per month, adding its working days up, for "year".
    */
@@ -95,6 +96,7 @@ export const createDashboardUseCases = ({
         .filter((holiday) => holiday.date >= today)
         .slice(0, HOLIDAYS_SHOWN)
         .map(({ date, name, type }) => ({ date, name, type })),
+      milestones: upcomingMilestones(employees, today),
     };
   },
 

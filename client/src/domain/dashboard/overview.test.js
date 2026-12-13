@@ -1,4 +1,4 @@
-import { formatRange, leaveTiming, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
+import { awayLabel, formatRange, leaveTiming, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
 
 test("formats a leave's dates as compactly as the months allow", () => {
   expect(formatRange("2026-12-02", "2026-12-02")).toBe("Dec 2, 2026");
@@ -29,25 +29,21 @@ test("lists what is coming up, soonest first", () => {
     today: "2026-12-12",
     employees: [
       employee("Ana Cruz", "2023-12-20T00:00:00.000Z"),
-      employee("Ben Diaz", "2025-12-28T00:00:00.000Z"),
       employee("Cai Lim", "2027-01-04T00:00:00.000Z"),
-      employee("Gone Person", "2020-12-13T00:00:00.000Z", false),
-      employee("Far Off", "2020-06-01T00:00:00.000Z"),
+      employee("Gone Person", "2026-12-20T00:00:00.000Z", false),
     ],
   });
   expect(events.map((event) => [event.title, event.detail])).toEqual([
     ["Payroll cutoff", "Tuesday, Dec 15"],
-    ["Work anniversary (3 years)", "Ana Cruz +1 more · Dec 20"],
     ["13th month pay deadline", "Thursday, Dec 24"],
     ["New hire starting", "Cai Lim · Jan 4"],
   ]);
 });
 
-test("an anniversary just after New Year counts from December, and the 13th month deadline waits until it is near", () => {
-  const events = upcomingEvents({
-    today: "2026-12-28",
-    employees: [{ fullName: "Ana Cruz", hireDate: "2024-01-03", isActive: true }],
-  });
-  expect(events.map((event) => event.kind)).toEqual(["cutoff", "anniversary"]);
-  expect(events[1].title).toBe("Work anniversary (3 years)");
+test("the 13th month deadline waits until it is near", () => {
+  expect(upcomingEvents({ today: "2026-12-28" }).map((event) => event.kind)).toEqual(["cutoff"]);
+});
+
+test("says how far off a milestone is", () => {
+  expect([0, 1, 12].map(awayLabel)).toEqual(["Today", "Tomorrow", "In 12 days"]);
 });

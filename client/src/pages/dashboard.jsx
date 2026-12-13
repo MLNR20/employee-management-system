@@ -4,7 +4,7 @@ import SideBar from "../components/sidebar";
 import AttendanceBars from "../components/dashboard/AttendanceBars";
 import DashboardStats from "../components/dashboard/DashboardStats";
 import PendingDecisions from "../components/dashboard/PendingDecisions";
-import { ComingUp, Holidays, OnLeaveThisWeek } from "../components/dashboard/SidePanels";
+import { ComingUp, Holidays, Milestones, OnLeaveThisWeek } from "../components/dashboard/SidePanels";
 import { formatDay, localToday } from "../domain/dashboard/overview";
 import { useAccess, useDashboardOverview, useLeaveRequests } from "../hooks/useEntities";
 
@@ -52,6 +52,9 @@ export default function Dashboard() {
           <div className="dash-column">
             <ComingUp today={today} />
             <Holidays holidays={overview?.holidays} today={today} loading={isLoading} error={error} />
+            {["anniversary", "birthday"].map((kind) => (
+              <Milestones key={kind} kind={kind} milestones={overview?.milestones} loading={isLoading} error={error} />
+            ))}
             {seesLeave && (
               <OnLeaveThisWeek
                 requests={requests}

@@ -2,7 +2,6 @@
 // zone can shift them.
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const ANNIVERSARY_WINDOW = 30;
 const NEW_HIRE_WINDOW = 60;
 const THIRTEENTH_MONTH_WINDOW = 60;
 
@@ -38,6 +37,9 @@ export function leaveTiming(start, today) {
   return { label: `Starts in ${count(away, "day")}`, tone: away <= 7 ? "soon" : "later" };
 }
 
+/** "Today", "Tomorrow" or "In 12 days". */
+export const awayLabel = (days) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
+
 /** The Monday and Friday of the week `day` is in. */
 export function weekOf(day) {
   const monday = addDays(day, -((toDate(day).getUTCDay() + 6) % 7));
@@ -56,20 +58,11 @@ const nextThirteenthMonth = (today) => {
   return today <= `${year}-12-24` ? `${year}-12-24` : `${year + 1}-12-24`;
 };
 
-/** The next anniversary of `hired` on or after `today`, and how many years it marks. */
-function nextAnniversary(hired, today) {
-  const [, month, date] = hired.split("-").map(Number);
-  let year = Number(today.slice(0, 4));
-  let day = toDay(new Date(Date.UTC(year, month - 1, date)));
-  if (day < today) day = toDay(new Date(Date.UTC(++year, month - 1, date)));
-  return { day, years: year - Number(hired.slice(0, 4)) };
-}
-
 const andOthers = (name, others) => (others > 0 ? `${name} +${others} more` : name);
 
 /**
- * What is coming up, soonest first: the payroll cut-off, the 13th month deadline when it is near, the
- * next work anniversary and the next new hire.
+ * What is coming up, soonest first: the payroll cut-off, the 13th month deadline when it is near and the
+ * next new hire. Anniversaries and birthdays have their own panels, filled by the server.
  *
  * @param {{today: string, employees: Array}} input
  * @returns {Array<{kind: string, title: string, date: string, detail: string}>}
@@ -88,16 +81,6 @@ export function upcomingEvents({ today, employees = [] }) {
   const hired = employees
     .filter((employee) => employee.isActive !== false && employee.hireDate)
     .map((employee) => ({ name: employee.fullName, day: String(employee.hireDate).slice(0, 10) }));
-
-  const anniversaries = hired
-    .filter(({ day }) => day <= today)
-    .map(({ name, day }) => ({ name, ...nextAnniversary(day, today) }))
-    .filter(({ day, years }) => years > 0 && daysBetween(today, day) <= ANNIVERSARY_WINDOW)
-    .sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name));
-  if (anniversaries.length > 0) {
-    const [first] = anniversaries;
-    add("anniversary", `Work anniversary (${count(first.years, "year")})`, first.day, andOthers(first.name, anniversaries.length - 1));
-  }
 
   const starting = hired
     .filter(({ day }) => day > today && daysBetween(today, day) <= NEW_HIRE_WINDOW)

@@ -18,6 +18,7 @@ const toEmployee = (doc) =>
     department: doc.department,
     salary: doc.salary,
     hireDate: doc.hireDate,
+    birthDate: doc.birthDate ?? "",
     sssNumber: doc.sssNumber,
     tinNumber: doc.tinNumber,
     philhealthNumber: doc.philhealthNumber,

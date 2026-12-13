@@ -124,6 +124,13 @@ Not covered:
 
 Records written before these fields existed earn no overtime or night premium.
 
+## Dashboard milestones
+
+The dashboard lists work anniversaries 7 weeks ahead and birthdays 2 weeks ahead (birthdays need a birth
+date on the employee). Both lead times, and any further yearly milestone, are entries in
+`server/src/domain/milestone/milestoneRules.js`. A daily job (`server/src/infrastructure/jobs/milestoneJob.js`)
+hands the same list to its listeners; the only one so far writes the counts to the server log.
+
 ## Repository layout
 
 ```
@@ -190,6 +197,7 @@ to run again. Run `seed.js` first: leave approvals and pay rates are recorded ag
 | `node scripts/seedLeaves.js` | Leave types, balances and filed leave for the employees (adds three if there are none) |
 | `node scripts/seedPayroll.js` | An hourly rate and time records from 1 October to 22 November 2026 for the employee `user@gallium31.com`, who must already exist |
 | `node scripts/seedInventory.js` | 20 inventory items |
+| `node scripts/seedHolidays.js` | The Philippine holidays of 2026 and 2027 (the 2027 Eid dates are not proclaimed yet) |
 
 The server itself creates the standard departments, positions and document checklists at start-up when
 there are none.

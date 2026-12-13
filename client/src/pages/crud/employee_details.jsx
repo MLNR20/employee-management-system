@@ -7,6 +7,7 @@ import RehireTag from "../../components/RehireTag";
 import { ManagerName } from "../../components/ManagerSelect";
 import { EmploymentTypeName } from "../../components/EmploymentTypeSelect";
 import { useAccess, useEmployee } from "../../hooks/useEntities";
+import { formatDay } from "../../domain/dashboard/overview";
 
 const details = (employee) => [
   { label: "First name", value: employee.first_name },
@@ -18,6 +19,7 @@ const details = (employee) => [
   { label: "Employment type", value: <EmploymentTypeName id={employee.employmentTypeId} /> },
   { label: "Manager", value: <ManagerName id={employee.managerId} /> },
   { label: "Hire date", value: employee.hireDate && new Date(employee.hireDate).toLocaleDateString() },
+  { label: "Birth date", value: employee.birthDate && formatDay(employee.birthDate, { month: "long", day: "numeric", year: "numeric" }) },
   { label: "Salary", value: employee.salary },
   { label: "Rehire tag", value: <RehireTag employee={employee} /> },
 ];

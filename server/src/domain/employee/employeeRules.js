@@ -1,10 +1,11 @@
 import { ValidationError } from "../errors.js";
 import { isMissing, pickFields } from "../pickFields.js";
+import { isDay } from "../isDay.js";
 import { GOVERNMENT_ID_FIELDS, assertValidGovernmentIds, normalizeGovernmentId } from "./governmentIds.js";
 
 const REQUIRED = ["first_name", "last_name", "email", "position", "department", "salary"];
 export const EMPLOYMENT_CODE_MAX = 30;
-const ALLOWED = [...REQUIRED, ...GOVERNMENT_ID_FIELDS, "employmentCode", "managerId", "employmentTypeId", "isActive"]; // portalPassword is deliberately not stored as sent
+const ALLOWED = [...REQUIRED, ...GOVERNMENT_ID_FIELDS, "employmentCode", "birthDate", "managerId", "employmentTypeId", "isActive"]; // portalPassword is deliberately not stored as sent
 
 export const PORTAL_PASSWORD_MIN = 8;
 export const PORTAL_PASSWORD_MAX = 72; // bcrypt ignores everything past 72 bytes
@@ -20,6 +21,12 @@ export function assertValidEmployee(input) {
   if (!isMissing(input.employmentCode)) {
     if (typeof input.employmentCode !== "string" || input.employmentCode.trim().length > EMPLOYMENT_CODE_MAX) {
       throw new ValidationError(`Employment code must be text of at most ${EMPLOYMENT_CODE_MAX} characters`);
+    }
+  }
+  if (!isMissing(input.birthDate)) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (!isDay(input.birthDate) || input.birthDate < "1900-01-01" || input.birthDate > today) {
+      throw new ValidationError("birthDate must be a past date (YYYY-MM-DD)");
     }
   }
   if (!isMissing(input.managerId) && typeof input.managerId !== "string") {
@@ -55,6 +62,8 @@ export const pickEmployeeFields = (input) => {
   for (const field of GOVERNMENT_ID_FIELDS) {
     if (field in picked) picked[field] = normalizeGovernmentId(picked[field]);
   }
+  // Likewise a blank birth date clears it.
+  if ("birthDate" in picked && isMissing(picked.birthDate)) picked.birthDate = "";
   // A blank manager means "no manager": store null so it can be cleared.
   if ("managerId" in picked && isMissing(picked.managerId)) picked.managerId = null;
   // Likewise a blank employment type clears it.

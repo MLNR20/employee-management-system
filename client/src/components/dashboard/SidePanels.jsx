@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEmployees } from "../../hooks/useEntities";
 import { LeaveStatus, dateOnly } from "../../domain/leave/Leave";
-import { formatDay, formatRange, upcomingEvents, weekOf } from "../../domain/dashboard/overview";
+import { awayLabel, formatDay, formatRange, upcomingEvents, weekOf } from "../../domain/dashboard/overview";
 import { nameOf } from "../../resources/shared";
 import SidebarIcon from "../SidebarIcon";
 import { ListSkeleton } from "../Skeleton";
@@ -11,7 +11,6 @@ const SHOWN = 6;
 const eventLooks = {
   cutoff: { icon: "banknotes", tone: "green" },
   thirteenth: { icon: "banknotes", tone: "green" },
-  anniversary: { icon: "award", tone: "purple" },
   newHire: { icon: "userPlus", tone: "blue" },
 };
 
@@ -86,6 +85,48 @@ export function Holidays({ holidays = [], today, loading, error }) {
           ))}
         </ul>
       )}
+    </Panel>
+  );
+}
+
+const milestonePanels = {
+  anniversary: { title: "Work anniversaries", icon: "award", tone: "purple", empty: "No work anniversaries coming up." },
+  birthday: { title: "Birthdays", icon: "gift", tone: "blue", empty: "No birthdays coming up." },
+};
+
+/** The upcoming milestones of one kind ("anniversary" or "birthday"), as the dashboard overview lists them. */
+export function Milestones({ kind, milestones = [], loading, error }) {
+  const { title, icon, tone, empty } = milestonePanels[kind];
+  const shown = milestones.filter((milestone) => milestone.kind === kind);
+
+  return (
+    <Panel title={title} icon={icon}>
+      {loading ? (
+        <ListSkeleton rows={2} label={`Loading ${title.toLowerCase()}`} />
+      ) : error ? (
+        <p className="dash-error">Something went wrong loading {title.toLowerCase()}.</p>
+      ) : shown.length === 0 ? (
+        <p className="dash-empty">{empty}</p>
+      ) : (
+        <ul className="dash-items">
+          {shown.slice(0, SHOWN).map((milestone) => (
+            <Item
+              key={milestone.employeeId}
+              icon={icon}
+              tone={tone}
+              title={milestone.name}
+              detail={[
+                milestone.years && `${milestone.years} year${milestone.years === 1 ? "" : "s"}`,
+                formatDay(milestone.date),
+                awayLabel(milestone.daysAway),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          ))}
+        </ul>
+      )}
+      {shown.length > SHOWN && <p className="dash-muted">{shown.length - SHOWN} more.</p>}
     </Panel>
   );
 }
