@@ -174,8 +174,6 @@ const jobApplicationRepository = new MongoJobApplicationRepository();
 const notificationRepository = new MongoNotificationRepository();
 const ticketRepository = new MongoTicketRepository();
 
-export const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository });
-
 export const documentRequirementUseCases = createDocumentRequirementUseCases({
   documentRequirementRepository,
   employeeDocumentRepository,
@@ -261,6 +259,8 @@ export const notificationUseCases = createNotificationUseCases({
   notificationRepository,
   notificationPublisher,
 });
+
+export const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository, notificationUseCases });
 
 export const leaveRequestUseCases = createLeaveRequestUseCases({
   leaveRequestRepository,

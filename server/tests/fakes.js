@@ -424,8 +424,24 @@ export class InMemoryNotificationRepository extends InMemoryRepository {
     for (const [id, n] of this.items) if (n.recipientEmployeeId === employeeId) this.items.delete(id);
   }
 
-  async countUnread() {
-    return [...this.items.values()].filter((n) => !n.isRead && !n.recipientEmployeeId).length;
+  #visibleTo(permissions) {
+    return [...this.items.values()].filter(
+      (n) => !n.recipientEmployeeId && (!n.requiredPermission || permissions.includes(n.requiredPermission))
+    );
+  }
+
+  async findPageForAdministrator(permissions, { page, pageSize }) {
+    const visible = this.#visibleTo(permissions).reverse(); // newest first
+    return { items: visible.slice((page - 1) * pageSize, page * pageSize), total: visible.length };
+  }
+
+  async countUnread(permissions = []) {
+    return this.#visibleTo(permissions).filter((n) => !n.isRead).length;
+  }
+
+  async markReadForAdministrator(id, permissions = []) {
+    if (!this.#visibleTo(permissions).some((n) => n.id === id)) return null;
+    return this.update(id, { isRead: true });
   }
 
   async findPageForEmployee(employeeId, { page, pageSize }) {
@@ -458,15 +474,10 @@ export class InMemoryNotificationRepository extends InMemoryRepository {
     return changed;
   }
 
-  async markAllRead() {
-    let changed = 0;
-    for (const [id, n] of this.items) {
-      if (!n.isRead && !n.recipientEmployeeId) {
-        this.items.set(id, new Notification({ ...n, isRead: true }));
-        changed++;
-      }
-    }
-    return changed;
+  async markAllRead(permissions = []) {
+    const unread = this.#visibleTo(permissions).filter((n) => !n.isRead);
+    for (const n of unread) this.items.set(n.id, new Notification({ ...n, isRead: true }));
+    return unread.length;
   }
 }
 

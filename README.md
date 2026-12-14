@@ -31,7 +31,8 @@ offboarding lines on start-up when that checklist has none.
 ## HR tickets
 
 Employees send HR a ticket (a description of up to 2000 characters) from **HR Tickets** in the portal, and
-follow its status there. Administrators review them on their own **HR Tickets** page and move each between
+follow its status there. Each new ticket raises a notification in the navbar bell of every administrator
+with `tickets:view`, showing the sender and the start of the description. Administrators review them on their own **HR Tickets** page and move each between
 `open`, `in_progress`, `resolved` and `closed`.
 
 Seeing the page needs the `tickets:view` permission and changing a status needs `tickets:edit`. **An
@@ -300,8 +301,10 @@ Things worth knowing:
   The permission policy checks the `permissions` claim inside the access token, so no database lookup
   is needed per request. Access tokens last 15 minutes; refresh tokens rotate.
 - **Audit log.** The audit middleware records who changed what.
-- **Notifications.** When someone files leave, the manager is notified: the use case calls the
-  `NotificationPublisher` port, and Socket.IO pushes it to the browser.
+- **Notifications.** When someone files leave, the manager is notified, and when an employee sends an HR
+  ticket, the administrators who can see tickets are. The use case calls the `NotificationPublisher` port,
+  and Socket.IO pushes it to the browser. An administrator notification can require a permission; it is then
+  listed, counted and pushed only for those whose token carries it.
 - **Health check.** `GET /health` always answers while the process is up and reports the database state,
   but never depends on it, so a slow database does not make Render restart a healthy server.
 

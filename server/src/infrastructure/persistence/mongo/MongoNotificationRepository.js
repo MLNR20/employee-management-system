@@ -12,11 +12,16 @@ const toNotification = (doc) =>
     body: doc.body,
     isRead: doc.isRead,
     recipientEmployeeId: doc.recipientEmployeeId ? String(doc.recipientEmployeeId) : null,
+    requiredPermission: doc.requiredPermission ?? null,
   });
 
 // The generic reads, counts and updates below are the administrators' bell: notifications addressed to an
 // employee never appear there (recipientEmployeeId: null also matches documents saved before the field existed).
 const ADMIN_ONLY = { recipientEmployeeId: null };
+
+// What one administrator may see of that bell: the notifications for everyone (null also matches documents
+// saved before the field existed) and those needing a permission they hold.
+const visibleTo = (permissions) => ({ ...ADMIN_ONLY, requiredPermission: { $in: [null, ...permissions] } });
 
 export class MongoNotificationRepository extends MongoRepository {
   constructor() {
@@ -33,12 +38,24 @@ export class MongoNotificationRepository extends MongoRepository {
     await this.model.softDelete({ recipientEmployeeId: employeeId });
   }
 
-  countUnread() {
-    return this.model.countDocuments({ ...ADMIN_ONLY, isRead: false });
+  findPageForAdministrator(permissions, request) {
+    return this.findPage(request, visibleTo(permissions));
   }
 
-  async markAllRead() {
-    const { modifiedCount } = await this.model.updateMany({ ...ADMIN_ONLY, isRead: false }, { isRead: true });
+  countUnread(permissions = []) {
+    return this.model.countDocuments({ ...visibleTo(permissions), isRead: false });
+  }
+
+  async markReadForAdministrator(id, permissions = []) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const doc = await this.model
+      .findOneAndUpdate({ _id: id, ...visibleTo(permissions) }, { isRead: true }, { new: true })
+      .lean();
+    return doc ? toNotification(doc) : null;
+  }
+
+  async markAllRead(permissions = []) {
+    const { modifiedCount } = await this.model.updateMany({ ...visibleTo(permissions), isRead: false }, { isRead: true });
     return modifiedCount;
   }
 

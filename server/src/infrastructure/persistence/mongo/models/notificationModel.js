@@ -10,6 +10,8 @@ const notificationsSchema = createEntitySchema({
   isRead: { type: Boolean, default: false },
   // The employee a notification is addressed to; null is the shared administrator bell.
   recipientEmployeeId: { type: mongoose.Schema.Types.ObjectId, ref: "employees", default: null },
+  // Limits an administrator notification to those holding this permission; null is every administrator.
+  requiredPermission: { type: String, default: null },
 });
 
 notificationsSchema.plugin(softDeletePlugin);

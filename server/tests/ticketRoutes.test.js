@@ -9,7 +9,8 @@ import { createTicketRouter } from "../src/presentation/http/routes/ticketRoutes
 import { createEmployeePortalRouter } from "../src/presentation/http/routes/employeePortalRoutes.js";
 import { errorHandler } from "../src/presentation/http/middleware/errorHandler.js";
 import { TICKET_DESCRIPTION_MAX } from "../src/domain/ticket/ticketRules.js";
-import { InMemoryTicketRepository, createInMemoryEmployeeRepository } from "./fakes.js";
+import { createNotificationUseCases } from "../src/application/notification/notificationUseCases.js";
+import { InMemoryNotificationRepository, InMemoryTicketRepository, createInMemoryEmployeeRepository } from "./fakes.js";
 
 let server;
 let base;
@@ -17,6 +18,7 @@ let ann;
 let ben;
 let inactive;
 let ticketRepository;
+let notificationUseCases;
 
 const ADMIN = "000000000000000000000b01";
 
@@ -30,7 +32,8 @@ before(async () => {
   ben = await person("Ben");
   inactive = await person("Cy", { isActive: false });
 
-  const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository });
+  notificationUseCases = createNotificationUseCases({ notificationRepository: new InMemoryNotificationRepository() });
+  const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository, notificationUseCases });
 
   const signIn = (header) => (req, res, next) => {
     const id = req.headers[header];
@@ -125,4 +128,31 @@ test("HR's routes need an administrator and the portal's an employee", async () 
   assert.equal((await call("GET", "/tickets")).status, 401);
   assert.equal((await call("GET", "/tickets", { employee: ann.id })).status, 401); // an employee token is not an admin one
   assert.equal((await call("GET", "/employee-portal/tickets", { admin: ADMIN })).status, 401);
+});
+
+test("a new ticket notifies whoever can see tickets, and nobody else", async () => {
+  const HR = ["tickets:view"];
+  const before = await notificationUseCases.countUnread(HR);
+  await send(ann, { description: `Badge ${"x".repeat(300)}` });
+
+  assert.equal(await notificationUseCases.countUnread(HR), before + 1);
+  assert.equal(await notificationUseCases.countUnread([]), 0);
+
+  const { items } = await notificationUseCases.listNotificationsPage({}, HR);
+  assert.equal(items[0].title, "New HR ticket");
+  assert.equal(items[0].subtitle, "Ann Lee");
+  assert.ok(items[0].body.startsWith("Badge "));
+  assert.ok(items[0].body.length <= 201);
+  assert.equal(items[0].recipientEmployeeId, null);
+
+  await assert.rejects(notificationUseCases.markAsRead(items[0].id, []), { name: "NotFoundError" });
+  assert.equal(await notificationUseCases.markAllAsRead([]), 0);
+  assert.equal((await notificationUseCases.markAsRead(items[0].id, HR)).isRead, true);
+});
+
+test("a ticket that was not sent notifies nobody", async () => {
+  const before = await notificationUseCases.countUnread(["tickets:view"]);
+  await send(ann, {});
+  await send(inactive, { description: "Hello" });
+  assert.equal(await notificationUseCases.countUnread(["tickets:view"]), before);
 });

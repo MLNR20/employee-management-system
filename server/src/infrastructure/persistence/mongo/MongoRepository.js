@@ -38,11 +38,12 @@ export class MongoRepository extends Repository {
     return docs.map(this.toEntity);
   }
 
-  async findPage({ page, pageSize, search, sortBy, sortDir = 1, active, ...exact }) {
+  /** `scope` is a further condition set by a subclass, never by the request. */
+  async findPage({ page, pageSize, search, sortBy, sortDir = 1, active, ...exact }, scope = {}) {
     // Documents saved before the flag existed count as active, as in summary().
     const status = active === undefined ? {} : { isActive: active ? { $ne: false } : false };
     const chosen = Object.fromEntries(this.filterFields.filter((field) => exact[field]).map((field) => [field, exact[field]]));
-    const filter = { ...this.baseFilter, ...status, ...chosen, ...this.#searchFilter(search) };
+    const filter = { ...this.baseFilter, ...scope, ...status, ...chosen, ...this.#searchFilter(search) };
     // Only real fields of the model can be sorted on; anything else falls back to newest first.
     const sort = sortBy && this.model.schema.path(sortBy) ? { [sortBy]: sortDir } : { createdAt: -1 };
 

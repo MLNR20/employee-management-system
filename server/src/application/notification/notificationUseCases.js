@@ -11,9 +11,10 @@ import { NotFoundError, ValidationError } from "../../domain/errors.js";
 export const createNotificationUseCases = ({ notificationRepository, notificationPublisher }) => ({
   /**
    * Raises a new, unread notification and pushes it to connected clients. With `recipientEmployeeId` it is
-   * addressed to that employee's portal bell; without, it goes to the shared administrator bell.
+   * addressed to that employee's portal bell; without, it goes to the shared administrator bell, where
+   * `requiredPermission` limits it to the administrators holding that permission.
    */
-  async createNotification({ title, subtitle, body, recipientEmployeeId = null } = {}) {
+  async createNotification({ title, subtitle, body, recipientEmployeeId = null, requiredPermission = null } = {}) {
     if (typeof title !== "string" || !title.trim()) throw new ValidationError("Title is required");
     const notification = await notificationRepository.create({
       title,
@@ -21,6 +22,7 @@ export const createNotificationUseCases = ({ notificationRepository, notificatio
       body,
       isRead: false,
       recipientEmployeeId,
+      requiredPermission,
     });
     // The notification is already saved; a failed push must not turn that into an error for the caller.
     try {
@@ -31,9 +33,11 @@ export const createNotificationUseCases = ({ notificationRepository, notificatio
     return notification;
   },
 
-  async listNotificationsPage(query) {
+  /** The administrator bell, newest first, as seen by someone holding `permissions`. */
+  async listNotificationsPage(query, permissions = []) {
     const request = normalizePageQuery(query);
-    return toPage(await notificationRepository.findPage({ ...request, sortDir: -1 }), request);
+    const page = await notificationRepository.findPageForAdministrator(permissions, { ...request, sortDir: -1 });
+    return toPage(page, request);
   },
 
   /** One employee's own notifications, newest first. */
@@ -53,17 +57,18 @@ export const createNotificationUseCases = ({ notificationRepository, notificatio
 
   markAllReadForEmployee: (employeeId) => notificationRepository.markAllReadForEmployee(employeeId),
 
-  countUnread() {
-    return notificationRepository.countUnread();
+  countUnread(permissions = []) {
+    return notificationRepository.countUnread(permissions);
   },
 
-  async markAsRead(id) {
-    const notification = await notificationRepository.update(id, { isRead: true });
+  /** A notification the administrator may not see is reported as not found. */
+  async markAsRead(id, permissions = []) {
+    const notification = await notificationRepository.markReadForAdministrator(id, permissions);
     if (!notification) throw new NotFoundError("Notification not found");
     return notification;
   },
 
-  markAllAsRead() {
-    return notificationRepository.markAllRead();
+  markAllAsRead(permissions = []) {
+    return notificationRepository.markAllRead(permissions);
   },
 });

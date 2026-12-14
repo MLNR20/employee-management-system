@@ -22,13 +22,26 @@ export class NotificationRepository extends Repository {
     throw new Error("NotificationRepository.markAllReadForEmployee not implemented");
   }
 
+  // The administrator bell. Each call sees only the notifications for every administrator and those
+  // needing one of `permissions`.
+
+  /** @returns {Promise<{items: Array, total: number}>} */
+  async findPageForAdministrator(permissions, { page, pageSize }) {
+    throw new Error("NotificationRepository.findPageForAdministrator not implemented");
+  }
+
   /** @returns {Promise<number>} how many notifications are still unread */
-  async countUnread() {
+  async countUnread(permissions) {
     throw new Error("NotificationRepository.countUnread not implemented");
   }
 
+  /** @returns the notification, now read, or null if there is none they may see */
+  async markReadForAdministrator(id, permissions) {
+    throw new Error("NotificationRepository.markReadForAdministrator not implemented");
+  }
+
   /** @returns {Promise<number>} how many notifications were marked read */
-  async markAllRead() {
+  async markAllRead(permissions) {
     throw new Error("NotificationRepository.markAllRead not implemented");
   }
 }

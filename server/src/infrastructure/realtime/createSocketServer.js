@@ -1,10 +1,10 @@
 import { Server } from "socket.io";
-import { ADMIN_ROOM, employeeRoom } from "./SocketIoNotificationPublisher.js";
+import { ADMIN_ROOM, employeeRoom, permissionRoom } from "./SocketIoNotificationPublisher.js";
 
 /**
  * Attaches Socket.IO to the HTTP server. Only signed-in people may connect: the client sends its access token
  * in the handshake and it is checked the same way as an HTTP request's bearer token. An administrator's token
- * joins the shared administrator room; with `employeeAuthUseCases`, an employee's token (signed with the
+ * joins the shared administrator room and one per permission it carries; with `employeeAuthUseCases`, an employee's token (signed with the
  * employee secret) joins that employee's own room, so each person only receives what is addressed to them.
  *
  * @param {import("http").Server} httpServer
@@ -17,11 +17,12 @@ export const createSocketServer = (httpServer, { authUseCases, employeeAuthUseCa
 
   const identify = (token) => {
     try {
-      return { room: ADMIN_ROOM, user: authUseCases.authenticate(token) };
+      const user = authUseCases.authenticate(token);
+      return { rooms: [ADMIN_ROOM, ...(user.permissions ?? []).map(permissionRoom)], user };
     } catch (adminError) {
       if (!employeeAuthUseCases) throw adminError;
       const user = employeeAuthUseCases.authenticate(token);
-      return { room: employeeRoom(user.id), user };
+      return { rooms: [employeeRoom(user.id)], user };
     }
   };
 
@@ -29,16 +30,16 @@ export const createSocketServer = (httpServer, { authUseCases, employeeAuthUseCa
     try {
       const token = socket.handshake.auth?.token;
       if (!token) return next(new Error("Token missing"));
-      const { room, user } = identify(token);
+      const { rooms, user } = identify(token);
       socket.data.user = user;
-      socket.data.room = room;
+      socket.data.rooms = rooms;
       next();
     } catch {
       next(new Error("Invalid token"));
     }
   });
 
-  io.on("connection", (socket) => socket.join(socket.data.room));
+  io.on("connection", (socket) => socket.join(socket.data.rooms));
 
   return io;
 };

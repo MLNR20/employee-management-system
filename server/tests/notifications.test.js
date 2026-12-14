@@ -21,6 +21,8 @@ let server;
 let io;
 let base;
 let token;
+let hrToken;
+let useCases;
 const sockets = [];
 
 before(async () => {
@@ -31,12 +33,16 @@ before(async () => {
     tokenService,
   });
   token = tokenService.signAccessToken({ id: "1", username: "admin", first_name: "A", last_name: "B" });
+  hrToken = tokenService.signAccessToken(
+    { id: "2", username: "hr", first_name: "H", last_name: "R" },
+    { permissions: ["tickets:view"] }
+  );
 
   const publisher = new SocketIoNotificationPublisher();
-  const notificationUseCases = createNotificationUseCases({
+  const notificationUseCases = (useCases = createNotificationUseCases({
     notificationRepository: new InMemoryNotificationRepository(),
     notificationPublisher: publisher,
-  });
+  }));
   // Only the notification routes: the full app needs every other use case wired up.
   const app = express();
   app.use(express.json());
@@ -146,4 +152,35 @@ test("a failing publisher does not fail the notification", async () => {
   } finally {
     console.error = original;
   }
+});
+
+test("a notification needing a permission reaches only those holding it", async () => {
+  const listen = async (auth) => {
+    const socket = connectSocket(auth);
+    const received = [];
+    socket.on(NOTIFICATION_EVENT, (notification) => received.push(notification.title));
+    await new Promise((resolve, reject) => {
+      socket.on("connect", resolve);
+      socket.on("connect_error", reject);
+    });
+    return { socket, received };
+  };
+  const plain = await listen({ token });
+  const hr = await listen({ token: hrToken });
+
+  await useCases.createNotification({ title: "For HR", requiredPermission: "tickets:view" });
+  const last = new Promise((resolve) => plain.socket.once(NOTIFICATION_EVENT, resolve));
+  await useCases.createNotification({ title: "For all" });
+  await last;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  assert.deepEqual(hr.received, ["For HR", "For all"]);
+  assert.deepEqual(plain.received, ["For all"]);
+
+  const titles = async (bearer) => {
+    const res = await fetch(`${base}/notifications?pageSize=100`, { headers: { Authorization: `Bearer ${bearer}` } });
+    return (await res.json()).data.map((notification) => notification.title);
+  };
+  assert.ok((await titles(hrToken)).includes("For HR"));
+  assert.ok(!(await titles(token)).includes("For HR"));
 });
