@@ -348,12 +348,22 @@ cd client; $env:CI = "true"; npm test -- --watchAll=false
 
 `.github/workflows/ci.yml` runs two jobs on every push to `master` or `main` and every pull request:
 
-1. **Server tests:** `npm ci` then `npm test` on Node 22.
+1. **Server tests:** `npm ci` then `npm test` on Node 22, with a throwaway MongoDB service so the
+   database tests (skipped locally unless `MONGO_TEST_URI` is set) run too.
 2. **Client tests and build:** `npm ci`, the Jest tests, then a production build, so a change that breaks
    the build is caught before Render sees it.
+
+That is the CI half. The CD half is Render: see Deployment below.
 
 ## Deployment
 
 `render.yaml` is a Render Blueprint: an Express web service (`ems-api`) and a static site (`ems-client`).
 MongoDB is not hosted by Render. Create an Atlas cluster and give its connection string to Render as
 `MONGO_URI`. Set `CORS_ORIGINS` to the client's public URL and `REACT_APP_API_URL` to the API's.
+
+**Continuous deployment.** Both services have `autoDeployTrigger: checksPass`: a push to the branch Render
+follows is built and deployed only after the CI workflow above has passed for that commit. If a check fails,
+or the commit has none, Render skips the deploy and the running version stays up. The API is only routed
+traffic once `/health` answers 200. Render applies the setting when the Blueprint is synced; for a service
+that already exists, you can also set it in the dashboard (service, Settings, Auto-Deploy, "After CI Checks
+Pass"). A change that must go out regardless can be deployed by hand with "Manual Deploy".

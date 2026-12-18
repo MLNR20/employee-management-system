@@ -1,6 +1,11 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # Dashboard -> New -> Blueprint -> pick this repo. Render prompts for every `sync: false` value.
 # MongoDB is not hosted by Render: use MongoDB Atlas and paste its connection string as MONGO_URI.
+#
+# Continuous deployment: both services use `autoDeployTrigger: checksPass`, so a push deploys only after the
+# GitHub Actions workflow in .github/workflows/ci.yml has passed for that commit. A failing (or missing)
+# check skips the deploy. This applies when the Blueprint is synced; an existing service keeps its old
+# setting until then (Dashboard -> service -> Settings -> Auto-Deploy -> "After CI Checks Pass").
 services:
   # Express API
   - type: web
@@ -8,6 +13,7 @@ services:
     runtime: node
     rootDir: server
     plan: free
+    autoDeployTrigger: checksPass
     buildCommand: npm ci
     startCommand: node index.js
     healthCheckPath: /health # Render only routes traffic to a new deploy once this returns 200
@@ -45,6 +51,7 @@ services:
     name: ems-client
     runtime: static
     rootDir: client
+    autoDeployTrigger: checksPass
     buildCommand: npm ci && npm run build
     staticPublishPath: build
     envVars:

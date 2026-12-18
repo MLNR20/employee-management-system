@@ -1,6 +1,8 @@
 name: CI
 
-# Runs on every push to master or main and on every pull request.
+# Runs on every push to master or main and on every pull request. This is the CI half of the pipeline:
+# Render (see render.yaml, `autoDeployTrigger: checksPass`) deploys a pushed commit only once every job
+# below has passed, so a red run never reaches production.
 on:
   push:
     branches: [master, main]
@@ -21,6 +23,20 @@ jobs:
     defaults:
       run:
         working-directory: server
+    # A throwaway MongoDB so the tests that need a real database run too (tests/mongoSoftDelete.test.js
+    # skips itself without MONGO_TEST_URI). It must be empty and named ems_test_*; the tests drop it.
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      MONGO_TEST_URI: mongodb://127.0.0.1:27017/ems_test_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +45,7 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      # The tests use in-memory fakes, so no MongoDB service is needed.
+      # Most tests use in-memory fakes; the MongoDB service above covers the rest.
       - run: npm test
 
   client:
