@@ -10,8 +10,8 @@ const PAGE_SIZE = 20;
 
 /**
  * The bell's data: the unread count, the latest notifications (loaded only while `open`), and the actions that
- * mark them read. A socket keeps it live: each pushed notification refreshes both, and a new ticket also
- * refreshes the HR Tickets list. Mount it once, inside the
+ * mark them read. A socket keeps it live: each pushed notification refreshes both, and a new ticket or a
+ * ticket's new status also refreshes the HR Tickets list. Mount it once, inside the
  * navbar, so there is a single connection for the signed-in administrator.
  */
 export function useNotifications({ open }) {
@@ -26,6 +26,8 @@ export function useNotifications({ open }) {
         refresh();
         if (notification.requiredPermission === "tickets:view") refreshTickets();
       },
+      // Another administrator moved a ticket to a new status.
+      onTicketChange: refreshTickets,
       // Anything raised while the connection was down was never pushed.
       onConnect: () => {
         refresh();

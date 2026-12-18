@@ -11,6 +11,7 @@ import { MongoInventoryRepository } from "./infrastructure/persistence/mongo/Mon
 import { MongoAuditLogRepository } from "./infrastructure/persistence/mongo/MongoAuditLogRepository.js";
 import { MongoNotificationRepository } from "./infrastructure/persistence/mongo/MongoNotificationRepository.js";
 import { SocketIoNotificationPublisher } from "./infrastructure/realtime/SocketIoNotificationPublisher.js";
+import { SocketIoTicketPublisher } from "./infrastructure/realtime/SocketIoTicketPublisher.js";
 import { MongoLeaveTypeRepository } from "./infrastructure/persistence/mongo/MongoLeaveTypeRepository.js";
 import {
   MongoLeaveBalanceRepository,
@@ -260,7 +261,14 @@ export const notificationUseCases = createNotificationUseCases({
   notificationPublisher,
 });
 
-export const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository, notificationUseCases });
+// index.js attaches the Socket.IO server to this too.
+export const ticketPublisher = new SocketIoTicketPublisher();
+export const ticketUseCases = createTicketUseCases({
+  ticketRepository,
+  employeeRepository,
+  notificationUseCases,
+  ticketPublisher,
+});
 
 export const leaveRequestUseCases = createLeaveRequestUseCases({
   leaveRequestRepository,

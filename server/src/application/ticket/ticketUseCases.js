@@ -14,8 +14,10 @@ export const EXCERPT_MAX = 200;
  * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {{createNotification: Function}} [deps.notificationUseCases] optional: when set, sending a ticket notifies
  *   the administrators who can see tickets
+ * @param {import("../ports/TicketChangePublisher").TicketChangePublisher} [deps.ticketPublisher] optional: told when a
+ *   ticket's status changes so open ticket lists refresh
  */
-export const createTicketUseCases = ({ ticketRepository, employeeRepository, notificationUseCases }) => {
+export const createTicketUseCases = ({ ticketRepository, employeeRepository, notificationUseCases, ticketPublisher }) => {
   /** Tells HR and administrators about a new ticket. The ticket is already saved, so a failure is only logged. */
   const notifyHr = async (ticket, employee) => {
     if (!notificationUseCases) return;
@@ -72,6 +74,12 @@ export const createTicketUseCases = ({ ticketRepository, employeeRepository, not
       assertValidTicketStatus(status);
       const ticket = await ticketRepository.update(id, { status });
       if (!ticket) throw new NotFoundError("Ticket not found");
+      // The change is already saved; a failed push must not turn that into an error for HR.
+      try {
+        ticketPublisher?.publish(ticket);
+      } catch (error) {
+        console.error("Could not publish a ticket change", error);
+      }
       const [named] = await withEmployeeNames([ticket]);
       return named;
     },

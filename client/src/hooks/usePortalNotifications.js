@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { employeeNotifications } from "../container";
 
 const KEY = ["employee-portal", "notifications"];
+const TICKETS_KEY = ["employee-portal", "tickets"];
 const COUNT_KEY = [...KEY, "unread-count"];
 const LIST_KEY = [...KEY, "list"];
 const PAGE_SIZE = 20;
@@ -17,7 +18,16 @@ export function usePortalNotifications({ open }) {
 
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: KEY });
-    return employeeNotifications.subscribe({ onNew: refresh, onConnect: refresh });
+    // HR moved one of this employee's tickets to a new status (see pages/employee/tickets.jsx).
+    const refreshTickets = () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY });
+    return employeeNotifications.subscribe({
+      onNew: refresh,
+      onTicketChange: refreshTickets,
+      onConnect: () => {
+        refresh();
+        refreshTickets();
+      },
+    });
   }, [queryClient]);
 
   const unread = useQuery({ queryKey: COUNT_KEY, queryFn: employeeNotifications.unreadCount });

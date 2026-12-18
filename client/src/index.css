@@ -676,7 +676,7 @@ code {
 .dash-card, .dash-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
 
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.625rem; margin-bottom: 1rem; }
-.dash-stat { display: flex; align-items: center; gap: 0.625rem; padding: 0.875rem 0.75rem; }
+.dash-stat { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.875rem 0.75rem; }
 .dash-stat-body { min-width: 0; }
 .dash .dash-stat-label { font-size: 0.75rem; font-weight: 500; color: #4b5563; }
 .dash-stat-value { font-size: 1.625rem; font-weight: 700; line-height: 1.2; }

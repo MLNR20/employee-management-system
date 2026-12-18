@@ -19,6 +19,7 @@ let ben;
 let inactive;
 let ticketRepository;
 let notificationUseCases;
+const changes = [];
 
 const ADMIN = "000000000000000000000b01";
 
@@ -33,7 +34,12 @@ before(async () => {
   inactive = await person("Cy", { isActive: false });
 
   notificationUseCases = createNotificationUseCases({ notificationRepository: new InMemoryNotificationRepository() });
-  const ticketUseCases = createTicketUseCases({ ticketRepository, employeeRepository, notificationUseCases });
+  const ticketUseCases = createTicketUseCases({
+    ticketRepository,
+    employeeRepository,
+    notificationUseCases,
+    ticketPublisher: { publish: (ticket) => changes.push({ id: ticket.id, status: ticket.status, employeeId: ticket.employeeId }) },
+  });
 
   const signIn = (header) => (req, res, next) => {
     const id = req.headers[header];
@@ -155,4 +161,31 @@ test("a ticket that was not sent notifies nobody", async () => {
   await send(ann, {});
   await send(inactive, { description: "Hello" });
   assert.equal(await notificationUseCases.countUnread(["tickets:view"]), before);
+});
+
+test("a status change is published with the ticket's id, status and sender", async () => {
+  const { body: sent } = await send(ben, { description: "Locker key" });
+  changes.length = 0;
+  await call("PUT", `/tickets/${sent._id}/status`, { admin: ADMIN, body: { status: "resolved" } });
+  assert.deepEqual(changes, [{ id: sent._id, status: "resolved", employeeId: ben.id }]);
+
+  await call("PUT", `/tickets/${sent._id}/status`, { admin: ADMIN, body: { status: "lost" } }); // refused
+  await call("PUT", "/tickets/000000000000000000000999/status", { admin: ADMIN, body: { status: "closed" } }); // no such ticket
+  assert.equal(changes.length, 1);
+});
+
+test("a failing publisher does not fail the status change", async () => {
+  const useCases = createTicketUseCases({
+    ticketRepository,
+    employeeRepository: createInMemoryEmployeeRepository(),
+    ticketPublisher: { publish: () => { throw new Error("socket down"); } },
+  });
+  const ticket = await ticketRepository.create({ employeeId: ann.id, description: "Stays saved", status: "open" });
+  const original = console.error;
+  console.error = () => {};
+  try {
+    assert.equal((await useCases.updateStatus(ticket.id, "closed")).status, "closed");
+  } finally {
+    console.error = original;
+  }
 });

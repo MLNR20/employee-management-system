@@ -15,6 +15,7 @@ import {
   NOTIFICATION_EVENT,
   SocketIoNotificationPublisher,
 } from "../src/infrastructure/realtime/SocketIoNotificationPublisher.js";
+import { SocketIoTicketPublisher, TICKET_CHANGED_EVENT } from "../src/infrastructure/realtime/SocketIoTicketPublisher.js";
 import { InMemoryAdministratorRepository, InMemoryNotificationRepository } from "./fakes.js";
 
 let server;
@@ -23,6 +24,9 @@ let base;
 let token;
 let hrToken;
 let useCases;
+let ticketPublisher;
+let annToken;
+let benToken;
 const sockets = [];
 
 before(async () => {
@@ -49,8 +53,17 @@ before(async () => {
   app.use("/notifications", createNotificationRouter({ notificationUseCases, requireAuth: createAuthMiddleware(authUseCases) }));
   app.use(errorHandler);
   server = http.createServer(app);
-  io = createSocketServer(server, { authUseCases });
+  // Employee tokens are signed with another secret, as in the real server.
+  const employeeTokens = new JwtTokenService({ accessSecret: "e", refreshSecret: "e", accessTtl: "15m", refreshTtl: "15m" });
+  annToken = employeeTokens.signAccessToken({ id: "ann" });
+  benToken = employeeTokens.signAccessToken({ id: "ben" });
+  io = createSocketServer(server, {
+    authUseCases,
+    employeeAuthUseCases: { authenticate: (employeeToken) => employeeTokens.verifyAccessToken(employeeToken) },
+  });
   publisher.attach(io);
+  ticketPublisher = new SocketIoTicketPublisher();
+  ticketPublisher.attach(io);
   await new Promise((resolve) => server.listen(0, resolve));
   base = `http://localhost:${server.address().port}`;
 });
@@ -183,4 +196,33 @@ test("a notification needing a permission reaches only those holding it", async 
   };
   assert.ok((await titles(hrToken)).includes("For HR"));
   assert.ok(!(await titles(token)).includes("For HR"));
+});
+
+test("a ticket's new status reaches the administrators who see tickets and the employee who sent it", async () => {
+  const listen = async (auth) => {
+    const socket = connectSocket(auth);
+    const received = [];
+    socket.on(TICKET_CHANGED_EVENT, (change) => received.push(change));
+    await new Promise((resolve, reject) => {
+      socket.on("connect", resolve);
+      socket.on("connect_error", reject);
+    });
+    return received;
+  };
+  const hr = await listen({ token: hrToken });
+  const plain = await listen({ token: token });
+  const ann = await listen({ token: annToken });
+  const ben = await listen({ token: benToken });
+
+  ticketPublisher.publish({ id: "t1", employeeId: "ann", status: "resolved", description: "private" });
+  await new Promise((resolve) => setTimeout(resolve, 150));
+
+  assert.deepEqual(hr, [{ _id: "t1", status: "resolved" }]);
+  assert.deepEqual(ann, [{ _id: "t1", status: "resolved" }]);
+  assert.deepEqual(plain, []);
+  assert.deepEqual(ben, []);
+});
+
+test("publishing a ticket change before the socket server is attached does nothing", () => {
+  new SocketIoTicketPublisher().publish({ id: "t1", employeeId: "ann", status: "open" });
 });
