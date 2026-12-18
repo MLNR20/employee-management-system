@@ -3,13 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationUseCases } from "../container";
 
 const KEY = ["notifications"];
+const TICKETS_KEY = ["tickets"]; // the HR Tickets page's list (see useTickets)
 const COUNT_KEY = [...KEY, "unread-count"];
 const LIST_KEY = [...KEY, "list"];
 const PAGE_SIZE = 20;
 
 /**
  * The bell's data: the unread count, the latest notifications (loaded only while `open`), and the actions that
- * mark them read. A socket keeps it live: each pushed notification refreshes both. Mount it once, inside the
+ * mark them read. A socket keeps it live: each pushed notification refreshes both, and a new ticket also
+ * refreshes the HR Tickets list. Mount it once, inside the
  * navbar, so there is a single connection for the signed-in administrator.
  */
 export function useNotifications({ open }) {
@@ -17,7 +19,19 @@ export function useNotifications({ open }) {
 
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: KEY });
-    return notificationUseCases.subscribe({ onNew: refresh, onConnect: refresh });
+    // A new ticket also belongs on the HR Tickets page, if it is open.
+    const refreshTickets = () => queryClient.invalidateQueries({ queryKey: TICKETS_KEY });
+    return notificationUseCases.subscribe({
+      onNew: (notification) => {
+        refresh();
+        if (notification.requiredPermission === "tickets:view") refreshTickets();
+      },
+      // Anything raised while the connection was down was never pushed.
+      onConnect: () => {
+        refresh();
+        refreshTickets();
+      },
+    });
   }, [queryClient]);
 
   const unread = useQuery({ queryKey: COUNT_KEY, queryFn: notificationUseCases.unreadCount });
