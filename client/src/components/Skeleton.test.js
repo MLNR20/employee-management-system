@@ -14,9 +14,9 @@ test("a count card shows a placeholder instead of a number while loading", () =>
   expect(loading.querySelectorAll(".skeleton")).toHaveLength(1);
   expect(loading.textContent.trim()).toBe("active");
 
-  const loaded = render(<StatCard label="active" hint="employees" value={0} />);
+  const loaded = render(<StatCard label="active" note="employees" value={0} />);
   expect(loaded.querySelector(".skeleton")).toBeNull();
-  expect(loaded.textContent).toBe("0 activeemployees"); // a real zero is shown
+  expect(loaded.textContent).toBe("active0employees"); // a real zero is shown
 });
 
 test("the dashboard placeholders say what is loading and have the shape of what comes", () => {

@@ -7,9 +7,9 @@ export default function HeadcountCards({ className = "" }) {
 
   return (
     <div className={`stat-grid ${className}`.trim()}>
-      <StatCard value={summary?.total ?? "-"} label={summary?.total === 1 ? "employee" : "employees"} hint="in total" loading={isLoading} icon="users" />
-      <StatCard value={summary?.present ?? "-"} label="present" hint="today" loading={isLoading} icon="checkCircle" accent="green" />
-      <StatCard value={summary?.absent ?? "-"} label="absent" hint="today" loading={isLoading} icon="xCircle" accent="red" />
+      <StatCard label="Total employees" value={summary?.total ?? "-"} note="In total" loading={isLoading} icon="users" />
+      <StatCard label="Present" value={summary?.present ?? "-"} note="Today" loading={isLoading} icon="checkCircle" tone="green" />
+      <StatCard label="Absent" value={summary?.absent ?? "-"} note="Today" loading={isLoading} icon="xCircle" tone="red" />
     </div>
   );
 }

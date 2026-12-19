@@ -39,9 +39,9 @@ export default function View_Employees() {
       <Navbar_DS />
       <div className="p-8 main-content">
         <div className="stat-grid mt-14">
-          <StatCard value={counts.total} label={counts.total === 1 ? "employee" : "employees"} hint="in total" loading={loadingSummary} icon="users" />
-          <StatCard value={counts.active} label="active" hint="employees" loading={loadingSummary} icon="checkCircle" accent="green" />
-          <StatCard value={counts.inactive} label="inactive" hint="employees" loading={loadingSummary} icon="xCircle" accent="red" />
+          <StatCard label="Total employees" value={counts.total} note="In total" loading={loadingSummary} icon="users" />
+          <StatCard label="Active employees" value={counts.active} note="Currently active" loading={loadingSummary} icon="checkCircle" tone="green" />
+          <StatCard label="Inactive employees" value={counts.inactive} note="Currently inactive" loading={loadingSummary} icon="xCircle" tone="red" />
         </div>
         <Card
           title="Employees Management"

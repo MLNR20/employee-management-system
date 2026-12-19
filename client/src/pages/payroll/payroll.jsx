@@ -97,10 +97,10 @@ export default function Payroll() {
       <Navbar_DS />
       <div className="p-8 main-content">
         <div className="stat-grid mt-14">
-          <StatCard value={report?.totals.employees ?? "-"} label={report?.totals.employees === 1 ? "employee" : "employees"} hint="this period" loading={loadingTotals} icon="users" />
-          <StatCard value={report ? money(report.totals.hoursWorked) : "-"} label="hours" hint="worked this period" loading={loadingTotals} icon="clock" accent="purple" />
-          <StatCard value={report ? money(report.totals.grossPay) : "-"} label="gross" hint="pay this period" loading={loadingTotals} icon="banknotes" accent="yellow" />
-          <StatCard value={report ? money(report.totals.netPay) : "-"} label="net" hint="pay this period" loading={loadingTotals} icon="banknotes" accent="green" />
+          <StatCard label="Employees" value={report?.totals.employees ?? "-"} note="This period" loading={loadingTotals} icon="users" />
+          <StatCard label="Hours worked" value={report ? money(report.totals.hoursWorked) : "-"} note="This period" loading={loadingTotals} icon="clock" tone="purple" />
+          <StatCard label="Gross pay" value={report ? money(report.totals.grossPay) : "-"} note="This period" loading={loadingTotals} icon="banknotes" tone="orange" />
+          <StatCard label="Net pay" value={report ? money(report.totals.netPay) : "-"} note="This period" loading={loadingTotals} icon="banknotes" tone="green" />
         </div>
 
         <Card

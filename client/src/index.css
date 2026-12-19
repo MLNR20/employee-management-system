@@ -20,8 +20,8 @@ code {
 /* A row of summary cards (StatCard): as many to a line as fit without squeezing the words. */
 .stat-grid {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
 
 /* A table's page buttons, joined into one bordered strip; the current page is tinted blue. */
@@ -673,21 +673,22 @@ code {
 .dash-button-light { border-color: #e5e7eb; background: #fff; color: #111827; }
 .dash-button-light:hover { background: #f9fafb; }
 
-.dash-card, .dash-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
+.dash-card, .stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
 
-.dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.625rem; margin-bottom: 1rem; }
-.dash-stat { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1rem; }
-.dash-stat-body { min-width: 0; }
-.dash .dash-stat-label { font-size: 0.85rem; font-weight: 700; color: #111827; }
-.dash-stat-value { font-size: 1.725rem; font-weight: 700; line-height: 1.2; color: #111827; }
-.dash-stat-note { font-size: 0.85rem; color: #6b7280; }
-.dash-stat-note a { color: #6b7280; text-decoration: none; }
-.dash-stat-note a:hover { text-decoration: underline; }
+/* StatCard, the one summary card (dashboard, employees, analytics, payroll). */
+.stat-card { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1rem; }
+.stat-card-body { min-width: 0; }
+.stat-card-body p { margin: 0; }
+.stat-card-label { font-size: 0.85rem; font-weight: 700; color: #111827; }
+.stat-card-value { font-size: 1.725rem; font-weight: 700; line-height: 1.2; color: #111827; }
+.stat-card-note { font-size: 0.85rem; color: #6b7280; }
+.stat-card-note a { color: #6b7280; text-decoration: none; }
+.stat-card-note a:hover { text-decoration: underline; }
 
 .dash-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; }
 .dash-icon svg { width: 1.25rem; height: 1.25rem; }
-.dash-stat .dash-icon { width: 2.1rem; height: 2.1rem; }
-.dash-stat .dash-icon svg { width: 1.35rem; height: 1.35rem; }
+.stat-card .dash-icon { width: 2.1rem; height: 2.1rem; }
+.stat-card .dash-icon svg { width: 1.35rem; height: 1.35rem; }
 .dash-tone-gray .dash-icon { background: #f3f4f6; color: #4b5563; }
 .dash-tone-blue .dash-icon { background: #dbeafe; color: #1d4ed8; }
 .dash-tone-purple .dash-icon { background: #ede9fe; color: #6d28d9; }
