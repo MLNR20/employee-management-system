@@ -35,10 +35,18 @@ export class MongoEmployeeRepository extends MongoRepository {
     super({
       model: EmployeeModel,
       searchFields: ["employmentCode", "first_name", "last_name", "email", "position", "department"],
-      filterFields: ["department", "position"],
+      filterFields: ["department", "position", "employmentTypeId"],
       toEntity: toEmployee,
       duplicateError: () => new DuplicateEmployeeError(),
     });
+  }
+
+  /** `employmentTypeId` must be a real id: anything else matches no employee (and never reaches the query). */
+  async findPage(request) {
+    if (request.employmentTypeId !== undefined && !mongoose.isValidObjectId(request.employmentTypeId)) {
+      return { items: [], total: 0 };
+    }
+    return super.findPage(request);
   }
 
   async setPassword(id, passwordHash) {

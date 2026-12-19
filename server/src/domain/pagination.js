@@ -11,11 +11,11 @@ const toPositiveInt = (value, fallback) => {
  * 1 <= pageSize <= MAX_PAGE_SIZE, trimmed search text, and a sort direction of 1 or -1.
  * `sortBy` is passed through; the repository decides which fields it may sort on.
  * `active=true|false` keeps only active or inactive records; anything else keeps both.
- * `department` and `position` are exact values, applied only by repositories that list them as filter fields.
+ * `department`, `position` and `employmentTypeId` are exact values, applied only by repositories that list them as filter fields.
  */
 const exactFilters = (query) =>
   Object.fromEntries(
-    ["department", "position"]
+    ["department", "position", "employmentTypeId"]
       .filter((field) => typeof query[field] === "string" && query[field])
       .map((field) => [field, query[field]])
   );

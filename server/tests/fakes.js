@@ -131,7 +131,7 @@ export class InMemoryRepository extends Repository {
 }
 
 export class InMemoryEmployeeRepository extends InMemoryRepository {
-  filterFields = ["department", "position"];
+  filterFields = ["department", "position", "employmentTypeId"];
   passwords = new Map();
 
   constructor() {

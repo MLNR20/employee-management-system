@@ -1,6 +1,7 @@
 import { useState } from "react";
 import DataTable from "./datatable/DataTable";
 import EmployeeFilter from "./EmployeeFilter";
+import EmployeeTableFilters from "./EmployeeTableFilters";
 import { useAccess, useEmployeesPage, useRemoveEmployee } from "../hooks/useEntities";
 import { useServerTable } from "../hooks/useServerTable";
 import Swal from "sweetalert2";
@@ -78,7 +79,7 @@ const statusFilters = [
 export default function EmployeeTable() {
   const table = useServerTable();
   const [active, setActive] = useState(undefined);
-  const [filters, setFilters] = useState({ department: "", position: "" });
+  const [filters, setFilters] = useState({ department: "", position: "", employmentTypeId: "" });
   const { data: page, isLoading, isFetching, isPlaceholderData, error } = useEmployeesPage({
     ...table.params,
     ...filters,
@@ -153,8 +154,9 @@ export default function EmployeeTable() {
     setActive(next);
     table.setPage(1);
   };
-  const narrow = (next) => {
-    setFilters(next);
+  // The Filter popover and the dropdowns beside the search box share one state; each sends only what it changed.
+  const narrow = (changes) => {
+    setFilters((was) => ({ ...was, ...changes }));
     table.setPage(1);
   };
 
@@ -177,7 +179,7 @@ export default function EmployeeTable() {
           </button>
         ))}
         <div className="ml-auto mb-2">
-          <EmployeeFilter {...filters} onChange={narrow} />
+          <EmployeeFilter department={filters.department} position={filters.position} onChange={narrow} />
         </div>
       </div>
       <DataTable
@@ -190,6 +192,7 @@ export default function EmployeeTable() {
         isRendering={isPlaceholderData}
         error={error}
         emptyMessage="No records found."
+        toolbar={<EmployeeTableFilters filters={filters} onChange={narrow} />}
       />
     </>
   );

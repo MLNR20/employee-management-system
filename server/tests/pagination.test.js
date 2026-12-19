@@ -32,12 +32,12 @@ test("listPage can keep only active or inactive records", async () => {
   assert.equal((await listPage({})).total, 2);
 });
 
-test("an employee page can be narrowed to a department and a position", async () => {
+test("an employee page can be narrowed to a department, a position and an employment type", async () => {
   const repository = createInMemoryEmployeeRepository();
-  const add = (first_name, department, position) =>
-    repository.create({ first_name, last_name: "Cruz", email: `${first_name}@example.com`, department, position });
-  await add("Ann", "Finance", "Accountant");
-  await add("Ben", "Finance", "Auditor");
+  const add = (first_name, department, position, employmentTypeId = null) =>
+    repository.create({ first_name, last_name: "Cruz", email: `${first_name}@example.com`, department, position, employmentTypeId });
+  await add("Ann", "Finance", "Accountant", "regular");
+  await add("Ben", "Finance", "Auditor", "contract");
   await add("Cat", "Sales", "Auditor");
   const names = async (query) =>
     (await repository.findPage(normalizePageQuery(query))).items.map((e) => e.first_name);
@@ -45,6 +45,9 @@ test("an employee page can be narrowed to a department and a position", async ()
   assert.deepEqual(await names({ department: "Finance" }), ["Ann", "Ben"]);
   assert.deepEqual(await names({ department: "Finance", position: "Auditor" }), ["Ben"]);
   assert.deepEqual(await names({ position: "Auditor" }), ["Ben", "Cat"]);
+  assert.deepEqual(await names({ employmentTypeId: "regular" }), ["Ann"]);
+  assert.deepEqual(await names({ department: "Finance", employmentTypeId: "contract" }), ["Ben"]);
+  assert.deepEqual(await names({ department: "Sales", employmentTypeId: "contract" }), []);
   // Anything but a plain string is ignored, so a query object never reaches the database.
   assert.deepEqual(await names({ department: { $ne: null } }), ["Ann", "Ben", "Cat"]);
 });
