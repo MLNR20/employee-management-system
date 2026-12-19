@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useDepartments, usePositions } from "../hooks/useEntities";
 
-const labelClass = "block mb-1.5 text-xs font-semibold text-gray-600";
+const labelClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
 const fieldClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full h-10 px-3";
+  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block h-10 px-3";
 
 const unique = (names) => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 
@@ -36,19 +36,19 @@ export default function EmployeeFilterControls({ onApply }) {
   return (
     <form
       aria-label="Filter employees"
-      className="flex flex-row flex-wrap items-end gap-4"
+      className="flex flex-row flex-wrap items-center gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         apply(draft);
       }}
     >
-      <div className="w-52">
+      <div className="flex flex-row items-center gap-2">
         <label htmlFor="filter-department" className={labelClass}>
           Department
         </label>
         <select
           id="filter-department"
-          className={fieldClass}
+          className={`${fieldClass} w-48`}
           value={draft.department}
           onChange={(e) => setDraft({ department: e.target.value, position: "" })}
         >
@@ -61,13 +61,13 @@ export default function EmployeeFilterControls({ onApply }) {
         </select>
       </div>
 
-      <div className="w-52">
+      <div className="flex flex-row items-center gap-2">
         <label htmlFor="filter-position" className={labelClass}>
           Position
         </label>
         <select
           id="filter-position"
-          className={fieldClass}
+          className={`${fieldClass} w-48`}
           value={draft.position}
           onChange={(e) => setDraft((was) => ({ ...was, position: e.target.value }))}
         >
@@ -80,7 +80,7 @@ export default function EmployeeFilterControls({ onApply }) {
         </select>
       </div>
 
-      <div className="flex items-center gap-3 h-10">
+      <div className="flex items-center gap-3">
         <button
           type="submit"
           className="h-10 px-5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200"
