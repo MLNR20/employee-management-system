@@ -39,7 +39,7 @@ jobs:
       MONGO_TEST_URI: mongodb://127.0.0.1:27017/ems_test_ci
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22 # the server uses process.loadEnvFile, which needs Node 20.12+
           cache: npm
@@ -56,7 +56,7 @@ jobs:
         working-directory: client
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
