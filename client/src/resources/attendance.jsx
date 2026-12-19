@@ -39,6 +39,7 @@ export const attendanceResource = {
   singular: "Attendance Record",
   addLabel: "Add Record",
   basePath: "/attendance",
+  employeeFilters: true, // Department and Position dropdowns and Apply beside the search box
   hooks: {
     useList: useAttendance,
     usePage: useAttendancePage,

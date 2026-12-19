@@ -9,6 +9,7 @@ import {
   pickAttendanceFields,
 } from "../../domain/attendance/attendanceRules.js";
 import { computeDayDetails, computeHoursWorked } from "../../domain/attendance/hourComputationService.js";
+import { normalizePageQuery, toPage } from "../../domain/pagination.js";
 
 const TIME_FIELDS = ["employeeId", "timeIn", "lunchOut", "lunchIn", "timeOut", "hourlyRate"];
 const RECENT_RECORDS = 14; // how many past days an employee sees in the portal
@@ -90,6 +91,32 @@ export const createAttendanceUseCases = ({
       : { shiftId: null, lateMinutes: 0 };
   };
 
+  // "2026", "2026-03" and "2026-03-02" search the date column; any other text looks for an employee.
+  const DATE_SEARCH = /^\d{4}(-\d{0,2}){0,2}$/;
+  const norm = (text) => String(text ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+  /**
+   * The employees a page request narrows to, or null when it names none: those in the chosen
+   * department and position, and whose name or employment code contains the search text.
+   * Attendance records only carry an employee id, so the records are limited to these ids.
+   */
+  const employeesForPage = async ({ department, position, search }) => {
+    const byName = search && !DATE_SEARCH.test(search);
+    if (!department && !position && !byName) return null;
+    const needle = norm(search);
+    return (await employeeRepository.findAll())
+      .filter((e) => !department || e.department === department)
+      .filter((e) => !position || e.position === position)
+      .filter(
+        (e) =>
+          !byName ||
+          [e.employmentCode, `${e.first_name} ${e.last_name}`, `${e.last_name} ${e.first_name}`, `${e.last_name}, ${e.first_name}`].some(
+            (text) => norm(text).includes(needle)
+          )
+      )
+      .map((e) => e.id);
+  };
+
   /** Holiday, overtime, night work and lunch figures for a record, from its times, shift and day. */
   const detailsFor = async ({ employeeId, timeIn, lunchOut, lunchIn, timeOut }) => {
     const date = dayOf(timeIn);
@@ -163,7 +190,19 @@ export const createAttendanceUseCases = ({
 
   return {
     listAttendance: crud.list,
-    listAttendancePage: crud.listPage,
+
+    /**
+     * One page of records. Besides the usual paging, sorting and search, `department` and `position`
+     * limit it to the records of employees in them, and a search by name or code finds an employee's records.
+     */
+    async listAttendancePage(query) {
+      const { department, position, ...request } = normalizePageQuery(query);
+      const employeeIds = await employeesForPage({ department, position, search: request.search });
+      const page = employeeIds
+        ? await attendanceRepository.findPage({ ...request, search: "", employeeIds })
+        : await attendanceRepository.findPage(request);
+      return toPage(page, request);
+    },
     getAttendance: crud.get,
 
     /** Deleting a record deletes its punches with it. */

@@ -298,3 +298,34 @@ test("the hourly rate is only in responses for HR", async () => {
 
   assert.equal((await call("GET", "/attendance/", undefined)).body.data[0].hourlyRate, 100, "HR still does");
 });
+
+test("a page of records can be narrowed by department, position and an employee's name or code", async () => {
+  const { useCases, employee, employeeRepository } = await setup();
+  await employeeRepository.update(employee.id, { department: "Engineering", position: "Developer", employmentCode: "EMP-001" });
+  const other = await employeeRepository.create({
+    first_name: "Bob",
+    last_name: "Cruz",
+    email: "bob@example.com",
+    salary: 17600,
+    department: "Sales",
+    position: "Manager",
+    employmentCode: "EMP-002",
+  });
+  await useCases.timeIn(employee.id);
+  await useCases.timeIn(other.id);
+
+  const names = async (query) =>
+    (await useCases.listAttendancePage({ page: "1", pageSize: "10", ...query })).items.map((r) => r.employeeId);
+
+  assert.equal((await names({})).length, 2, "no filter keeps everyone");
+  assert.deepEqual(await names({ department: "Sales" }), [other.id]);
+  assert.deepEqual(await names({ department: "Engineering", position: "Developer" }), [employee.id]);
+  assert.deepEqual(await names({ department: "Sales", position: "Developer" }), [], "no one is in both");
+  assert.deepEqual(await names({ search: "cruz" }), [other.id], "search finds an employee by name");
+  assert.deepEqual(await names({ search: "emp-001" }), [employee.id], "and by employment code");
+  assert.deepEqual(await names({ search: "Bob", department: "Engineering" }), [], "filters and search both apply");
+  assert.equal((await names({ search: "2026-03-02" })).length, 2, "a date still searches the date column");
+
+  const page = await useCases.listAttendancePage({ page: "1", pageSize: "10", department: "Sales" });
+  assert.equal(page.total, 1);
+});

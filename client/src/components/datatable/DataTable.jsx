@@ -4,6 +4,8 @@ import SidebarIcon from "../SidebarIcon";
 
 // Every cell, heading and placeholder included, is ruled off from the one below.
 const cellBorder = "border-b border-gray-200";
+// The small bold caption above a control, shared by the search box and the filter controls.
+const captionClass = "block mb-1.5 text-xs font-semibold text-gray-600";
 
 /**
  * Reusable table with search, sorting and pagination.
@@ -27,6 +29,8 @@ const cellBorder = "border-b border-gray-200";
  *   sortable?:  client mode: default true when the column has a value to sort on
  *   searchable?: client mode: default true when the column has a value to search
  * }]
+ *
+ * toolbar: extra controls shown in the top row beside the search box (e.g. department and position filters).
  */
 export default function DataTable({
   columns,
@@ -42,6 +46,7 @@ export default function DataTable({
   initialPageSize = 10,
   server = null,
   total = 0,
+  toolbar = null,
 }) {
   const isServer = Boolean(server);
 
@@ -134,11 +139,11 @@ export default function DataTable({
 
   return (
     <div>
-      <div className="mb-6 flex flex-row flex-wrap items-center gap-6">
+      <div className="mb-6 flex flex-row flex-wrap items-end gap-6">
         {searchable && (
-          <div className="flex flex-row items-center">
-            <label htmlFor="datatable-search" className="block text-sm mr-2 text-gray-500">
-              Search:
+          <div>
+            <label htmlFor="datatable-search" className={captionClass}>
+              Search
             </label>
             <input
               type="text"
@@ -153,9 +158,12 @@ export default function DataTable({
             />
           </div>
         )}
+        {toolbar}
         {/* ml-auto keeps it at the far end of the row, level with the search bar. */}
-        <div className="ml-auto flex items-center gap-2 text-sm text-gray-500">
-          <label htmlFor="datatable-page-size">Rows per page:</label>
+        <div className="ml-auto">
+          <label htmlFor="datatable-page-size" className={captionClass}>
+            Rows per page
+          </label>
           <select
             id="datatable-page-size"
             className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-1.5 h-10"

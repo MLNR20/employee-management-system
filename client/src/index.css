@@ -484,7 +484,7 @@ code {
 
 .portal-columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem; align-items: start; }
 .portal-column { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
-.portal-panel { padding: 1.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
+.portal-panel { padding: 2.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
 .portal-panel-title { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 600; color: #111827; }
 .portal-details { margin: 0; }
 .portal-detail-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
@@ -676,7 +676,7 @@ code {
 .dash-card, .dash-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
 
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.625rem; margin-bottom: 1rem; }
-.dash-stat { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.875rem 0.75rem; }
+.dash-stat { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1.875rem 1.75rem; }
 .dash-stat-body { min-width: 0; }
 .dash .dash-stat-label { font-size: 0.75rem; font-weight: 700; color: #111827; }
 .dash-stat-value { font-size: 1.625rem; font-weight: 700; line-height: 1.2; color: #111827; }
@@ -705,7 +705,7 @@ code {
   .dash-columns { grid-template-columns: calc((100% - 17.5rem) * 0.9) minmax(0, 1fr); }
 }
 
-.dash-card { padding: 1.25rem; }
+.dash-card { padding: 2.25rem; }
 .dash-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .dash-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 700; }
 .dash-title-icon { display: inline-flex; color: #b91c1c; }
@@ -756,7 +756,7 @@ code {
 .dash-decisions .dash-row-actions .dash-button, .dash-decisions .dash-select, .dash-decisions .dash-link { font-size: 0.9125rem; }
 .dash-decisions .dash-empty, .dash-decisions .dash-error { font-size: 0.975rem; }
 
-.dash-panel { padding: 1rem; }
+.dash-panel { padding: 2rem; }
 .dash .dash-panel .dash-title { margin-bottom: 0.25rem; }
 .dash-items { display: flex; flex-direction: column; }
 .dash-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }

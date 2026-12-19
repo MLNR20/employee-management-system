@@ -36,6 +36,12 @@ export class MongoAttendanceRepository extends MongoRepository {
     });
   }
 
+  /** `employeeIds`, when given, limits the page to those employees' records (none at all if it is empty). */
+  async findPage({ employeeIds, ...request }) {
+    const scope = employeeIds ? { employeeId: { $in: employeeIds.filter((id) => mongoose.isValidObjectId(id)) } } : {};
+    return super.findPage(request, scope);
+  }
+
   async setHoliday(date, isHoliday) {
     await AttendanceModel.updateMany({ date }, { isHoliday });
   }

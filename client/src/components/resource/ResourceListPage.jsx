@@ -1,10 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
 import DataTable from "../datatable/DataTable";
 import ResourceTabs from "./ResourceTabs";
 import ResourceFormModal from "./ResourceFormModal";
+import EmployeeFilterControls from "../EmployeeFilterControls";
 import { useServerTable } from "../../hooks/useServerTable";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
@@ -23,14 +24,20 @@ const editClass =
  * with rowActions(row), e.g. Approve/Reject for leave requests. Resources with a shared `group`
  * are shown as one screen with a tab for each. With `modal: true`, Add and Edit open a dialog over
  * the list instead of leaving it.
+ *
+ * A resource whose rows belong to employees can set `employeeFilters: true` for Department and Position
+ * dropdowns and an Apply button beside the table's search box (the server narrows the rows to those employees).
  */
 export default function ResourceListPage({ resource }) {
   const { title, singular, basePath, hooks } = resource;
   const table = useServerTable();
+  const [filters, setFilters] = useState({ department: "", position: "" });
   // The open add/edit dialog: null when closed, { id } while open (no id when adding).
   const [editor, setEditor] = useState(null);
   const closeEditor = useCallback(() => setEditor(null), []);
-  const { data: page, isLoading, isFetching, isPlaceholderData, error } = hooks.usePage(table.params);
+  const { setPage } = table;
+  const params = useMemo(() => ({ ...table.params, ...filters }), [table.params, filters]);
+  const { data: page, isLoading, isFetching, isPlaceholderData, error } = hooks.usePage(params);
   const remove = (hooks.useRemove ?? noHook)();
   const extras = (resource.useExtras ?? noExtras)(); // e.g. lookup lists for readable columns
   // Buttons show when the resource supports the action and the administrator may take it.
@@ -69,6 +76,12 @@ export default function ResourceListPage({ resource }) {
         {label}
       </Link>
     );
+
+  // Apply sends both choices together; the search box beside them stays live as before.
+  const applyFilters = ({ department, position }) => {
+    setFilters({ department, position });
+    setPage(1);
+  };
 
   const hasOperations = canEdit || canDelete || Boolean(resource.rowActions);
 
@@ -118,6 +131,7 @@ export default function ResourceListPage({ resource }) {
         isRendering={isPlaceholderData}
         error={error}
         emptyMessage="No records found."
+        toolbar={resource.employeeFilters ? <EmployeeFilterControls onApply={applyFilters} /> : null}
       />
       {editor && <ResourceFormModal resource={resource} id={editor.id} onClose={closeEditor} />}
     </PageLayout>

@@ -586,6 +586,12 @@ export class InMemoryAttendanceRepository extends InMemoryRepository {
     super((props) => new Attendance(props), [["employeeId", "date"]], () => new Error("duplicate"));
   }
 
+  async findPage({ employeeIds, ...request }) {
+    const all = await super.findPage({ ...request, page: 1, pageSize: Number.MAX_SAFE_INTEGER });
+    const kept = employeeIds ? all.items.filter((a) => employeeIds.includes(a.employeeId)) : all.items;
+    return { items: kept.slice((request.page - 1) * request.pageSize, request.page * request.pageSize), total: kept.length };
+  }
+
   async setHoliday(date, isHoliday) {
     for (const record of this.items.values()) if (record.date === date) record.isHoliday = isHoliday;
   }
