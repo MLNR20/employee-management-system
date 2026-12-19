@@ -9,7 +9,7 @@
     "css": "^3.0.0",
     "datatables.net-dt": "^2.3.1",
     "datatables.net-react": "^1.0.1",
-    "flowbite": "^3.1.2",
+    "flowbite": "^5.0.0",
     "flowbite-react": "^0.11.8",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
