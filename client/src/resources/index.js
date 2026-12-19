@@ -11,10 +11,10 @@ import { holidayResource } from "./holidays";
 import { leaveTypeResource, leaveBalanceResource, leaveRequestResource } from "./leave";
 import { workShiftResource, shiftAssignmentResource, documentRequirementResource } from "./onboarding";
 
-// Departments and positions share one screen, like leave types and balances (see resources/leave.jsx).
-departmentResource.group = positionResource.group = {
-  title: "Departments & Positions",
-  resources: [departmentResource, positionResource],
+// Departments, positions and employment types share one screen, like leave types and balances (see resources/leave.jsx).
+departmentResource.group = positionResource.group = employmentTypeResource.group = {
+  title: "Departments, Positions & Employment Types",
+  resources: [departmentResource, positionResource, employmentTypeResource],
 };
 
 // Everything about who may do what is one screen too. Permissions and Administrators are pages of their

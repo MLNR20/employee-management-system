@@ -36,7 +36,7 @@ export default function EmploymentTypeSelect({ value, onChange }) {
           </option>
         ))}
       </select>
-      <p className="mt-1 text-xs text-gray-500">Manage the list under Organization, Employment Types.</p>
+      <p className="mt-1 text-xs text-gray-500">Manage the list under Organization, Departments, Positions &amp; Employment Types.</p>
     </div>
   );
 }
