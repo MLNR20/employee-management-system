@@ -24,7 +24,7 @@ const resourceLinks = (list) =>
       resource.group
         ? {
             ...resourceLink(resource),
-            label: resource.group.title,
+            label: resource.group.label ?? resource.group.title,
             tabs: resource.group.resources.map(resourceLink),
           }
         : resourceLink(resource)

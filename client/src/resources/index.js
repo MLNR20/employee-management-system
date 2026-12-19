@@ -12,8 +12,10 @@ import { leaveTypeResource, leaveBalanceResource, leaveRequestResource } from ".
 import { workShiftResource, shiftAssignmentResource, documentRequirementResource } from "./onboarding";
 
 // Departments, positions and employment types share one screen, like leave types and balances (see resources/leave.jsx).
+// The screen's title is two words; the sidebar link, which has little room, is one.
 departmentResource.group = positionResource.group = employmentTypeResource.group = {
-  title: "Departments, Positions & Employment Types",
+  title: "Organization Structure",
+  label: "Structure",
   resources: [departmentResource, positionResource, employmentTypeResource],
 };
 
