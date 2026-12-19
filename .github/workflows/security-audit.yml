@@ -1,0 +1,32 @@
+name: Dependency audit
+
+# A weekly report of known vulnerabilities in the production dependencies. It is a workflow of its own, not a
+# job in ci.yml, on purpose: Render deploys only after every CI check passes, and a newly published advisory
+# should raise a flag here rather than block an unrelated deploy. Dependabot (.github/dependabot.yml) opens the
+# fix pull requests.
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays, 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: npm audit (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [server, client]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Fails the run (so GitHub emails the owner) when a high or critical advisory affects a production dependency.
+      - run: npm audit --omit=dev --audit-level=high

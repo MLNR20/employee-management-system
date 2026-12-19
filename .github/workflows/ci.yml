@@ -71,3 +71,22 @@ jobs:
         env:
           CI: "false" # same as Render: lint warnings must not fail the build
           REACT_APP_API_URL: http://localhost:3002
+
+  # The Dockerfiles back docker-compose.yml. Building both (nothing is pushed) catches a broken image
+  # before it is needed.
+  docker:
+    name: Docker image (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [server, client]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
