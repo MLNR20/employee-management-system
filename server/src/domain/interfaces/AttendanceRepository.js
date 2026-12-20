@@ -32,4 +32,14 @@ export class AttendanceRepository extends Repository {
   async findBetween(from, to) {
     throw new Error("AttendanceRepository.findBetween not implemented");
   }
+
+  /**
+   * Every record matching all that is given: days from `from` to `to`, employees in `employeeIds`
+   * (none if it is empty), and a day containing `search`. Newest day first.
+   * @param {{from?: string, to?: string, employeeIds?: string[], search?: string}} criteria
+   * @returns {Promise<import("../attendance/Attendance").Attendance[]>}
+   */
+  async findMatching(criteria) {
+    throw new Error("AttendanceRepository.findMatching not implemented");
+  }
 }

@@ -5,9 +5,10 @@ const buttonClass =
 
 /**
  * Export buttons for a table. getTable() returns { filename, title?, headers, rows } (or a
- * promise of it, e.g. after fetching every row) and is called when a button is clicked.
+ * promise of it, e.g. after fetching every row) and is called when a button is clicked. If that
+ * fails, `onError(error)` is told.
  */
-export default function ExportButtons({ getTable, formats = ["csv", "pdf"] }) {
+export default function ExportButtons({ getTable, formats = ["csv", "pdf"], onError }) {
   return (
     <div className="flex flex-row gap-2">
       {formats.map((format) => (
@@ -15,7 +16,14 @@ export default function ExportButtons({ getTable, formats = ["csv", "pdf"] }) {
           key={format}
           type="button"
           className={buttonClass}
-          onClick={async () => createExporter(format).export(await getTable())}
+          onClick={async () => {
+            try {
+              createExporter(format).export(await getTable());
+            } catch (error) {
+              if (!onError) throw error;
+              onError(error);
+            }
+          }}
         >
           Export {format.toUpperCase()}
         </button>

@@ -297,6 +297,12 @@ test("the hourly rate is only in responses for HR", async () => {
   assert.equal("hourlyRate" in (await call("POST", "/attendance/lunch-out", { employeeId }, asClerk)).body, false);
 
   assert.equal((await call("GET", "/attendance/", undefined)).body.data[0].hourlyRate, 100, "HR still does");
+
+  const report = await call("GET", "/attendance/report?period=year&date=2026", undefined, asClerk);
+  assert.equal(report.body.count, 1);
+  assert.equal(report.body.data.some((record) => "hourlyRate" in record), false, "nor in the exported report");
+  assert.equal((await call("GET", "/attendance/report?period=year&date=2026")).body.data[0].hourlyRate, 100);
+  assert.equal((await call("GET", "/attendance/report?period=week&date=2026")).status, 400);
 });
 
 test("a page of records can be narrowed by department, position and an employee's name or code", async () => {
@@ -328,4 +334,42 @@ test("a page of records can be narrowed by department, position and an employee'
 
   const page = await useCases.listAttendancePage({ page: "1", pageSize: "10", department: "Sales" });
   assert.equal(page.total, 1);
+});
+
+test("records can be filtered to a day, a month or a year, on the page and in the report alike", async () => {
+  const { useCases, employee, employeeRepository, setNow } = await setup();
+  await employeeRepository.update(employee.id, { department: "Engineering" });
+  for (const day of ["2025-12-31", "2026-02-28", "2026-03-02", "2026-03-31"]) {
+    setNow("08:00", day);
+    await useCases.timeIn(employee.id);
+    setNow("17:00", day);
+    await useCases.timeOut(employee.id);
+  }
+
+  const onPage = async (query) =>
+    (await useCases.listAttendancePage({ page: "1", pageSize: "10", ...query })).items.map((r) => r.date).sort();
+  const inReport = async (query) => (await useCases.reportAttendance(query)).map((r) => r.date).sort();
+
+  for (const [query, days] of [
+    [{ period: "day", date: "2026-03-02" }, ["2026-03-02"]],
+    [{ period: "month", date: "2026-03" }, ["2026-03-02", "2026-03-31"]],
+    [{ period: "month", date: "2026-02" }, ["2026-02-28"]],
+    [{ period: "year", date: "2026" }, ["2026-02-28", "2026-03-02", "2026-03-31"]],
+    [{ period: "year", date: "2025", department: "Engineering" }, ["2025-12-31"]],
+    [{ period: "year", date: "2026", department: "Sales" }, []],
+    [{ period: "month", date: "2026-03", search: "ann" }, ["2026-03-02", "2026-03-31"]],
+    [{}, ["2025-12-31", "2026-02-28", "2026-03-02", "2026-03-31"]],
+  ]) {
+    assert.deepEqual(await onPage(query), days, `page ${JSON.stringify(query)}`);
+    assert.deepEqual(await inReport(query), days, `report ${JSON.stringify(query)}`);
+  }
+
+  for (const bad of [
+    { period: "week", date: "2026-03-02" },
+    { period: "day", date: "2026-02-30" },
+    { period: "month", date: "2026-13" },
+    { period: "year" },
+  ]) {
+    await assert.rejects(useCases.reportAttendance(bad), ValidationError, JSON.stringify(bad));
+  }
 });

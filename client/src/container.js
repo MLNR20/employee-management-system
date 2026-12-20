@@ -57,7 +57,11 @@ export const emergencyContactUseCases = {
 export const employmentTypeUseCases = restCrud("employment-types", EmploymentType.fromApi);
 export const positionUseCases = restCrud("positions", Position.fromApi);
 export const payrollDeductionUseCases = restCrud("payroll-deductions", PayrollDeduction.fromApi);
-export const attendanceUseCases = createCrudUseCases(new HttpAttendanceRepository());
+const attendanceRepository = new HttpAttendanceRepository();
+export const attendanceUseCases = {
+  ...createCrudUseCases(attendanceRepository),
+  report: (params) => attendanceRepository.getReport(params),
+};
 // HR only: the server refuses every request to /salary-rates unless the administrator holds the permission.
 export const salaryRateUseCases = restCrud("salary-rates", SalaryRate.fromApi);
 

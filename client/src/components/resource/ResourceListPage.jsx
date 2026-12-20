@@ -6,6 +6,7 @@ import DataTable from "../datatable/DataTable";
 import ResourceTabs from "./ResourceTabs";
 import ResourceFormModal from "./ResourceFormModal";
 import EmployeeFilterControls from "../EmployeeFilterControls";
+import ExportButtons from "../ExportButtons";
 import { useServerTable } from "../../hooks/useServerTable";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
@@ -26,7 +27,11 @@ const editClass =
  * the list instead of leaving it.
  *
  * A resource whose rows belong to employees can set `employeeFilters: true` for Department and Position
- * dropdowns and an Apply button beside the table's search box (the server narrows the rows to those employees).
+ * dropdowns and an Apply button beside the table's search box (the server narrows the rows to those employees),
+ * and `periodFilter: true` to add a Daily / Monthly / Yearly dropdown to them.
+ *
+ * `report: { fetch(params), table(records, extras, params) }` adds an Export CSV button: `fetch` gets every
+ * record the search and filters match, and `table` turns them into { filename, headers, rows }.
  */
 export default function ResourceListPage({ resource }) {
   const { title, singular, basePath, hooks } = resource;
@@ -77,11 +82,19 @@ export default function ResourceListPage({ resource }) {
       </Link>
     );
 
-  // Apply sends both choices together; the search box beside them stays live as before.
-  const applyFilters = ({ department, position }) => {
-    setFilters({ department, position });
+  // Apply sends the choices together; the search box beside them stays live as before.
+  const applyFilters = (next) => {
+    setFilters(next);
     setPage(1);
   };
+
+  // The export covers everything the search and filters match, not just the page on screen.
+  const reportTable = async () => {
+    const asked = { ...filters, search: table.search };
+    return resource.report.table(await resource.report.fetch(asked), extras, asked);
+  };
+  const exportFailed = (err) =>
+    Swal.fire("Could not export", err.response?.data?.message ?? "Something went wrong.", "error");
 
   const hasOperations = canEdit || canDelete || Boolean(resource.rowActions);
 
@@ -116,7 +129,14 @@ export default function ResourceListPage({ resource }) {
     <PageLayout
       title={resource.group?.title ?? title}
       actions={
-        canCreate && openButton({}, `${basePath}/add`, addClass, resource.addLabel ?? `Add ${singular}`)
+        (canCreate || resource.report) && (
+          <div className="flex flex-row flex-wrap items-center gap-2">
+            {resource.report && !extras.isLoading && (
+              <ExportButtons formats={["csv"]} getTable={reportTable} onError={exportFailed} />
+            )}
+            {canCreate && openButton({}, `${basePath}/add`, addClass, resource.addLabel ?? `Add ${singular}`)}
+          </div>
+        )
       }
     >
       {resource.group && <ResourceTabs group={resource.group} />}
@@ -131,7 +151,11 @@ export default function ResourceListPage({ resource }) {
         isRendering={isPlaceholderData}
         error={error}
         emptyMessage="No records found."
-        toolbar={resource.employeeFilters ? <EmployeeFilterControls onApply={applyFilters} /> : null}
+        toolbar={
+          resource.employeeFilters ? (
+            <EmployeeFilterControls onApply={applyFilters} withPeriod={Boolean(resource.periodFilter)} />
+          ) : null
+        }
       />
       {editor && <ResourceFormModal resource={resource} id={editor.id} onClose={closeEditor} />}
     </PageLayout>

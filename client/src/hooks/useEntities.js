@@ -104,6 +104,9 @@ export const {
   useRemove: useRemoveAttendance,
 } = createCrudHooks("attendance", attendanceUseCases);
 
+/** Every attendance record the list filters match, fetched when asked (for exporting) rather than cached. */
+export const fetchAttendanceReport = (params) => attendanceUseCases.report(params);
+
 export const {
   useList: useSalaryRates,
   usePage: useSalaryRatesPage,

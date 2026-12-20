@@ -45,6 +45,12 @@ export const createAttendanceRouter = ({ attendanceUseCases, requireAuth, canVie
   clock("/lunch-in", "lunchIn");
   clock("/time-out", "timeOut");
 
+  // Every record the list filters match (no paging), for exporting. Also before the "/:id" route.
+  router.get("/report", async (req, res) => {
+    const records = await attendanceUseCases.reportAttendance(req.query);
+    res.status(200).json({ count: records.length, data: records.map(toDto) });
+  });
+
   router.get("/:id/punches", async (req, res) => {
     const punches = await attendanceUseCases.listPunches(req.params.id);
     res.status(200).json({ count: punches.length, data: punches.map(toDto) });

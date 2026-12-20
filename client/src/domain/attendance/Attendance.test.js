@@ -11,7 +11,7 @@ jest.mock(
 
 import { Attendance, fromLocalInput, toLocalInput } from "./Attendance";
 import { SalaryRate } from "../salary/SalaryRate";
-import { attendanceResource } from "../../resources/attendance";
+import { attendanceResource, attendanceReportTable } from "../../resources/attendance";
 import { salaryRateResource } from "../../resources/salaryRates";
 
 test("a time survives the trip between the form and the server", () => {
@@ -43,6 +43,25 @@ test("attendance shows rate and pay columns to HR only", () => {
   expect(keys(false)).not.toContain("hourlyRate");
   expect(keys(false)).not.toContain("pay");
   expect(attendanceResource.fields.map((f) => f.name)).not.toContain("hourlyRate");
+});
+
+test("the exported attendance report names the employee and gives rate and pay to HR only", () => {
+  const employees = [{ id: "e1", employmentCode: "EMP-001", fullName: "Ann Lee" }];
+  const record = { employeeId: "e1", date: "2026-03-02", hoursWorked: 8, hourlyRate: 100, pay: 800 };
+  const cell = (table, header) => table.rows[0][table.headers.indexOf(header)];
+
+  const forHr = attendanceReportTable([record], { employees, canSeeRates: true }, { date: "2026-03" });
+  expect(forHr.filename).toBe("attendance-2026-03");
+  expect(cell(forHr, "Employee code")).toBe("EMP-001");
+  expect(cell(forHr, "Employee")).toBe("Ann Lee");
+  expect(cell(forHr, "Hours")).toBe("8.00");
+  expect(cell(forHr, "Basic pay")).toBe(800);
+
+  const forOthers = attendanceReportTable([record], { employees, canSeeRates: false });
+  expect(forOthers.filename).toBe("attendance-all-dates");
+  expect(forOthers.headers).not.toContain("Hourly rate");
+  expect(forOthers.headers).not.toContain("Basic pay");
+  expect(forOthers.rows[0]).toHaveLength(forOthers.headers.length);
 });
 
 test("salary rates are gated by a permission and can only be assigned, never edited or deleted", () => {

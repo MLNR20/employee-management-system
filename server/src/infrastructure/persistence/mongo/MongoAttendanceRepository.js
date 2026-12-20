@@ -26,6 +26,13 @@ const toAttendance = (doc) =>
     overbreak: doc.overbreak ?? 0,
   });
 
+/** The stored records of a date range and a set of employees; either may be left out. */
+const matching = ({ from, to, employeeIds }) => ({
+  // `date` is "YYYY-MM-DD" text, which sorts and compares like a date.
+  ...(from && to && { date: { $gte: from, $lte: to } }),
+  ...(employeeIds && { employeeId: { $in: employeeIds.filter((id) => mongoose.isValidObjectId(id)) } }),
+});
+
 export class MongoAttendanceRepository extends MongoRepository {
   constructor() {
     super({
@@ -36,10 +43,21 @@ export class MongoAttendanceRepository extends MongoRepository {
     });
   }
 
-  /** `employeeIds`, when given, limits the page to those employees' records (none at all if it is empty). */
-  async findPage({ employeeIds, ...request }) {
-    const scope = employeeIds ? { employeeId: { $in: employeeIds.filter((id) => mongoose.isValidObjectId(id)) } } : {};
-    return super.findPage(request, scope);
+  /**
+   * `from` and `to` ("YYYY-MM-DD", both included) limit the page to those days, and `employeeIds` to those
+   * employees' records (none at all if it is empty).
+   */
+  async findPage({ from, to, employeeIds, ...request }) {
+    return super.findPage(request, matching({ from, to, employeeIds }));
+  }
+
+  /** Every record in the range for those employees, whose day contains `search`; newest day first. */
+  async findMatching({ from, to, employeeIds, search }) {
+    const scope = matching({ from, to, employeeIds });
+    // The search is only ever a date (digits and dashes), so it is safe inside a pattern.
+    const filter = search ? { $and: [scope, { date: { $regex: search.replace(/[^0-9-]/g, "") } }] } : scope;
+    const docs = await AttendanceModel.find(filter).sort({ date: -1, timeIn: -1 }).lean();
+    return docs.map(toAttendance);
   }
 
   async setHoliday(date, isHoliday) {

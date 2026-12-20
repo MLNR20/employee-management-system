@@ -15,6 +15,13 @@ export class HttpAttendanceRepository extends HttpRepository {
     super({ resource: "attendance", fromApi: Attendance.fromApi, ...options });
   }
 
+  /** Every record the list filters match (no paging), for exporting. */
+  async getReport(params = {}) {
+    const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value));
+    const { data } = await this.client.get(`/${this.resource}/report`, { params: query });
+    return data.data.map(this.fromApi);
+  }
+
   create(payload) {
     return super.create(toServerTimes(payload));
   }
