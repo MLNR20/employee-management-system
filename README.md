@@ -192,9 +192,9 @@ to run again. Run `seed.js` first: leave approvals and pay rates are recorded ag
 | Script | Creates |
 | --- | --- |
 | `node scripts/seed.js` | Two development administrator accounts and their roles (see `src/domain/role/defaultAccounts.js`) |
-| `node scripts/seedDepartments.js` | The four standard departments, adding any that are missing (no positions) |
+| `node scripts/seedDepartments.js` | The four standard departments and their positions, adding any that are missing |
 | `node scripts/seedSampleOrganization.js` | 50 more sample departments with two positions each (100 positions) |
-| `node scripts/seedEmployees.js` | 100 sample employees across the four standard departments (no portal passwords) |
+| `node scripts/seedEmployees.js` | 100 sample employees across the four standard departments, which it adds if missing (no portal passwords) |
 | `node scripts/seedLeaves.js` | Leave types, balances and filed leave for the employees (adds three if there are none) |
 | `node scripts/seedPayroll.js` | An hourly rate and time records from 1 October to 22 November 2026 for the employee `user@gallium31.com`, who must already exist |
 | `node scripts/seedInventory.js` | 20 inventory items |
