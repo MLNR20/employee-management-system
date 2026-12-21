@@ -206,6 +206,23 @@ code {
   .xl\:col-span-3 { grid-column: span 3 / span 3; }
 }
 
+/* The signed-out pages (components/AuthLayout). min-height so a short screen scrolls instead of
+   spilling out of the page, and min-width so the content can be narrower than its longest line. */
+.auth-shell { min-height: 100vh; }
+.auth-content { box-sizing: border-box; min-width: 0; }
+
+/* The system's name doesn't fit beside the logo on phones, held either way up. */
+@media (max-width: 767px) {
+  .auth-brand-name { display: none; }
+}
+
+/* Phones and smaller, where the red panel is gone: one padding around the whole page. */
+@media (max-width: 639px) {
+  .auth-content { padding: 1.5rem; }
+  .auth-content .auth-nav { padding-left: 0; padding-right: 0; }
+  .auth-content .login-section { padding: 0; }
+}
+
 .side-login-panel
 {
   background-image: linear-gradient(to bottom, #7f1d1d, #b91c1c);
