@@ -99,10 +99,12 @@ export default function EmployeeLogin() {
         <button
           type="submit"
           disabled={submitting}
-          style={{ opacity: submitting ? 0.6 : 1 }}
-          className="text-white mt-6 bg-red-700 hover:bg-red-800 px-5 py-3 focus:ring-4 font-medium rounded-lg text-base focus:outline-none"
+          className="text-white mt-6 bg-red-700 hover:bg-red-800 px-5 py-3 focus:ring-4 font-medium rounded-lg text-base focus:outline-none flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {submitting ? "Signing in..." : "Login"}
+          {submitting && (
+            <span aria-hidden="true" className="inline-block w-4 h-4 border-2 border-solid border-white border-t-transparent rounded-full animate-spin" />
+          )}
+          {submitting ? "Logging in..." : "Login"}
         </button>
       </form>
 
