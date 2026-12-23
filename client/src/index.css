@@ -700,6 +700,8 @@ code {
 
 /* StatCard, the one summary card (dashboard, employees, analytics, payroll). */
 .stat-card { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1rem; }
+/* The Analytics headcount cards are padded p-6. */
+.stat-grid-roomy > .stat-card { padding: 1.5rem; }
 .stat-card-body { min-width: 0; }
 .stat-card-body p { margin: 0; }
 .stat-card-label { font-size: 0.87rem; font-weight: 700; color: #111827; }

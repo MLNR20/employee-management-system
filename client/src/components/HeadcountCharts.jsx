@@ -45,7 +45,7 @@ export default function HeadcountCharts({ className = "" }) {
           <LineChart title="Employees by month" series={series} points={monthlyHeadcount(employees)} formatDate={monthLabel} dateHeading="Month" />
         )}
       </Card>
-      <Card title="By department" padding="p-4" className="xl:col-span-2">
+      <Card title="By department" padding="p-6" className="xl:col-span-2">
         <p className="mb-4 text-sm text-gray-500">Current employees in each department.</p>
         {content(<PieChart title="Employees by department" slices={slices} />)}
       </Card>
