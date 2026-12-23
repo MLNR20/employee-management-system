@@ -38,7 +38,10 @@ export default function View_Employees() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="stat-grid mt-14">
+        <header className="dash-header page-header">
+          <h1 className="dash-heading">Employees</h1>
+        </header>
+        <div className="stat-grid">
           <StatCard label="Total employees" value={counts.total} note="In total" loading={loadingSummary} icon="users" />
           <StatCard label="Active employees" value={counts.active} note="Currently active" loading={loadingSummary} icon="checkCircle" tone="green" />
           <StatCard label="Inactive employees" value={counts.inactive} note="Currently inactive" loading={loadingSummary} icon="xCircle" tone="red" />

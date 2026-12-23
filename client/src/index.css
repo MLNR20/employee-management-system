@@ -685,7 +685,10 @@ code {
 .dash ul, .dash ol { list-style: none; }
 
 .dash-header { margin-bottom: 1.25rem; }
-.dash .dash-heading { font-size: 1.625rem; font-weight: 700; line-height: 1.25; }
+.dash .dash-heading, .page-header .dash-heading { font-size: 1.625rem; font-weight: 700; line-height: 1.25; }
+/* The same heading on a p-8 page, dropped to where the Dashboard's sits under the navbar. */
+.page-header { margin-top: 4.5rem; color: #111827; }
+.page-header .dash-heading { margin-bottom: 0; }
 
 .dash-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.625rem 1rem; border: 1px solid transparent; border-radius: 0.5rem; font: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; }
 .dash-button-dark { background: #111827; color: #fff; }
