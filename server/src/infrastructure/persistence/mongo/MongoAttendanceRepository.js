@@ -29,7 +29,7 @@ const toAttendance = (doc) =>
 /** The stored records of a date range and a set of employees; either may be left out. */
 const matching = ({ from, to, employeeIds }) => ({
   // `date` is "YYYY-MM-DD" text, which sorts and compares like a date.
-  ...(from && to && { date: { $gte: from, $lte: to } }),
+  ...((from || to) && { date: { ...(from && { $gte: from }), ...(to && { $lte: to }) } }),
   ...(employeeIds && { employeeId: { $in: employeeIds.filter((id) => mongoose.isValidObjectId(id)) } }),
 });
 

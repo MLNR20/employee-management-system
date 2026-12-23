@@ -7,6 +7,7 @@ import ResourceTabs from "./ResourceTabs";
 import ResourceFormModal from "./ResourceFormModal";
 import EmployeeFilterControls from "../EmployeeFilterControls";
 import ExportButtons from "../ExportButtons";
+import DateRangeFilter from "../DateRangeFilter";
 import { useServerTable } from "../../hooks/useServerTable";
 import { useAccess } from "../../hooks/useEntities";
 import { resourceAccess } from "../../domain/role/access";
@@ -28,7 +29,8 @@ const editClass =
  *
  * A resource whose rows belong to employees can set `employeeFilters: true` for Department and Position
  * dropdowns and an Apply button beside the table's search box (the server narrows the rows to those employees),
- * and `periodFilter: true` to add a Daily / Monthly / Yearly dropdown to them.
+ *
+ * With `dateRangeFilter: true`, a card above the list picks a payroll period or From and To dates.
  *
  * `report: { fetch(params), table(records, extras, params) }` adds an Export CSV button: `fetch` gets every
  * record the search and filters match, and `table` turns them into { filename, headers, rows }.
@@ -37,11 +39,12 @@ export default function ResourceListPage({ resource }) {
   const { title, singular, basePath, hooks } = resource;
   const table = useServerTable();
   const [filters, setFilters] = useState({ department: "", position: "" });
+  const [range, setRange] = useState({ from: "", to: "" });
   // The open add/edit dialog: null when closed, { id } while open (no id when adding).
   const [editor, setEditor] = useState(null);
   const closeEditor = useCallback(() => setEditor(null), []);
   const { setPage } = table;
-  const params = useMemo(() => ({ ...table.params, ...filters }), [table.params, filters]);
+  const params = useMemo(() => ({ ...table.params, ...filters, ...range }), [table.params, filters, range]);
   const { data: page, isLoading, isFetching, isPlaceholderData, error } = hooks.usePage(params);
   const remove = (hooks.useRemove ?? noHook)();
   const extras = (resource.useExtras ?? noExtras)(); // e.g. lookup lists for readable columns
@@ -88,9 +91,14 @@ export default function ResourceListPage({ resource }) {
     setPage(1);
   };
 
+  const applyRange = (next) => {
+    setRange(next);
+    setPage(1);
+  };
+
   // The export covers everything the search and filters match, not just the page on screen.
   const reportTable = async () => {
-    const asked = { ...filters, search: table.search };
+    const asked = { ...filters, ...range, search: table.search };
     return resource.report.table(await resource.report.fetch(asked), extras, asked);
   };
   const exportFailed = (err) =>
@@ -128,6 +136,7 @@ export default function ResourceListPage({ resource }) {
   return (
     <PageLayout
       title={resource.group?.title ?? title}
+      above={resource.dateRangeFilter && <DateRangeFilter onApply={applyRange} />}
       actions={
         (canCreate || resource.report) && (
           <div className="flex flex-row flex-wrap items-center gap-2">
@@ -153,7 +162,7 @@ export default function ResourceListPage({ resource }) {
         emptyMessage="No records found."
         toolbar={
           resource.employeeFilters ? (
-            <EmployeeFilterControls onApply={applyFilters} withPeriod={Boolean(resource.periodFilter)} />
+            <EmployeeFilterControls onApply={applyFilters} />
           ) : null
         }
       />

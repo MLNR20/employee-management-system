@@ -7,28 +7,17 @@ const fieldClass =
 
 const unique = (names) => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 
-const pad = (number) => String(number).padStart(2, "0");
-
-/** The current day, month or year, as the value each kind of period picker holds. */
-const currentValue = (period, now = new Date()) => {
-  const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-  return { day: `${month}-${pad(now.getDate())}`, month, year: String(now.getFullYear()) }[period] ?? "";
-};
-
-const NONE = { period: "", date: "", department: "", position: "" };
+const NONE = { department: "", position: "" };
 
 /**
  * Department and Position dropdowns with an Apply button, for the toolbar of a per-employee table,
  * beside its search box. Nothing is asked of the server until Apply, so the choices go together.
- * `onApply({ period, date, department, position })` gets them all.
- *
- * With `withPeriod`, a Daily / Monthly / Yearly dropdown and its date picker come first: `period` is
- * "day", "month" or "year" and `date` is "YYYY-MM-DD", "YYYY-MM" or "YYYY" (both "" for all dates).
+ * `onApply({ department, position })` gets them both.
  *
  * With a department chosen, only its own positions are offered; choosing another department
  * clears a position that does not belong to it.
  */
-export default function EmployeeFilterControls({ onApply, withPeriod = false }) {
+export default function EmployeeFilterControls({ onApply }) {
   const [draft, setDraft] = useState(NONE);
   const [applied, setApplied] = useState(NONE);
   const { data: departments = [] } = useDepartments();
@@ -38,15 +27,12 @@ export default function EmployeeFilterControls({ onApply, withPeriod = false }) 
   const positionNames = unique(
     positions.filter((p) => !draft.department || p.departmentId === chosen?.id).map((p) => p.name)
   );
-  const hasFilter = [applied, draft].some((f) => f.period || f.department || f.position);
-  const thisYear = new Date().getFullYear();
-  const years = Array.from({ length: 6 }, (_, back) => String(thisYear - back));
+  const hasFilter = [applied, draft].some((f) => f.department || f.position);
 
   const apply = (next) => {
     setDraft(next);
     setApplied(next);
-    // A period with no date picked yet narrows nothing.
-    onApply(next.date ? next : { ...next, period: "" });
+    onApply(next);
   };
 
   return (
@@ -60,47 +46,6 @@ export default function EmployeeFilterControls({ onApply, withPeriod = false }) 
         apply(draft);
       }}
     >
-      {withPeriod && (
-        <div className="flex flex-row items-center gap-2">
-          <label htmlFor="filter-period" className={labelClass}>
-            Period
-          </label>
-          <select
-            id="filter-period"
-            className={`${fieldClass} w-32`}
-            value={draft.period}
-            onChange={(e) => setDraft((was) => ({ ...was, period: e.target.value, date: currentValue(e.target.value) }))}
-          >
-            <option value="">All dates</option>
-            <option value="day">Daily</option>
-            <option value="month">Monthly</option>
-            <option value="year">Yearly</option>
-          </select>
-          {draft.period === "year" ? (
-            <select
-              aria-label="Year"
-              className={`${fieldClass} w-32`}
-              value={draft.date}
-              onChange={(e) => setDraft((was) => ({ ...was, date: e.target.value }))}
-            >
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          ) : draft.period ? (
-            <input
-              type={draft.period === "day" ? "date" : "month"}
-              aria-label={draft.period === "day" ? "Day" : "Month"}
-              className={`${fieldClass} w-44`}
-              value={draft.date}
-              onChange={(e) => setDraft((was) => ({ ...was, date: e.target.value }))}
-            />
-          ) : null}
-        </div>
-      )}
-
       <div className="flex flex-row items-center gap-2">
         <label htmlFor="filter-department" className={labelClass}>
           Department

@@ -1,4 +1,4 @@
-import { periodRange } from "../../domain/attendance/attendancePeriod.js";
+import { dateRange, periodRange } from "../../domain/attendance/attendancePeriod.js";
 import { normalizePageQuery, toPage } from "../../domain/pagination.js";
 
 // "2026", "2026-03" and "2026-03-02" search the date column; any other text looks for an employee.
@@ -11,7 +11,7 @@ const norm = (text) => String(text ?? "").toLowerCase().replace(/\s+/g, " ").tri
  * screen and for the report that is exported, so both always show the same records.
  *
  * A query is the request's query string: `period` ("day", "month" or "year") with `date`
- * ("YYYY-MM-DD", "YYYY-MM" or "YYYY"), `department`, `position`, `search`, and for a page the
+ * ("YYYY-MM-DD", "YYYY-MM" or "YYYY") or else `from` and `to` days (either alone is open ended), `department`, `position`, `search`, and for a page the
  * usual paging and sorting.
  *
  * @param {Object} deps
@@ -42,8 +42,8 @@ export const createAttendanceFilterService = ({ attendanceRepository, employeeRe
   };
 
   /** What the repository is asked for: the range and employee ids, plus any date search text. */
-  const criteriaFor = async ({ period, date }, request) => {
-    const range = periodRange(period, date);
+  const criteriaFor = async ({ period, date, from, to }, request) => {
+    const range = dateRange(from, to) ?? periodRange(period, date);
     const { department, position, search } = request;
     const employeeIds = await employeeIdsFor({ department, position, search });
     return {

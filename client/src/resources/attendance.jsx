@@ -30,8 +30,8 @@ const notBefore = (field, label, earlierFields) => (value, all) => {
 };
 
 /** The exported file: one row per record, with the rate and pay columns only for those who see them. */
-export const attendanceReportTable = (records, { employees, canSeeRates }, { date } = {}) => ({
-  filename: `attendance-${date || "all-dates"}`,
+export const attendanceReportTable = (records, { employees, canSeeRates }, { from, to } = {}) => ({
+  filename: ["attendance", from && `from-${from}`, to && `to-${to}`, !from && !to && "all-dates"].filter(Boolean).join("-"),
   headers: [
     "Employee code",
     "Employee",
@@ -80,7 +80,7 @@ export const attendanceResource = {
   addLabel: "Add Record",
   basePath: "/attendance",
   employeeFilters: true, // Department and Position dropdowns and Apply beside the search box
-  periodFilter: true, // and a Daily / Monthly / Yearly dropdown before them
+  dateRangeFilter: true, // a card above the list: payroll period, From and To
   report: { fetch: (params) => fetchAttendanceReport(params), table: attendanceReportTable },
   hooks: {
     useList: useAttendance,

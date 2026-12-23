@@ -589,14 +589,14 @@ export class InMemoryAttendanceRepository extends InMemoryRepository {
   async findPage({ from, to, employeeIds, ...request }) {
     const all = await super.findPage({ ...request, page: 1, pageSize: Number.MAX_SAFE_INTEGER });
     const kept = all.items.filter(
-      (a) => (!from || (a.date >= from && a.date <= to)) && (!employeeIds || employeeIds.includes(a.employeeId))
+      (a) => (!from || a.date >= from) && (!to || a.date <= to) && (!employeeIds || employeeIds.includes(a.employeeId))
     );
     return { items: kept.slice((request.page - 1) * request.pageSize, request.page * request.pageSize), total: kept.length };
   }
 
   async findMatching({ from, to, employeeIds, search }) {
     return [...this.items.values()]
-      .filter((a) => (!from || (a.date >= from && a.date <= to)) && (!employeeIds || employeeIds.includes(a.employeeId)))
+      .filter((a) => (!from || a.date >= from) && (!to || a.date <= to) && (!employeeIds || employeeIds.includes(a.employeeId)))
       .filter((a) => !search || a.date.includes(search))
       .sort((x, y) => y.date.localeCompare(x.date));
   }

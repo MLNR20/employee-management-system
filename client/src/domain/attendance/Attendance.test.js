@@ -50,8 +50,8 @@ test("the exported attendance report names the employee and gives rate and pay t
   const record = { employeeId: "e1", date: "2026-03-02", hoursWorked: 8, hourlyRate: 100, pay: 800 };
   const cell = (table, header) => table.rows[0][table.headers.indexOf(header)];
 
-  const forHr = attendanceReportTable([record], { employees, canSeeRates: true }, { date: "2026-03" });
-  expect(forHr.filename).toBe("attendance-2026-03");
+  const forHr = attendanceReportTable([record], { employees, canSeeRates: true }, { from: "2026-03-01", to: "2026-03-15" });
+  expect(forHr.filename).toBe("attendance-from-2026-03-01-to-2026-03-15");
   expect(cell(forHr, "Employee code")).toBe("EMP-001");
   expect(cell(forHr, "Employee")).toBe("Ann Lee");
   expect(cell(forHr, "Hours")).toBe("8.00");

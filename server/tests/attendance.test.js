@@ -358,6 +358,9 @@ test("records can be filtered to a day, a month or a year, on the page and in th
     [{ period: "year", date: "2025", department: "Engineering" }, ["2025-12-31"]],
     [{ period: "year", date: "2026", department: "Sales" }, []],
     [{ period: "month", date: "2026-03", search: "ann" }, ["2026-03-02", "2026-03-31"]],
+    [{ from: "2026-02-28", to: "2026-03-02" }, ["2026-02-28", "2026-03-02"]],
+    [{ from: "2026-03-02" }, ["2026-03-02", "2026-03-31"]],
+    [{ to: "2026-02-28" }, ["2025-12-31", "2026-02-28"]],
     [{}, ["2025-12-31", "2026-02-28", "2026-03-02", "2026-03-31"]],
   ]) {
     assert.deepEqual(await onPage(query), days, `page ${JSON.stringify(query)}`);
@@ -369,6 +372,8 @@ test("records can be filtered to a day, a month or a year, on the page and in th
     { period: "day", date: "2026-02-30" },
     { period: "month", date: "2026-13" },
     { period: "year" },
+    { from: "2026-02-30" },
+    { from: "2026-03-02", to: "2026-03-01" },
   ]) {
     await assert.rejects(useCases.reportAttendance(bad), ValidationError, JSON.stringify(bad));
   }

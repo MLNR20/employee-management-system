@@ -32,3 +32,15 @@ export const periodRange = (period, value) => {
   if (period === "month") return { from: `${value}-01`, to: `${value}-${pad(daysIn(Number(year), Number(month)))}` };
   return { from: `${year}-01-01`, to: `${year}-12-31` };
 };
+
+/**
+ * The working days from `from` to `to` ("YYYY-MM-DD", both included). Either end may be left out,
+ * which leaves it open. Returns null when neither is given.
+ */
+export const dateRange = (from, to) => {
+  if (!from && !to) return null;
+  if (from) periodRange("day", from); // throws for a day that does not exist
+  if (to) periodRange("day", to);
+  if (from && to && from > to) throw new ValidationError("The From date must not be after the To date.");
+  return { ...(from && { from }), ...(to && { to }) };
+};
