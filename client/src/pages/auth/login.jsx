@@ -17,6 +17,7 @@ function Login() {
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
     const [errors, setErrors] = useState({});
+    const [loggingIn, setLoggingIn] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
     const { login } = useAuth();
 
@@ -68,11 +69,13 @@ function Login() {
         setErrors(validationErrors);
         if (Object.keys(validationErrors).length > 0) return;
 
+        setLoggingIn(true);
         login({ username, password })
             .then(() => {
                 navigate('/dashboard');
             })
             .catch((error) => {
+              setLoggingIn(false);
 
               if(error instanceof InvalidCredentialsError)
               {
@@ -158,9 +161,13 @@ function Login() {
             <button
               id="login-button"
               onClick = {handleLogin}
-              className="text-white mt-6 bg-red-700 hover:bg-red-800 px-5 py-3 button-primary focus:ring-4 font-medium rounded-lg text-base focus:outline-none"
+              disabled={loggingIn}
+              className="text-white mt-6 bg-red-700 hover:bg-red-800 px-5 py-3 button-primary focus:ring-4 font-medium rounded-lg text-base focus:outline-none flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Login
+              {loggingIn && (
+                <span aria-hidden="true" className="inline-block w-4 h-4 border-2 border-solid border-white border-t-transparent rounded-full animate-spin" />
+              )}
+              {loggingIn ? "Logging in..." : "Login"}
             </button>
             <p className="text-gray-900 mt-6 text-base">
               Not an administrator?{" "}

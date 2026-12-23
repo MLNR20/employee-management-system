@@ -167,6 +167,9 @@ code {
 .border-solid { border-style: solid; }
 .break-words { overflow-wrap: break-word; }
 .capitalize { text-transform: capitalize; }
+.border-t-transparent { border-top-color: transparent; }
+.disabled\:cursor-not-allowed:disabled { cursor: not-allowed; }
+.disabled\:opacity-60:disabled { opacity: 0.6; }
 .gap-y-2 { row-gap: 0.5rem; }
 .m-0 { margin: 0; }
 .max-h-96 { max-height: 24rem; }
