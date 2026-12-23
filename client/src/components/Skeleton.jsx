@@ -40,24 +40,24 @@ export function ListSkeleton({ rows = 3, label = "Loading" }) {
   );
 }
 
-/** A placeholder for a line chart: its legend, then the plot at the chart's own proportions (800 by 320). */
+/** A placeholder for a line chart: the plot at the chart's own proportions (800 by 320), then its legend. */
 export function ChartSkeleton({ label = "Loading the chart" }) {
   return (
     <Loading label={label}>
-      <div className="flex gap-4 mb-2">
+      <SkeletonBar width="100%" style={{ height: "auto", aspectRatio: "800 / 320" }} />
+      <div className="flex justify-center gap-4 mt-4">
         <SkeletonBar width="5rem" />
         <SkeletonBar width="5rem" />
       </div>
-      <SkeletonBar width="100%" style={{ height: "auto", aspectRatio: "800 / 320" }} />
     </Loading>
   );
 }
 
-/** A placeholder for a pie chart: the circle with its legend beside it. */
+/** A placeholder for a pie chart: the circle with its legend below it. */
 export function PieSkeleton({ slices = 4, label = "Loading the chart" }) {
   return (
     <Loading label={label}>
-      <div className="flex flex-wrap items-center justify-center gap-8">
+      <div className="flex flex-col items-center gap-6">
         <SkeletonBar width="220px" style={{ height: "220px", borderRadius: "9999px" }} />
         <div className="flex flex-col gap-3">
           {Array.from({ length: slices }, (_, index) => (

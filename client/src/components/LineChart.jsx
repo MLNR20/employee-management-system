@@ -77,15 +77,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
 
   return (
     <figure className="m-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <ul className="flex flex-wrap gap-4 text-sm text-gray-700 list-none p-0 m-0">
-          {series.map((s) => (
-            <li key={s.key} className="flex items-center gap-2">
-              <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 999, background: s.color, display: "inline-block" }} />
-              {s.label}
-            </li>
-          ))}
-        </ul>
+      <div className="flex justify-end mb-2">
         <button
           type="button"
           onClick={() => setAsTable((value) => !value)}
@@ -210,6 +202,15 @@ export default function LineChart({ series, points, title, valueLabel = "employe
           )}
         </div>
       )}
+
+      <ul className="flex flex-wrap justify-center gap-4 text-sm text-gray-700 list-none p-0 m-0 mt-4">
+        {series.map((s) => (
+          <li key={s.key} className="flex items-center gap-2">
+            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 999, background: s.color, display: "inline-block" }} />
+            {s.label}
+          </li>
+        ))}
+      </ul>
     </figure>
   );
 }

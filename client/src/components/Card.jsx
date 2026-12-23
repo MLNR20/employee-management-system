@@ -6,7 +6,7 @@
  *     <DataTable ... />
  *   </Card>
  *
- * Its padding is 2rem all round (1rem more than it used to be).
+ * Its padding is 1.5rem (p-6) all round.
  * compact trims the padding for small cards such as stat tiles.
  * stackActions moves the actions to the bottom of the card on small screens.
  * className is appended to the outer element, e.g. for spacing from the parent.
@@ -16,10 +16,10 @@ export default function Card({ title, actions, compact = false, stackActions = f
 
   return (
     <div
-      className={`p-8 border-2 bg-white border-gray-200 border-solid rounded-lg ${className}`.trim()}
+      className={`${compact ? "p-2" : "p-6"} border-2 bg-white border-gray-200 border-solid rounded-lg ${className}`.trim()}
       {...rest}
     >
-      <div className={`${compact ? "p-2" : "p-8 mb-4"}${stackActions ? " card-stack" : ""}`}>
+      <div className={stackActions ? "card-stack" : undefined}>
         {hasHeader && (
           <div className={stackActions ? "card-stack-header" : "flex flex-row items-center justify-between"}>
             {title && <h1 className="font-bold text-2xl">{title}</h1>}
@@ -31,7 +31,7 @@ export default function Card({ title, actions, compact = false, stackActions = f
           </div>
         )}
         <div className={`overflow-auto ${hasHeader ? "mt-6" : ""}`.trim()}>
-          <div className="relative p-2 overflow-x-auto">{children}</div>
+          <div className="relative p-1 overflow-x-auto">{children}</div>
         </div>
       </div>
     </div>

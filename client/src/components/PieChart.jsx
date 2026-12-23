@@ -16,7 +16,7 @@ function wedge(start, end) {
 }
 
 /**
- * Pie chart drawn as plain SVG (no chart library), with a legend that carries each count and share.
+ * Pie chart drawn as plain SVG (no chart library), with a legend below that carries each count and share.
  *
  * slices: [{ key, label, value, color }]   zero-value slices are left out of the pie but kept in the legend
  *
@@ -43,7 +43,7 @@ export default function PieChart({ slices, title }) {
   const summary = `${title ?? "Pie chart"}: ${slices.map((s) => `${s.label} ${s.value}`).join(", ")}`;
 
   return (
-    <figure className="m-0 flex flex-wrap items-center justify-center gap-8">
+    <figure className="m-0 flex flex-col items-center gap-6">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={summary} style={{ width: 220, height: 220 }}>
         {wedges.length === 1 ? (
           <circle
@@ -88,7 +88,7 @@ export default function PieChart({ slices, title }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-gray-500" aria-live="polite">
+        <p className="mt-2 text-xs text-gray-500 text-center" aria-live="polite">
           {focused ? `${focused.label}: ${focused.value} of ${total}` : `${total} in total`}
         </p>
       </div>
