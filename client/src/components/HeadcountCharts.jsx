@@ -38,15 +38,13 @@ export default function HeadcountCharts({ className = "" }) {
   };
 
   return (
-    <div className={`grid grid-cols-1 gap-6 xl:grid-cols-5 ${className}`.trim()}>
+    <div className={`grid grid-cols-1 gap-4 xl:grid-cols-5 ${className}`.trim()}>
       <Card title="Employees by month" padding="p-4" className="xl:col-span-3">
-        <p className="mb-4 text-sm text-gray-500">The last 12 months: employees at each month's end, and who joined and left.</p>
         {content(
           <LineChart title="Employees by month" series={series} points={monthlyHeadcount(employees)} formatDate={monthLabel} dateHeading="Month" />
         )}
       </Card>
-      <Card title="By department" padding="p-6" className="xl:col-span-2">
-        <p className="mb-4 text-sm text-gray-500">Current employees in each department.</p>
+      <Card title="By department" padding="p-4" className="xl:col-span-2">
         {content(<PieChart title="Employees by department" slices={slices} />)}
       </Card>
     </div>

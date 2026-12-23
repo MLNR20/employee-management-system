@@ -700,8 +700,6 @@ code {
 
 /* StatCard, the one summary card (dashboard, employees, analytics, payroll). */
 .stat-card { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1rem; }
-/* The Analytics headcount cards are padded p-6. */
-.stat-grid-roomy > .stat-card { padding: 1.5rem; }
 .stat-card-body { min-width: 0; }
 .stat-card-body p { margin: 0; }
 .stat-card-label { font-size: 0.87rem; font-weight: 700; color: #111827; }
@@ -712,8 +710,8 @@ code {
 
 .dash-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.35rem; height: 2.35rem; border-radius: 0.5rem; }
 .dash-icon svg { width: 1.35rem; height: 1.35rem; }
-.stat-card .dash-icon { width: 2.2rem; height: 2.2rem; }
-.stat-card .dash-icon svg { width: 1.45rem; height: 1.45rem; }
+.stat-card .dash-icon { width: 2.4rem; height: 2.4rem; }
+.stat-card .dash-icon svg { width: 1.65rem; height: 1.65rem; }
 .dash-tone-gray .dash-icon { background: #f3f4f6; color: #4b5563; }
 .dash-tone-blue .dash-icon { background: #dbeafe; color: #1d4ed8; }
 .dash-tone-purple .dash-icon { background: #ede9fe; color: #6d28d9; }

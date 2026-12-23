@@ -13,12 +13,12 @@ export default function Analytics() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="mt-14 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Analytics</h1>
-        </div>
+        <header className="dash-header page-header">
+          <h1 className="dash-heading">Analytics</h1>
+        </header>
         <HeadcountCards />
         {/* Built from the employee records, so only for those who may see them. */}
-        {can("employees:view") && <HeadcountCharts className="mt-6" />}
+        {can("employees:view") && <HeadcountCharts className="mt-4" />}
       </div>
     </div>
   );

@@ -24,6 +24,7 @@ import useLeaveDecision from "../hooks/useLeaveDecision";
 import { LeaveStatus, dateOnly } from "../domain/leave/Leave";
 import { statusColumn, dateColumn, Badge, nameOf, lookups } from "./shared";
 import { SkeletonBar } from "../components/Skeleton";
+import StatCard from "../components/StatCard";
 
 const employeeOption = { useList: useEmployees, value: (e) => e.id, label: (e) => e.fullName };
 const leaveTypeOption = {
@@ -182,8 +183,24 @@ function DecidedBy({ row }) {
   );
 }
 
+/** How many of all the filed requests are pending, approved and rejected. */
+function LeaveRequestSummary() {
+  const { data: requests = [], isLoading, error } = useLeaveRequests();
+  // A dash, not a zero, when the requests could not be read.
+  const count = (status) => (error ? "-" : requests.filter((r) => r.status === status).length);
+
+  return (
+    <div className="stat-grid">
+      <StatCard label="Pending" value={count(LeaveStatus.PENDING)} note="Waiting for a decision" loading={isLoading} icon="clock" tone="orange" />
+      <StatCard label="Approved" value={count(LeaveStatus.APPROVED)} note="In total" loading={isLoading} icon="checkCircle" tone="green" />
+      <StatCard label="Rejected" value={count(LeaveStatus.REJECTED)} note="In total" loading={isLoading} icon="xCircle" tone="red" />
+    </div>
+  );
+}
+
 // Requests are filed and decided, never edited or deleted: only useCreate, no update or remove.
 export const leaveRequestResource = {
+  summary: LeaveRequestSummary,
   key: "leave-requests",
   title: "Leave Requests",
   singular: "Leave Request",

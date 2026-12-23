@@ -32,11 +32,13 @@ const editClass =
  *
  * With `dateRangeFilter: true`, a card above the list picks a payroll period or From and To dates.
  *
+ * `summary` is a component shown over the list, for stat cards that total the records.
+ *
  * `report: { fetch(params), table(records, extras, params) }` adds an Export CSV button: `fetch` gets every
  * record the search and filters match, and `table` turns them into { filename, headers, rows }.
  */
 export default function ResourceListPage({ resource }) {
-  const { title, singular, basePath, hooks } = resource;
+  const { title, singular, basePath, hooks, summary: Summary } = resource;
   const table = useServerTable();
   const [filters, setFilters] = useState({ department: "", position: "" });
   const [range, setRange] = useState({ from: "", to: "" });
@@ -136,6 +138,7 @@ export default function ResourceListPage({ resource }) {
   return (
     <PageLayout
       title={resource.group?.title ?? title}
+      summary={Summary && <Summary />}
       above={resource.dateRangeFilter && <DateRangeFilter onApply={applyRange} />}
       actions={
         (canCreate || resource.report) && (
