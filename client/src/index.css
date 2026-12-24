@@ -517,6 +517,15 @@ code {
 
 @media (max-width: 640px) {
   .portal-columns { grid-template-columns: 1fr; }
+  .portal-main { padding: 1rem; }
+  .portal-panel { padding: 1rem; }
+  .attendance-table-wrap th, .attendance-table-wrap td { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+
+/* A table's search box takes the width of a phone instead of its fixed one. */
+@media (max-width: 640px) {
+  .datatable-search { width: 100%; }
+  .datatable-search input { flex: 1; width: auto; min-width: 0; }
 }
 
 /* Phones and small tablets (iPad mini upright): the sidebar slides over the page from the menu button. */
@@ -592,6 +601,10 @@ code {
 /* Employee portal: attendance clock. */
 .clock-face { padding: 1.5rem 1rem; margin-bottom: 1rem; text-align: center; border-radius: 0.75rem; background: #f9fafb; border: 1px solid #e5e7eb; }
 .clock-time { margin: 0; font-size: 2.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #111827; }
+/* One line on a phone, AM and PM included. */
+@media (max-width: 640px) {
+  .clock-time { font-size: clamp(1.75rem, 10vw, 2.75rem); white-space: nowrap; }
+}
 .clock-date { margin: 0.25rem 0 0.75rem; color: #6b7280; }
 .clock-status { display: inline-block; margin: 0; padding: 0.125rem 0.75rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; background: #f3f4f6; color: #374151; }
 .clock-status-working { background: #dcfce7; color: #166534; }

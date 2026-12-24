@@ -144,7 +144,7 @@ export default function DataTable({
     <div>
       <div className="mb-6 flex flex-row flex-wrap items-center gap-6">
         {searchable && (
-          <div className="flex flex-row items-center gap-2">
+          <div className="datatable-search flex flex-row items-center gap-2">
             <label htmlFor="datatable-search" className={captionClass} style={captionStyle}>
               Search
             </label>
