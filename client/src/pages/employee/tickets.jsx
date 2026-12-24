@@ -4,6 +4,8 @@ import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
 import DataTable from "../../components/datatable/DataTable";
 import TicketStatusBadge from "../../components/TicketStatusBadge";
+import Modal from "../../components/Modal";
+import PlusIcon from "../../components/PlusIcon";
 import { TICKET_DESCRIPTION_MAX, ticketStatusLabel } from "../../domain/ticket/Ticket";
 import { employeePortal } from "../../container";
 
@@ -31,11 +33,12 @@ const columns = [
   },
 ];
 
-/** Tickets to HR: the form to send one, and the ones the employee has sent with where each stands. */
+/** Tickets to HR: the ones the employee has sent with where each stands, and a pop-up to send another. */
 export default function EmployeeTickets() {
   const queryClient = useQueryClient();
   const { enqueueSnackbar } = useSnackbar();
   const [description, setDescription] = useState("");
+  const [open, setOpen] = useState(false);
 
   const tickets = useQuery({ queryKey: QUERY_KEY, queryFn: employeePortal.getTickets });
   const sent = tickets.data ?? [];
@@ -45,6 +48,7 @@ export default function EmployeeTickets() {
     onSuccess: () => {
       enqueueSnackbar("Ticket sent to HR.", { variant: "success" });
       setDescription("");
+      setOpen(false);
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },
     onError: (error) => enqueueSnackbar(messageOf(error), { variant: "error" }),
@@ -56,13 +60,43 @@ export default function EmployeeTickets() {
     submitTicket.mutate({ description: description.trim() });
   };
 
+  // Escape closes the pop-up but keeps the draft; Cancel throws it away.
+  const close = () => !submitTicket.isPending && setOpen(false);
+  const cancel = () => {
+    setDescription("");
+    setOpen(false);
+  };
+
   return (
     <PortalLayout>
       <div className="portal-column">
-        <section className="portal-panel" aria-labelledby="ticket-submit-heading">
-          <h2 id="ticket-submit-heading" className="portal-panel-title">
-            Submit a ticket to HR
-          </h2>
+        <section className="portal-panel" aria-labelledby="ticket-list-heading">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 id="ticket-list-heading" className="portal-panel-title" style={{ margin: 0 }}>
+              My tickets
+            </h2>
+            <button type="button" className="leave-submit inline-flex items-center gap-2" onClick={() => setOpen(true)}>
+              <PlusIcon />
+              Submit a ticket
+            </button>
+          </div>
+          {/* Read-only: only HR changes a ticket once it is sent. */}
+          <div className="attendance-table-wrap">
+            <DataTable
+              columns={columns}
+              data={sent}
+              getRowId={(ticket) => ticket._id}
+              isLoading={tickets.isLoading}
+              isFetching={tickets.isFetching}
+              error={tickets.error}
+              emptyMessage={sent.length === 0 ? "You have not sent any tickets yet." : "No tickets match your search."}
+            />
+          </div>
+        </section>
+      </div>
+
+      {open && (
+        <Modal title="Submit a ticket to HR" onClose={close}>
           <form onSubmit={submit} noValidate className="leave-form">
             <label htmlFor="ticket-description">Description</label>
             <textarea
@@ -80,28 +114,13 @@ export default function EmployeeTickets() {
               <button type="submit" className="leave-submit" disabled={submitTicket.isPending}>
                 {submitTicket.isPending ? "Sending…" : "Submit ticket"}
               </button>
+              <button type="button" className="leave-cancel" onClick={cancel} disabled={submitTicket.isPending}>
+                Cancel
+              </button>
             </div>
           </form>
-        </section>
-
-        <section className="portal-panel" aria-labelledby="ticket-list-heading">
-          <h2 id="ticket-list-heading" className="portal-panel-title">
-            My tickets
-          </h2>
-          {/* Read-only: only HR changes a ticket once it is sent. */}
-          <div className="attendance-table-wrap">
-            <DataTable
-              columns={columns}
-              data={sent}
-              getRowId={(ticket) => ticket._id}
-              isLoading={tickets.isLoading}
-              isFetching={tickets.isFetching}
-              error={tickets.error}
-              emptyMessage={sent.length === 0 ? "You have not sent any tickets yet." : "No tickets match your search."}
-            />
-          </div>
-        </section>
-      </div>
+        </Modal>
+      )}
     </PortalLayout>
   );
 }
