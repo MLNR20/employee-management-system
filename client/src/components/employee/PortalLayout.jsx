@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import icon from "../../pages/assets/icon.png";
 import SidebarIcon from "../SidebarIcon";
@@ -15,18 +16,38 @@ const links = [
 ];
 
 /**
- * The frame of every employee page: top bar and the left sidebar. Signing out clears the session,
+ * The frame of every employee page: top bar and the left sidebar. On phones and small tablets the
+ * sidebar is hidden until the menu button opens it over the page. Signing out clears the session,
  * and EmployeeProtectedRoute then sends the employee to /employee/login.
  */
 export default function PortalLayout({ children }) {
   const { employee: me, logout: signOut } = useEmployeeAuth();
   // Only the first of their given names, so "Mary Jane" is greeted as "Mary".
   const firstName = me?.first_name?.trim().split(/\s+/)[0] ?? "";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <div className="portal-shell">
       <nav className="portal-topbar">
         <div className="portal-brand">
+          <button
+            type="button"
+            className="portal-menu-button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="portal-sidebar"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <SidebarIcon name="menu" />
+          </button>
           <img src={icon} className="portal-logo" alt="Gallium31 logo" />
           <span className="portal-brand-name">Gallium31 Employee Portal</span>
         </div>
@@ -42,7 +63,8 @@ export default function PortalLayout({ children }) {
       </nav>
 
       <div className="portal-body">
-        <aside className="portal-sidebar" aria-label="Employee navigation">
+        {menuOpen && <div className="portal-backdrop" aria-hidden="true" onClick={closeMenu} />}
+        <aside id="portal-sidebar" className={`portal-sidebar${menuOpen ? " portal-sidebar-open" : ""}`} aria-label="Employee navigation">
           <div>
             <p className="portal-nav-heading">Employee</p>
             <ul className="portal-nav">
@@ -52,6 +74,7 @@ export default function PortalLayout({ children }) {
                     to={link.to}
                     end={link.end}
                     title={link.label}
+                    onClick={closeMenu}
                     className={({ isActive }) => `portal-nav-link${isActive ? " portal-nav-link-active" : ""}`}
                   >
                     <SidebarIcon name={link.icon} />
