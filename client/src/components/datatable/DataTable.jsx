@@ -5,9 +5,8 @@ import SidebarIcon from "../SidebarIcon";
 // Every cell, heading and placeholder included, is ruled off from the one below.
 const cellBorder = "border-b border-gray-200";
 // The small bold caption to the left of a control, shared by the search box and the filter controls.
-const captionClass = "font-semibold text-gray-600 whitespace-nowrap";
-// Inline: the compiled stylesheet has no utility for these sizes.
-const captionStyle = { fontSize: "0.95rem" };
+const captionClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
+// Inline: the compiled stylesheet has no utility for this size.
 const summaryStyle = { fontSize: "1.075rem" };
 
 /**
@@ -145,7 +144,7 @@ export default function DataTable({
       <div className="mb-6 flex flex-row flex-wrap items-center gap-6">
         {searchable && (
           <div className="datatable-search flex flex-row items-center gap-2">
-            <label htmlFor="datatable-search" className={captionClass} style={captionStyle}>
+            <label htmlFor="datatable-search" className={captionClass}>
               Search
             </label>
             <input
@@ -164,7 +163,7 @@ export default function DataTable({
         {toolbar}
         {/* ml-auto keeps it at the far end of the row, level with the search bar. */}
         <div className="ml-auto flex flex-row items-center gap-2">
-          <label htmlFor="datatable-page-size" className={captionClass} style={captionStyle}>
+          <label htmlFor="datatable-page-size" className={captionClass}>
             Rows per page
           </label>
           <select
