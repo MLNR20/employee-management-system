@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import PageLayout from "../PageLayout";
+import PlusIcon from "../PlusIcon";
 import DataTable from "../datatable/DataTable";
 import ResourceTabs from "./ResourceTabs";
 import ResourceFormModal from "./ResourceFormModal";
@@ -16,11 +17,6 @@ const noExtras = () => ({});
 const noHook = () => null;
 const addClass =
   "inline-flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5";
-const plusIcon = (
-  <svg className="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
 const editClass =
   "focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5";
 
@@ -157,7 +153,7 @@ export default function ResourceListPage({ resource }) {
                 `${basePath}/add`,
                 addClass,
                 <>
-                  {plusIcon}
+                  <PlusIcon />
                   {resource.addLabel ?? `Add ${singular}`}
                 </>
               )}

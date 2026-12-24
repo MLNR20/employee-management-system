@@ -2,6 +2,7 @@ import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
+import PlusIcon from "../../components/PlusIcon";
 import ExportButtons from "../../components/ExportButtons";
 import EmployeeTable from "../../components/EmployeeTable";
 import { useAccess, useEmployeeSummary } from "../../hooks/useEntities";
@@ -53,8 +54,9 @@ export default function View_Employees() {
               {can("employees:create") && (
                 <Link
                   to="/employees/add"
-                  className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5"
+                  className="inline-flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5"
                 >
+                  <PlusIcon />
                   Create Employee
                 </Link>
               )}

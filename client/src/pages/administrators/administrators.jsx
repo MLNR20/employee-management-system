@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import PageLayout from "../../components/PageLayout";
+import PlusIcon from "../../components/PlusIcon";
 import FormBuilder from "../../components/form/FormBuilder";
 import DataTable from "../../components/datatable/DataTable";
 import ResourceTabs from "../../components/resource/ResourceTabs";
@@ -100,8 +101,9 @@ export default function Administrators() {
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5"
+            className="inline-flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5"
           >
+            <PlusIcon />
             Add Administrator
           </button>
         )
