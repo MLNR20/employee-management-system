@@ -55,11 +55,17 @@ export default function LineChart({ series, points, title, valueLabel = "employe
   const showMarkers = points.length <= 16;
 
   // Direct labels sit at the right end of each line; if two would collide, the lower one steps down.
+  // None may sit below the baseline, where the last date is, so a crowd at the bottom stacks upwards.
   const endLabels = series
     .map((s) => ({ ...s, value: points.at(-1)[s.key] ?? 0, y: y(points.at(-1)[s.key] ?? 0) }))
     .sort((a, b) => a.y - b.y);
   for (let i = 1; i < endLabels.length; i++) {
     if (endLabels[i].y - endLabels[i - 1].y < 16) endLabels[i].y = endLabels[i - 1].y + 16;
+  }
+  let lowest = PAD.top + PLOT_H;
+  for (let i = endLabels.length - 1; i >= 0; i--) {
+    endLabels[i].y = Math.min(endLabels[i].y, lowest);
+    lowest = endLabels[i].y - 16;
   }
 
   const onMove = (event) => {
