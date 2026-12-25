@@ -12,6 +12,7 @@ const itemsSchema = createEntitySchema({
   purchaseDate: { type: Date, default: null },
   purchaseCost: { type: Number, min: 0, default: null },
   notes: { type: String, trim: true, default: "" },
+  imageUrl: { type: String, trim: true, default: "" },
 });
 
 export const ItemModel = mongoose.model("items", itemsSchema);

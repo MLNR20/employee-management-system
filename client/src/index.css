@@ -694,6 +694,28 @@ code {
 .leave-submit:focus-visible { outline: none; box-shadow: 0 0 0 4px #93c5fd; }
 .leave-submit:disabled { opacity: 0.6; cursor: default; }
 
+/* Employee portal equipment: the page heading, the filter bar and a grid of cards with pictures. */
+.portal-main .dash-heading { margin: 0; font-size: 1.625rem; font-weight: 700; line-height: 1.25; color: #111827; }
+.equipment-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
+.equipment-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.equipment-tab { padding: 0.5rem 0.875rem; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; color: #374151; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.equipment-tab[aria-pressed="true"] { border-color: #111827; background: #111827; color: #fff; }
+.equipment-count { margin-left: 0.25rem; opacity: 0.7; }
+.equipment-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.equipment-filters input, .equipment-filters select { height: 2.5rem; padding: 0 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background-color: #f9fafb; color: #111827; font: inherit; font-size: 0.875rem; }
+.equipment-filters input { width: 16rem; }
+.equipment-filters select { padding-right: 2.5rem; }
+.equipment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.equipment-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: #fff; }
+.equipment-picture { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f9fafb; }
+.equipment-picture-empty { display: flex; align-items: center; justify-content: center; color: #9ca3af; }
+.equipment-picture-empty svg { width: 3rem; height: 3rem; }
+.equipment-card-body { flex: 1; padding: 0.875rem 1rem; }
+.equipment-card button { margin: 0 1rem 1rem; }
+@media (max-width: 640px) {
+  .equipment-filters, .equipment-filters input, .equipment-filters select { width: 100%; }
+}
+
 /* A card with stackActions: its header actions sit at the bottom of the card on small screens.
    "contents" lets them be ordered after the body. */
 .card-stack { display: flex; flex-direction: column; }

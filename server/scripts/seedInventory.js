@@ -35,6 +35,9 @@ const ITEMS = [
   ["Logitech C920 Webcam", "CAM-0001", "Webcam", "available", "IT Storage Room", "2024-07-03", 4200, ""],
 ];
 
+// The pictures are in client/public/images/equipment, one for each category.
+const imageFor = (category) => `/images/equipment/${category.toLowerCase()}.svg`;
+
 try {
   await mongoose.connect(config.dbConnection);
 
@@ -44,7 +47,7 @@ try {
       console.log(`${serialNumber}: already existed`);
       continue;
     }
-    await ItemModel.create({ name, serialNumber, category, status, location, purchaseDate: new Date(purchaseDate), purchaseCost, notes });
+    await ItemModel.create({ name, serialNumber, category, status, location, purchaseDate: new Date(purchaseDate), purchaseCost, notes, imageUrl: imageFor(category) });
     created++;
   }
 

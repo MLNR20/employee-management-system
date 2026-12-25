@@ -81,6 +81,12 @@ export const inventoryResource = {
         all.status !== ItemStatus.IN_USE ? "Set the status to In use to assign this item." : undefined,
     },
     { name: "location", label: "Location", type: "text" },
+    {
+      name: "imageUrl",
+      label: "Image URL",
+      type: "text",
+      hint: "A web address, or a picture on this site such as /images/equipment/laptop.svg.",
+    },
     { name: "purchaseCost", label: "Purchase cost", type: "number", min: 0 },
     { name: "purchaseDate", label: "Purchase date", type: "date" },
     { name: "notes", label: "Notes", type: "textarea" },

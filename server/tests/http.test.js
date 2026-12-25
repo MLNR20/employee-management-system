@@ -1107,13 +1107,24 @@ test("an employee files leave for themselves, sees only their own leave and can 
   assert.equal(cancelled.body.status, "cancelled");
 });
 
+test("an item's picture must be a web address or a path on the site", async () => {
+  const admin = await signIn();
+  const add = (serialNumber, imageUrl) =>
+    call("POST", "/inventory/", { token: admin, body: { name: "Camera", serialNumber, imageUrl } });
+
+  assert.equal((await add("PIC-1", "https://example.com/camera.jpg")).status, 200);
+  for (const bad of ["javascript:alert(1)", "//evil.example.com/x.png", "camera.jpg", "data:image/png;base64,AAAA"]) {
+    assert.equal((await add("PIC-2", bad)).status, 400, bad);
+  }
+});
+
 test("an employee borrows equipment and it disappears from everyone else's list until it is returned", async () => {
   const admin = await signIn();
   const ann = await portalEmployee(admin, "borrow-ann@example.com");
   const bob = await portalEmployee(admin, "borrow-bob@example.com");
   const item = (await call("POST", "/inventory/", {
     token: admin,
-    body: { name: "Borrow Laptop", serialNumber: "BORROW-1", category: "Laptop", purchaseCost: 1200, notes: "private" },
+    body: { name: "Borrow Laptop", serialNumber: "BORROW-1", category: "Laptop", purchaseCost: 1200, notes: "private", imageUrl: "/images/equipment/laptop.svg" },
   })).body;
 
   assert.equal((await call("GET", "/employee-portal/equipment")).status, 401);
@@ -1122,6 +1133,7 @@ test("an employee borrows equipment and it disappears from everyone else's list 
   const before = (await call("GET", "/employee-portal/equipment", { token: bob.token })).body;
   const listed = before.available.find((i) => i._id === item._id);
   assert.ok(listed);
+  assert.equal(listed.imageUrl, "/images/equipment/laptop.svg");
   assert.equal(listed.purchaseCost, undefined); // only the fields an employee needs
   assert.equal(listed.notes, undefined);
 

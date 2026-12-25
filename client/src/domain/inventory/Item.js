@@ -29,6 +29,7 @@ export class Item extends Entity {
     purchaseDate,
     purchaseCost,
     notes,
+    imageUrl,
     ...base
   } = {}) {
     super(base);
@@ -41,6 +42,7 @@ export class Item extends Entity {
     this.purchaseDate = purchaseDate;
     this.purchaseCost = purchaseCost;
     this.notes = notes;
+    this.imageUrl = imageUrl;
   }
 
   static fromApi(raw = {}) {
@@ -55,6 +57,7 @@ export class Item extends Entity {
       purchaseDate: toDay(raw.purchaseDate),
       purchaseCost: raw.purchaseCost,
       notes: raw.notes,
+      imageUrl: raw.imageUrl,
     });
   }
 }

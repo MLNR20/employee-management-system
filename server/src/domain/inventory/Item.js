@@ -21,6 +21,7 @@ export class Item extends Entity {
    * @param {Date} [props.purchaseDate]
    * @param {number} [props.purchaseCost]
    * @param {string} [props.notes]
+   * @param {string} [props.imageUrl] a picture of it: a web address, or a path on the client such as /images/equipment/laptop.svg
    */
   constructor({
     name,
@@ -32,6 +33,7 @@ export class Item extends Entity {
     purchaseDate,
     purchaseCost,
     notes,
+    imageUrl,
     ...base
   } = {}) {
     super(base);
@@ -44,5 +46,6 @@ export class Item extends Entity {
     this.purchaseDate = purchaseDate;
     this.purchaseCost = purchaseCost;
     this.notes = notes;
+    this.imageUrl = imageUrl;
   }
 }

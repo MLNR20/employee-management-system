@@ -106,13 +106,14 @@ export const createEmployeePortalRouter = ({
 
   // Equipment. Employees only see what they may borrow and what they hold, and only these fields:
   // never the cost, notes or who else holds what.
-  const equipmentDto = ({ id, name, serialNumber, category, location, status }) => ({
+  const equipmentDto = ({ id, name, serialNumber, category, location, status, imageUrl }) => ({
     _id: id,
     name,
     serialNumber,
     category,
     location,
     status,
+    imageUrl,
   });
 
   router.get("/equipment", async (req, res) => {

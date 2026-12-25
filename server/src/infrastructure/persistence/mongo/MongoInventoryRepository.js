@@ -17,6 +17,7 @@ const toItem = (doc) =>
     purchaseDate: doc.purchaseDate ?? undefined,
     purchaseCost: doc.purchaseCost ?? undefined,
     notes: doc.notes,
+    imageUrl: doc.imageUrl,
   });
 
 export class MongoInventoryRepository extends MongoRepository {
