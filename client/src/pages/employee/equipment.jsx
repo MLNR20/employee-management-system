@@ -96,11 +96,11 @@ export default function EmployeeEquipment() {
 
   return (
     <PortalLayout>
-      <header className="dash-header">
-        <h1 className="dash-heading">Borrow equipment</h1>
-      </header>
+      <section className="portal-panel" aria-labelledby="equipment-heading">
+        <h1 id="equipment-heading" className="portal-panel-title">
+          Borrow equipment
+        </h1>
 
-      <section className="portal-panel" aria-label="Equipment">
         <div className="equipment-bar">
           <div className="equipment-tabs">
             {tab("available", "Available", available.length)}
