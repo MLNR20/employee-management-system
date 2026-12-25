@@ -102,10 +102,6 @@ export default function EmployeeEquipment() {
         </h1>
 
         <div className="equipment-bar">
-          <div className="equipment-tabs">
-            {tab("available", "Available", available.length)}
-            {tab("borrowed", "Borrowed by me", borrowed.length)}
-          </div>
           <div className="equipment-filters">
             <input
               type="search"
@@ -122,6 +118,10 @@ export default function EmployeeEquipment() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="equipment-tabs">
+            {tab("available", "Available", available.length)}
+            {tab("borrowed", "Borrowed by me", borrowed.length)}
           </div>
         </div>
 
