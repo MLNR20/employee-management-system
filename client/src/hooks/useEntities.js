@@ -121,7 +121,7 @@ export const {
   useCreate: useCreateDepartment,
   useUpdate: useUpdateDepartment,
   useRemove: useRemoveDepartment,
-} = createCrudHooks("departments", departmentUseCases);
+} = createCrudHooks("departments", departmentUseCases, ["employees"]); // employees carry the department's name
 
 export const {
   useList: useRoles,

@@ -110,7 +110,7 @@ const employee = {
   last_name: "Lee",
   email: "ann@example.com",
   position: "Accountant",
-  department: "Finance and Accounting",
+  departmentId: "dep-1",
   salary: "5000",
 };
 

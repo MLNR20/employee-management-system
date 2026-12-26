@@ -57,7 +57,7 @@ const person = (first, extra = {}) => ({
   last_name: "Test",
   email: `${first.toLowerCase()}${++counter}@example.com`,
   position: "Staff",
-  department: "Ops",
+  departmentId: "dep-1",
   salary: 1000,
   ...extra,
 });

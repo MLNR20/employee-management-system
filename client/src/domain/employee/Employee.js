@@ -7,6 +7,7 @@ export class Employee extends Entity {
     last_name,
     email,
     position,
+    departmentId = null,
     department,
     salary,
     hireDate,
@@ -27,7 +28,8 @@ export class Employee extends Entity {
     this.last_name = last_name;
     this.email = email;
     this.position = position;
-    this.department = department;
+    this.departmentId = departmentId; // id of the employee's Department, or null
+    this.department = department; // that department's name, for showing and filtering
     this.salary = salary;
     this.hireDate = hireDate;
     this.birthDate = birthDate; // "YYYY-MM-DD" or ""
@@ -54,6 +56,7 @@ export class Employee extends Entity {
       last_name: raw.last_name,
       email: raw.email,
       position: raw.position,
+      departmentId: raw.departmentId ?? null,
       department: raw.department,
       salary: raw.salary,
       hireDate: raw.hireDate,

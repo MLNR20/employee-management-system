@@ -5,6 +5,9 @@ const DUPLICATE_KEY = 11000;
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** A search term as a case-insensitive "contains" match. */
+export const searchPattern = (search) => new RegExp(escapeRegExp(search), "i");
+
 /**
  * Generic MongoDB implementation of the Repository contract. A concrete
  * repository only says which model it uses, how a stored document becomes a
@@ -38,12 +41,18 @@ export class MongoRepository extends Repository {
     return docs.map(this.toEntity);
   }
 
-  /** `scope` is a further condition set by a subclass, never by the request. */
-  async findPage({ page, pageSize, search, sortBy, sortDir = 1, active, ...exact }, scope = {}) {
+  /** The condition a page request selects by. */
+  async pageFilter({ search, active, ...exact }, scope = {}) {
     // Documents saved before the flag existed count as active, as in summary().
     const status = active === undefined ? {} : { isActive: active ? { $ne: false } : false };
     const chosen = Object.fromEntries(this.filterFields.filter((field) => exact[field]).map((field) => [field, exact[field]]));
-    const filter = { ...this.baseFilter, ...scope, ...status, ...chosen, ...this.#searchFilter(search) };
+    return { ...this.baseFilter, ...scope, ...status, ...chosen, ...(await this.searchFilter(search)) };
+  }
+
+  /** `scope` is a further condition set by a subclass, never by the request. */
+  async findPage(request, scope = {}) {
+    const { page, pageSize, sortBy, sortDir = 1 } = request;
+    const filter = await this.pageFilter(request, scope);
     // Only real fields of the model can be sorted on; anything else falls back to newest first.
     const sort = sortBy && this.model.schema.path(sortBy) ? { [sortBy]: sortDir } : { createdAt: -1 };
 
@@ -102,9 +111,10 @@ export class MongoRepository extends Repository {
     return Boolean(await this.model.findOneAndDelete(filter));
   }
 
-  #searchFilter(search) {
+  /** A subclass may widen the search, e.g. to names held in another collection. */
+  async searchFilter(search) {
     if (!search || this.searchFields.length === 0) return {};
-    const pattern = new RegExp(escapeRegExp(search), "i");
+    const pattern = searchPattern(search);
     return { $or: this.searchFields.map((field) => ({ [field]: pattern })) };
   }
 

@@ -180,7 +180,7 @@ const employee = {
   last_name: "Lee",
   email: "ann@example.com",
   position: "Accountant",
-  department: "Finance and Accounting",
+  departmentId: "dep-1",
   salary: "5000",
   status: "false",
 };
@@ -495,7 +495,7 @@ const newEmployee = (email) => ({
   last_name: "Taker",
   email,
   position: "Accountant",
-  department: "Finance and Accounting",
+  departmentId: "dep-1",
   salary: "5000",
 });
 

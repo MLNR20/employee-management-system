@@ -146,6 +146,10 @@ export class InMemoryEmployeeRepository extends InMemoryRepository {
     return [...this.items.values()].filter((e) => e.managerId === managerId);
   }
 
+  async existsInDepartment(departmentId) {
+    return [...this.items.values()].some((e) => e.departmentId === departmentId);
+  }
+
   async existsWithManager(managerId) {
     return [...this.items.values()].some((e) => e.managerId === managerId);
   }

@@ -7,6 +7,7 @@ export class Employee extends Entity {
     last_name,
     email,
     position,
+    departmentId = null,
     department,
     salary,
     hireDate,
@@ -28,6 +29,8 @@ export class Employee extends Entity {
     this.last_name = last_name;
     this.email = email;
     this.position = position;
+    // The department the employee belongs to (a Department id). `department` is its name, filled in on read.
+    this.departmentId = departmentId;
     this.department = department;
     this.salary = salary;
     this.hireDate = hireDate;

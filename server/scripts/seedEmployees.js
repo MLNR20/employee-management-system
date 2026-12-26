@@ -6,6 +6,7 @@
 import mongoose from "mongoose";
 import config from "../src/infrastructure/config/config.js";
 import { EmployeeModel } from "../src/infrastructure/persistence/mongo/models/employeeModel.js";
+import { DepartmentModel } from "../src/infrastructure/persistence/mongo/models/departmentModel.js";
 import { STANDARD_DEPARTMENTS, ensureStandardDepartments } from "./standardDepartments.js";
 
 if (!config.dbConnection) {
@@ -32,7 +33,7 @@ try {
     const email = `${first}.${last}${number}@gallium31.test`.toLowerCase();
     if (await EmployeeModel.exists({ email })) continue;
 
-    const { name: department, positions, salary } = STANDARD_DEPARTMENTS[i % STANDARD_DEPARTMENTS.length];
+    const { name, positions, salary } = STANDARD_DEPARTMENTS[i % STANDARD_DEPARTMENTS.length];
     const hired = new Date(Date.UTC(2020 + (i % 6), (i * 5) % 12, 1 + ((i * 3) % 28)));
 
     await EmployeeModel.create({
@@ -41,7 +42,7 @@ try {
       last_name: last,
       email,
       position: positions[Math.floor(i / STANDARD_DEPARTMENTS.length) % positions.length],
-      department,
+      departmentId: (await DepartmentModel.findOne({ name }))._id,
       salary: Math.round((salary[0] + ((i * 1237) % (salary[1] - salary[0]))) / 500) * 500,
       hireDate: hired,
     });

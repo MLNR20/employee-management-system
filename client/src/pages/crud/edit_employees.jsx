@@ -29,7 +29,7 @@ export default function Edit_Employees() {
   const [email, setEmail] = useState("");
   const [salary, setSalary] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [department, setDepartment] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [position, setPosition] = useState("");
   const [status, setStatus] = useState("");
   const [ids, setIds] = useState({});
@@ -67,7 +67,7 @@ export default function Edit_Employees() {
     setEmail(employee.email);
     setSalary(employee.salary);
     setBirthDate(employee.birthDate ?? "");
-    setDepartment(employee.department);
+    setDepartmentId(employee.departmentId ?? "");
     setPosition(employee.position);
     setStatus(String(employee.isActive));
     setIds(governmentIdValues(employee));
@@ -98,7 +98,7 @@ export default function Edit_Employees() {
       newErrors.salary = "Enter a valid salary.";
     }
 
-    if (!department || department === "Choose a department") {
+    if (!departmentId) {
       newErrors.department = "Please select a department.";
     }
 
@@ -132,7 +132,7 @@ export default function Edit_Employees() {
       email,
       salary,
       birthDate,
-      department,
+      departmentId,
       position,
       status,
       managerId,
@@ -348,9 +348,9 @@ export default function Edit_Employees() {
                       Department
                     </label>
                     <DepartmentSelect
-                      value={department}
+                      value={departmentId}
                       onChange={(value) => {
-                        setDepartment(value);
+                        setDepartmentId(value);
                         setPosition(""); // positions differ per department
                         setErrors((previous) => ({ ...previous, department: undefined }));
                       }}
@@ -385,7 +385,7 @@ export default function Edit_Employees() {
                       Position
                     </label>
                     <PositionSelect
-                      department={department}
+                      departmentId={departmentId}
                       value={position}
                       onChange={(value) => {
                         setPosition(value);

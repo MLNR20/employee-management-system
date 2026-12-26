@@ -111,7 +111,7 @@ const form = (overrides = {}) => {
     last_name: "Lee",
     email: `person${sequence}@example.com`,
     position: "Accountant",
-    department: "Finance and Accounting",
+    departmentId: "dep-1",
     salary: "5000",
     ...overrides,
   };

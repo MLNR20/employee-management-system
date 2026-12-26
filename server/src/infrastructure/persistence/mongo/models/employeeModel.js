@@ -50,6 +50,10 @@ const employeesSchema = createEntitySchema({
     required: true,
     trim: true
   },
+  // The department the employee belongs to. Its name is looked up when the employee is read.
+  departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "departments", default: null },
+  // The department name stored before departmentId existed. Never written now: it is only shown for a
+  // record that scripts/assignDepartmentIds.js has not matched to a department.
   department: {
     type: String,
     trim: true
@@ -84,6 +88,7 @@ employeesSchema.plugin(softDeletePlugin);
 // Unique among employees who are not deleted: a deleted record does not hold on to its email.
 employeesSchema.index({ email: 1, deletedAt: 1 }, { unique: true });
 employeesSchema.index({ managerId: 1 });
+employeesSchema.index({ departmentId: 1 });
 employeesSchema.index({ employmentTypeId: 1 });
 // The employee's tickets. Not stored here: each ticket holds the employeeId. Load with populate("tickets").
 employeesSchema.virtual("tickets", { ref: "tickets", localField: "_id", foreignField: "employeeId" });

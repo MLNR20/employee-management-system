@@ -42,8 +42,11 @@ existing install does not grant these by itself:** tick them under Permissions (
 ## Organization, documents and pay
 
 - **Departments and positions** are managed under Organization, and the employee forms list them. Employees
-  store the names as text, so renaming one does not change the employees who already hold it; the edit form
-  shows the old name as "no longer listed". A department with positions cannot be deleted.
+  store the department's id, so a renamed department shows its new name everywhere. Position titles are
+  still stored as text: renaming one does not change the employees who already hold it, and the edit form
+  shows the old title as "no longer listed". A department with positions or employees cannot be deleted.
+  A database from before employees stored the id needs `node scripts/assignDepartmentIds.js` run once from
+  `server` (it previews; `--apply` writes).
 - **Document files:** each checklist line takes one PDF, PNG or JPEG, checked by its content. Files are
   stored in MongoDB (collection `documentfiles`) and limited as below; the checklist shows the usage.
 

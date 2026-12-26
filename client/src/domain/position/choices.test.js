@@ -11,16 +11,16 @@ const positions = [
   { name: "Elsewhere", departmentId: "d2", isActive: true },
 ];
 
-test("active departments are offered, and the current one even when unlisted", () => {
-  expect(departmentChoices(departments, "")).toEqual([{ name: "Sales", listed: true }]);
-  expect(departmentChoices(departments, "Closed")).toEqual([
-    { name: "Sales", listed: true },
-    { name: "Closed", listed: false },
+test("active departments are offered by id, and the current one even when inactive", () => {
+  expect(departmentChoices(departments, "")).toEqual([{ value: "d1", name: "Sales", listed: true }]);
+  expect(departmentChoices(departments, "d2")).toEqual([
+    { value: "d2", name: "Closed", listed: false },
+    { value: "d1", name: "Sales", listed: true },
   ]);
 });
 
 test("positions come from the chosen department only", () => {
-  expect(positionChoices(departments, positions, "Sales", "").map((p) => p.name)).toEqual(["Lead", "Rep"]);
-  expect(positionChoices(departments, positions, "Sales", "Old title").pop()).toEqual({ name: "Old title", listed: false });
-  expect(positionChoices(departments, positions, "", "Rep")).toEqual([]);
+  expect(positionChoices(positions, "d1", "").map((p) => p.name)).toEqual(["Lead", "Rep"]);
+  expect(positionChoices(positions, "d1", "Old title").pop()).toEqual({ value: "Old title", name: "Old title", listed: false });
+  expect(positionChoices(positions, "", "Rep")).toEqual([]);
 });

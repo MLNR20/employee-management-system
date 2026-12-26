@@ -6,6 +6,8 @@
 import mongoose from "mongoose";
 import config from "../src/infrastructure/config/config.js";
 import { EmployeeModel } from "../src/infrastructure/persistence/mongo/models/employeeModel.js";
+import { DepartmentModel } from "../src/infrastructure/persistence/mongo/models/departmentModel.js";
+import { ensureStandardDepartments } from "./standardDepartments.js";
 import { AdministratorModel } from "../src/infrastructure/persistence/mongo/models/administratorModel.js";
 import { LeaveTypeModel } from "../src/infrastructure/persistence/mongo/models/leaveTypeModel.js";
 import {
@@ -27,8 +29,8 @@ const LEAVE_TYPES = [
 ];
 
 const SAMPLE_EMPLOYEES = [
-  { first_name: "Maria", last_name: "Santos", email: "maria.santos@ga31.com", position: "Accountant", department: "Finance" },
-  { first_name: "Juan", last_name: "Dela Cruz", email: "juan.delacruz@ga31.com", position: "Developer", department: "Engineering" },
+  { first_name: "Maria", last_name: "Santos", email: "maria.santos@ga31.com", position: "Accountant", department: "Finance and Accounting" },
+  { first_name: "Juan", last_name: "Dela Cruz", email: "juan.delacruz@ga31.com", position: "Systems Analyst", department: "Information Technology" },
   { first_name: "Ana", last_name: "Reyes", email: "ana.reyes@ga31.com", position: "HR Officer", department: "Human Resources" },
 ];
 
@@ -56,7 +58,14 @@ try {
   }
 
   if ((await EmployeeModel.countDocuments()) === 0) {
-    await EmployeeModel.insertMany(SAMPLE_EMPLOYEES);
+    await ensureStandardDepartments();
+    const departments = await DepartmentModel.find();
+    await EmployeeModel.insertMany(
+      SAMPLE_EMPLOYEES.map(({ department, ...employee }) => ({
+        ...employee,
+        departmentId: departments.find((d) => d.name === department)?._id,
+      }))
+    );
     console.log(`No employees found: added ${SAMPLE_EMPLOYEES.length} sample employees`);
   }
   const employees = await EmployeeModel.find();

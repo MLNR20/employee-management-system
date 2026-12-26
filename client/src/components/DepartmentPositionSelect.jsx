@@ -9,8 +9,8 @@ function Choices({ id, value, onChange, choices, placeholder, disabled }) {
   return (
     <select id={id} value={value ?? ""} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={selectClass}>
       <option value="">{placeholder}</option>
-      {choices.map(({ name, listed }) => (
-        <option key={name} value={name}>
+      {choices.map(({ value: choice, name, listed }) => (
+        <option key={choice} value={choice}>
           {name}
           {listed ? "" : " (no longer listed)"}
         </option>
@@ -34,10 +34,9 @@ export function DepartmentSelect({ value, onChange }) {
 }
 
 /** Picks one of the chosen department's positions. The employee's current one is always offered. */
-export function PositionSelect({ department, value, onChange }) {
-  const { data: departments = [] } = useDepartments();
+export function PositionSelect({ departmentId, value, onChange }) {
   const { data: positions = [], isSuccess } = usePositions();
-  const choices = positionChoices(departments, positions, department, value);
+  const choices = positionChoices(positions, departmentId, value);
 
   return (
     <>
@@ -46,10 +45,10 @@ export function PositionSelect({ department, value, onChange }) {
         value={value}
         onChange={onChange}
         choices={choices}
-        disabled={!department}
-        placeholder={department ? "Choose a position" : "Choose a department first"}
+        disabled={!departmentId}
+        placeholder={departmentId ? "Choose a position" : "Choose a department first"}
       />
-      {department && isSuccess && choices.length === 0 && (
+      {departmentId && isSuccess && choices.length === 0 && (
         <p className="mt-1 text-xs text-gray-500">
           This department has no positions yet. Add them under{" "}
           <Link to="/positions" className="text-blue-700 hover:underline">

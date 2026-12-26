@@ -7,11 +7,12 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
  *
  * @param {string} key cache key, e.g. "employees"
  * @param {{list: Function, listPage: Function, get: Function, add: Function, update: Function, remove: Function}} crud
+ * @param {string[]} [alsoStale] other keys whose data includes this entity's, refetched after an update
  */
-export const createCrudHooks = (key, crud) => {
+export const createCrudHooks = (key, crud, alsoStale = []) => {
   const useInvalidate = () => {
     const queryClient = useQueryClient();
-    return () => queryClient.invalidateQueries({ queryKey: [key] });
+    return () => Promise.all([key, ...alsoStale].map((stale) => queryClient.invalidateQueries({ queryKey: [stale] })));
   };
 
   return {

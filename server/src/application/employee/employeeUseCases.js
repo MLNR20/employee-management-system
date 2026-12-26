@@ -16,6 +16,7 @@ const MAX_REPORTING_DEPTH = 100;
  * @param {import("../../domain/interfaces/ItemRepository").ItemRepository} [deps.itemRepository] when given, an employee holding items cannot be deleted
  * @param {import("../../domain/interfaces/EmergencyContactRepository").EmergencyContactRepository} [deps.emergencyContactRepository] when given, an employee's emergency contacts are deleted with them
  * @param {import("../../domain/interfaces/EmploymentTypeRepository").EmploymentTypeRepository} [deps.employmentTypeRepository] when given, an employment type sent with an employee must exist and be active
+ * @param {import("../../domain/interfaces/DepartmentRepository").DepartmentRepository} [deps.departmentRepository] when given, the department sent with an employee must exist
  * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository] when given, an employee with attendance cannot be deleted
  * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository] when given, an employee with pay rates cannot be deleted
  * @param {import("../../domain/interfaces/BorrowingRepository").BorrowingRepository} [deps.borrowingRepository] when given, an employee who has borrowed equipment cannot be deleted
@@ -29,6 +30,7 @@ export const createEmployeeUseCases = ({
   itemRepository,
   emergencyContactRepository,
   employmentTypeRepository,
+  departmentRepository,
   attendanceRepository,
   salaryRateRepository,
   borrowingRepository,
@@ -100,6 +102,12 @@ export const createEmployeeUseCases = ({
     }
   };
 
+  const assertDepartmentExists = async (departmentId) => {
+    if (departmentRepository && !(await departmentRepository.findById(departmentId))) {
+      throw new ValidationError("That department does not exist");
+    }
+  };
+
   /**
    * A non-rehireable former employee must not come back as a "new" record: no other record may be given
    * one of their government ID numbers. `employeeId` is undefined while adding.
@@ -140,6 +148,7 @@ export const createEmployeeUseCases = ({
 
     async addEmployee(input = {}) {
       assertValidEmployee(input);
+      await assertDepartmentExists(input.departmentId);
       await assertValidManager(undefined, input.managerId);
       await assertValidEmploymentType(undefined, input.employmentTypeId);
       await assertNotNonRehireable(undefined, input);
@@ -151,6 +160,7 @@ export const createEmployeeUseCases = ({
 
     async updateEmployee(id, input = {}) {
       assertValidEmployee(input);
+      await assertDepartmentExists(input.departmentId);
       // Only a manager that was sent is checked: leaving the field out keeps the current one.
       await assertValidManager(id, input.managerId);
       await assertValidEmploymentType(id, input.employmentTypeId);

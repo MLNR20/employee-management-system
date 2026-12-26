@@ -3,7 +3,7 @@ import { isMissing, pickFields } from "../pickFields.js";
 import { isDay } from "../isDay.js";
 import { GOVERNMENT_ID_FIELDS, assertValidGovernmentIds, normalizeGovernmentId } from "./governmentIds.js";
 
-const REQUIRED = ["first_name", "last_name", "email", "position", "department", "salary"];
+const REQUIRED = ["first_name", "last_name", "email", "position", "departmentId", "salary"];
 export const EMPLOYMENT_CODE_MAX = 30;
 const ALLOWED = [...REQUIRED, ...GOVERNMENT_ID_FIELDS, "employmentCode", "birthDate", "managerId", "employmentTypeId", "isActive"]; // portalPassword is deliberately not stored as sent
 
@@ -17,6 +17,7 @@ export function assertValidEmployee(input) {
       "Send all required fields: first name, last name, email, position, department, salary"
     );
   }
+  if (typeof input.departmentId !== "string") throw new ValidationError("departmentId must be the id of a department");
   assertValidGovernmentIds(input);
   if (!isMissing(input.employmentCode)) {
     if (typeof input.employmentCode !== "string" || input.employmentCode.trim().length > EMPLOYMENT_CODE_MAX) {

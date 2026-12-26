@@ -57,7 +57,7 @@ test("the job hands each run's milestones to every listener", async () => {
 });
 
 test("a birth date is optional, must be a past date, and a blank one clears it", () => {
-  const employee = { first_name: "Ana", last_name: "Cruz", email: "a@x.com", position: "Dev", department: "IT", salary: 1 };
+  const employee = { first_name: "Ana", last_name: "Cruz", email: "a@x.com", position: "Dev", departmentId: "dep-1", salary: 1 };
   assert.doesNotThrow(() => assertValidEmployee(employee));
   assert.doesNotThrow(() => assertValidEmployee({ ...employee, birthDate: "1990-05-04" }));
   for (const birthDate of ["1990-02-30", "2999-01-01", "1899-12-31", "May 4"]) {

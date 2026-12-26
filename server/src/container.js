@@ -198,6 +198,7 @@ export const offboardingUseCases = createOffboardingUseCases({
 });
 
 const employmentTypeRepository = new MongoEmploymentTypeRepository();
+const departmentRepository = new MongoDepartmentRepository();
 
 export const employeeUseCases = createEmployeeUseCases({
   employeeRepository,
@@ -206,6 +207,7 @@ export const employeeUseCases = createEmployeeUseCases({
   itemRepository,
   emergencyContactRepository,
   employmentTypeRepository,
+  departmentRepository,
   attendanceRepository,
   salaryRateRepository,
   borrowingRepository,
@@ -227,10 +229,9 @@ export const emergencyContactUseCases = createEmergencyContactUseCases({
   employeeRepository,
 });
 
-const departmentRepository = new MongoDepartmentRepository();
 const positionRepository = new MongoPositionRepository();
 
-export const departmentUseCases = createDepartmentUseCases({ departmentRepository, positionRepository });
+export const departmentUseCases = createDepartmentUseCases({ departmentRepository, positionRepository, employeeRepository });
 
 export const positionUseCases = createPositionUseCases({ positionRepository, departmentRepository });
 
