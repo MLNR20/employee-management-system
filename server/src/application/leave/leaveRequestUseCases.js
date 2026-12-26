@@ -3,6 +3,11 @@ import { LeaveStatus } from "../../domain/leave/LeaveRequest.js";
 import { ApprovalDecision } from "../../domain/leave/LeaveApproval.js";
 import { validateLeaveRequest } from "../../domain/leave/leaveRequestRules.js";
 import { normalizePageQuery, toPage } from "../../domain/pagination.js";
+import { WeekdayLeaveValidator } from "../../domain/leave/WeekdayLeaveValidator.js";
+import { createKeyedLock } from "../shared/keyedLock.js";
+import { createHourlyRateResolver } from "../attendance/hourlyRate.js";
+import { LeaveOverlapValidator } from "./LeaveOverlapValidator.js";
+import { createPaidLeaveRecords } from "./paidLeaveRecords.js";
 
 /**
  * Filing and deciding leave. A request starts pending; an administrator then
@@ -17,6 +22,13 @@ import { normalizePageQuery, toPage } from "../../domain/pagination.js";
  * @param {import("../../domain/interfaces/LeaveTypeRepository").LeaveTypeRepository} deps.leaveTypeRepository
  * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {{createNotification: Function}} [deps.notificationUseCases] optional: when set, filing leave notifies the employee's manager
+ * @param {import("../../domain/interfaces/AttendanceRepository").AttendanceRepository} [deps.attendanceRepository]
+ *   without it approving paid leave creates no paid days
+ * @param {import("../../domain/interfaces/SalaryRateRepository").SalaryRateRepository} [deps.salaryRateRepository]
+ * @param {{effectiveShift: Function}} [deps.shiftLookup] without it leave days are Monday to Friday
+ * @param {import("../../domain/interfaces/HolidayRepository").HolidayRepository} [deps.holidayRepository]
+ * @param {number} [deps.utcOffsetMinutes] the workplace clock
+ * @param {(work: () => Promise<any>) => Promise<any>} [deps.runInTransaction] keeps the writes of an approval together
  */
 export const createLeaveRequestUseCases = ({
   leaveRequestRepository,
@@ -26,7 +38,36 @@ export const createLeaveRequestUseCases = ({
   leaveTypeRepository,
   administratorRepository,
   notificationUseCases,
+  attendanceRepository,
+  salaryRateRepository,
+  shiftLookup,
+  holidayRepository,
+  utcOffsetMinutes = 0,
+  runInTransaction = (work) => work(),
 }) => {
+  const overlap = new LeaveOverlapValidator(leaveRequestRepository);
+  // Filing and approving check the employee's other leave and then write: one at a time for each employee.
+  const oneAtATime = createKeyedLock();
+  const paidLeaveRecords =
+    attendanceRepository &&
+    createPaidLeaveRecords({
+      attendanceRepository,
+      holidayRepository,
+      shiftLookup,
+      resolveHourlyRate: createHourlyRateResolver(salaryRateRepository),
+      utcOffsetMinutes,
+    });
+
+  /** The paid days an approval of this request has to create: none for unpaid leave. */
+  const paidDaysFor = async (request) => {
+    if (!paidLeaveRecords) return [];
+    const leaveType = await leaveTypeRepository.findById(request.leaveTypeId);
+    if (!leaveType?.isPaid) return [];
+    const employee = await employeeRepository.findById(request.employeeId);
+    if (!employee) throw new ValidationError("That employee does not exist");
+    return paidLeaveRecords(request, employee);
+  };
+
   const getOrThrow = async (id) => {
     const request = await leaveRequestRepository.findById(id);
     if (!request) throw new NotFoundError("Leave request not found");
@@ -120,6 +161,7 @@ export const createLeaveRequestUseCases = ({
     /** An employee files leave. It needs a balance for that leave type with enough days left. */
     async fileLeave(input = {}) {
       const { startDate, endDate, days } = validateLeaveRequest(input);
+      WeekdayLeaveValidator.validate(startDate, endDate);
 
       const employee = await employeeRepository.findById(input.employeeId);
       if (!employee) throw new ValidationError("That employee does not exist");
@@ -139,55 +181,68 @@ export const createLeaveRequestUseCases = ({
         );
       }
 
-      const request = await leaveRequestRepository.create({
-        employeeId: input.employeeId,
-        leaveTypeId: input.leaveTypeId,
-        startDate,
-        endDate,
-        days,
-        reason: input.reason?.trim() ?? "",
-        status: LeaveStatus.PENDING,
+      const request = await oneAtATime(input.employeeId, async () => {
+        await overlap.validate({ employeeId: input.employeeId, dateFrom: startDate, dateTo: endDate, status: LeaveStatus.PENDING });
+        return leaveRequestRepository.create({
+          employeeId: input.employeeId,
+          leaveTypeId: input.leaveTypeId,
+          startDate,
+          endDate,
+          days,
+          reason: input.reason?.trim() ?? "",
+          status: LeaveStatus.PENDING,
+        });
       });
 
       await notifyManager({ employee, leaveType, request });
       return request;
     },
 
-    /** Approves a pending request, deducts its days from the balance and records who approved. */
+    /**
+     * Approves a pending request, deducts its days from the balance, records who approved and, for paid
+     * leave, creates the paid days. These are written in one transaction.
+     */
     async approveLeave(id, { approverId, remarks } = {}) {
-      const request = await getOrThrow(id);
-      assertPending(request, "approved");
-      await assertApprover(approverId);
-      const note = cleanRemarks(remarks);
+      const { employeeId } = await getOrThrow(id);
+      return oneAtATime(employeeId, async () => {
+        const request = await getOrThrow(id); // as it is now that this has its turn
+        assertPending(request, "approved");
+        await assertApprover(approverId);
+        const note = cleanRemarks(remarks);
+        await overlap.validate({
+          employeeId,
+          dateFrom: request.startDate,
+          dateTo: request.endDate,
+          status: LeaveStatus.APPROVED,
+          excludeId: id,
+        });
 
-      const balance = await leaveBalanceRepository.findByEmployeeAndType(
-        request.employeeId,
-        request.leaveTypeId
-      );
-      if (!balance) throw new ValidationError("The employee no longer has a balance for this leave type");
+        const balance = await leaveBalanceRepository.findByEmployeeAndType(employeeId, request.leaveTypeId);
+        if (!balance) throw new ValidationError("The employee no longer has a balance for this leave type");
+        const paidDays = await paidDaysFor(request);
 
-      // Deduct first, atomically and only if enough is left, so concurrent approvals cannot overspend.
-      const deducted = await leaveBalanceRepository.deductAvailable(balance.id, request.days);
-      if (!deducted) throw new ValidationError("Not enough leave balance to approve this request");
+        return runInTransaction(async () => {
+          // Deduct first, atomically and only if enough is left, so concurrent approvals cannot overspend.
+          const deducted = await leaveBalanceRepository.deductAvailable(balance.id, request.days);
+          if (!deducted) throw new ValidationError("Not enough leave balance to approve this request");
 
-      const approved = await leaveRequestRepository.transitionStatus(
-        id,
-        LeaveStatus.PENDING,
-        LeaveStatus.APPROVED
-      );
-      if (!approved) {
-        // Someone else decided it between our check and now: give the days back.
-        await leaveBalanceRepository.restoreAvailable(balance.id, request.days);
-        throw new InvalidStateError("This request was already decided");
-      }
+          const approved = await leaveRequestRepository.transitionStatus(id, LeaveStatus.PENDING, LeaveStatus.APPROVED);
+          if (!approved) {
+            // Someone else decided it between our check and now: give the days back.
+            await leaveBalanceRepository.restoreAvailable(balance.id, request.days);
+            throw new InvalidStateError("This request was already decided");
+          }
 
-      await leaveApprovalRepository.create({
-        leaveRequestId: id,
-        approverId,
-        decision: ApprovalDecision.APPROVED,
-        remarks: note,
+          await leaveApprovalRepository.create({
+            leaveRequestId: id,
+            approverId,
+            decision: ApprovalDecision.APPROVED,
+            remarks: note,
+          });
+          for (const record of paidDays) await attendanceRepository.create(record);
+          return approved;
+        });
       });
-      return approved;
     },
 
     /** Rejects a pending request and records who rejected it. The balance is untouched. */

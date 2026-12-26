@@ -19,6 +19,10 @@ const attendancesSchema = createEntitySchema({
   // Copied from the employee at time in, so later raises do not change past days.
   hourlyRate: { type: Number, required: true, min: 0 },
   hoursWorked: { type: Number, default: null, min: 0 },
+  // Set on a record that pays a day of approved leave rather than a day at work.
+  leaveRequestId: { type: mongoose.Schema.Types.ObjectId, ref: "leaverequests", default: null },
+  // Set when the employee never timed out and the system closed the record.
+  autoStoppedAt: { type: Date, default: null },
   // Worked out at time in from the employee's shift; never set by a request.
   shiftId: { type: mongoose.Schema.Types.ObjectId, ref: "workshifts", default: null },
   lateMinutes: { type: Number, default: 0, min: 0 },

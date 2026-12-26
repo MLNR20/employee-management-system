@@ -79,7 +79,8 @@ export const createShiftAssignmentUseCases = ({
 
       const from = assignment.effectiveFrom;
       const records = (await attendanceRepository.findBetween(from, "9999-12-31", assignment.employeeId)).filter(
-        (record) => !next || record.date < next.effectiveFrom
+        // A day of paid leave is not work on the shift.
+        (record) => !record.leaveRequestId && (!next || record.date < next.effectiveFrom)
       );
       const holidays = holidayRepository ? await holidayRepository.findBetween(from, "9999-12-31") : [];
 

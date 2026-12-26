@@ -81,7 +81,7 @@ export function byMonth(days) {
  * @returns {{date: string, present: number, late: number, onLeave: number, noRecord: number}}
  */
 export function dayBreakdown(day, { employees, records, leaves }) {
-  const recorded = new Map(records.filter((record) => record.date === day).map((record) => [record.employeeId, record]));
+  const recorded = new Map(records.filter((record) => record.date === day && !record.leaveRequestId).map((record) => [record.employeeId, record]));
   const onLeave = absentOn(day, leaves);
   const counts = { date: day, present: 0, late: 0, onLeave: 0, noRecord: 0 };
 

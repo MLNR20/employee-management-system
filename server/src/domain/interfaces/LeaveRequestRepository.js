@@ -2,6 +2,11 @@ import { Repository } from "./Repository.js";
 
 /** @extends {Repository<import("../leave/LeaveRequest").LeaveRequest>} */
 export class LeaveRequestRepository extends Repository {
+  /** The employee's requests in one of `statuses` that share a day with `from` to `to` (both included). */
+  async findOverlapping(employeeId, from, to, statuses) {
+    throw new Error("LeaveRequestRepository.findOverlapping not implemented");
+  }
+
   /** @returns {Promise<import("../leave/LeaveRequest").LeaveRequest[]>} */
   async findByEmployeeId(employeeId) {
     throw new Error("LeaveRequestRepository.findByEmployeeId not implemented");

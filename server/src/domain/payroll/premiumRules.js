@@ -22,6 +22,8 @@ const round2 = (number) => Math.round(number * 100) / 100;
 export function dayPay(record, holidayType = null) {
   const hours = record.hoursWorked ?? 0;
   const rate = record.hourlyRate ?? 0;
+  // A day of paid leave is not work, so a holiday declared on it later earns no premium.
+  if (record.leaveRequestId) holidayType = null;
   const holidayPremium =
     holidayType === null ? 0 : holidayType === HolidayType.SPECIAL ? PREMIUMS.specialHoliday : PREMIUMS.regularHoliday;
   const dayRate = rate * (1 + holidayPremium);

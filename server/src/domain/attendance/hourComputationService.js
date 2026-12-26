@@ -79,6 +79,12 @@ function shiftEndFor(shift, date, timeIn, utcOffsetMinutes) {
   return localMinutes(timeIn, utcOffsetMinutes) < endYesterday ? endYesterday : endToday;
 }
 
+/** When the record's shift was due to end, or null without a shift or on a day it does not cover. */
+export function scheduledEndOf(record, shift, utcOffsetMinutes = 0) {
+  if (!shift || scheduledHoursOn(shift, record.date) === 0) return null;
+  return new Date((shiftEndFor(shift, record.date, record.timeIn, utcOffsetMinutes) - utcOffsetMinutes) * MS_PER_MINUTE);
+}
+
 /**
  * One for every full hour between the shift's scheduled end and the time out. On a day the shift does
  * not cover there is no scheduled end, so every full hour worked counts. Without a shift there is none.

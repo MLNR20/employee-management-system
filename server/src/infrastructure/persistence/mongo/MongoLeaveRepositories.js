@@ -98,6 +98,17 @@ export class MongoLeaveRequestRepository extends MongoRepository {
     return docs.map(toLeaveRequest);
   }
 
+  async findOverlapping(employeeId, from, to, statuses) {
+    if (!isValid(employeeId)) return [];
+    const docs = await LeaveRequestModel.find({
+      employeeId,
+      status: { $in: statuses },
+      startDate: { $lte: to },
+      endDate: { $gte: from },
+    }).lean();
+    return docs.map(toLeaveRequest);
+  }
+
   async findApprovedBetween(fromDay, toDay) {
     const docs = await LeaveRequestModel.find({
       status: "approved",

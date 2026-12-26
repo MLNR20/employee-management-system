@@ -7,6 +7,7 @@ import { createSocketServer } from './src/infrastructure/realtime/createSocketSe
 import { replaceLegacyUniqueIndexes } from './src/infrastructure/persistence/mongo/softDeleteIndexes.js';
 import { startPayrollPeriodJob } from './src/infrastructure/jobs/payrollPeriodJob.js';
 import { startMilestoneJob } from './src/infrastructure/jobs/milestoneJob.js';
+import { startOverdueShiftJob } from './src/infrastructure/jobs/overdueShiftJob.js';
 
 const DATABASE_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
 const app = createApp({
@@ -47,6 +48,8 @@ mongoose.connect(config.dbConnection).then(async ()=>{
         milestoneUseCases: useCases.milestoneUseCases,
         utcOffsetMinutes: config.WORK_UTC_OFFSET_MINUTES,
     });
+    // Closes shifts nobody timed out of, now and every 10 minutes.
+    startOverdueShiftJob({ attendanceUseCases: useCases.attendanceUseCases });
     // Before soft delete, unique indexes counted every document. Replace any that are left.
     const dropped = await replaceLegacyUniqueIndexes();
     if (dropped.length) console.log(`Replaced unique indexes: ${dropped.join(', ')}`);

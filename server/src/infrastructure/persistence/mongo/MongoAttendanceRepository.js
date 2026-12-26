@@ -16,6 +16,8 @@ const toAttendance = (doc) =>
     timeOut: doc.timeOut ?? null,
     hourlyRate: doc.hourlyRate,
     hoursWorked: doc.hoursWorked ?? null,
+    leaveRequestId: doc.leaveRequestId ? String(doc.leaveRequestId) : null,
+    autoStoppedAt: doc.autoStoppedAt ?? null,
     shiftId: doc.shiftId ? String(doc.shiftId) : null,
     lateMinutes: doc.lateMinutes ?? 0,
     isHoliday: doc.isHoliday ?? false,
@@ -79,6 +81,21 @@ export class MongoAttendanceRepository extends MongoRepository {
   async findOpenByEmployeeId(employeeId) {
     if (!mongoose.isValidObjectId(employeeId)) return null;
     const doc = await AttendanceModel.findOne({ employeeId, timeOut: null }).sort({ timeIn: -1 }).lean();
+    return doc ? toAttendance(doc) : null;
+  }
+
+  async findAllOpen() {
+    const docs = await AttendanceModel.find({ timeOut: null }).lean();
+    return docs.map(toAttendance);
+  }
+
+  /** Writes `changes` only if the record is still open, so a time out made meanwhile is never overwritten. */
+  async closeIfOpen(id, changes) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const doc = await AttendanceModel.findOneAndUpdate({ _id: id, timeOut: null }, changes, {
+      new: true,
+      runValidators: true,
+    }).lean();
     return doc ? toAttendance(doc) : null;
   }
 

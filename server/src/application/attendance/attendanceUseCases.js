@@ -5,13 +5,14 @@ import { localDay, lateMinutesFor } from "../../domain/attendance/localTime.js";
 import {
   DERIVED_FIELDS,
   assertValidAttendance,
-  hourlyRateFromSalary,
   pickAttendanceFields,
 } from "../../domain/attendance/attendanceRules.js";
-import { computeDayDetails, computeHoursWorked } from "../../domain/attendance/hourComputationService.js";
+import { computeDayDetails, computeHoursWorked, scheduledEndOf } from "../../domain/attendance/hourComputationService.js";
+import { createHourlyRateResolver } from "./hourlyRate.js";
 import { createAttendanceFilterService } from "./attendanceFilterService.js";
 
 const TIME_FIELDS = ["employeeId", "timeIn", "lunchOut", "lunchIn", "timeOut", "hourlyRate"];
+const AUTO_STOP_AFTER_MS = 60 * 60 * 1000; // past the shift's scheduled end
 const RECENT_RECORDS = 14; // how many past days an employee sees in the portal
 const PUNCH_FOR = {
   timeIn: PunchType.CLOCK_IN,
@@ -38,6 +39,7 @@ const PUNCH_FOR = {
  *   without it no punches are kept
  * @param {number} [deps.utcOffsetMinutes] the workplace clock: shifts and the working day are in local time
  * @param {() => Date} [deps.now] the clock; tests pass a fixed one
+ * @param {(work: () => Promise<any>) => Promise<any>} [deps.runInTransaction] keeps the writes of `work` together
  */
 export const createAttendanceUseCases = ({
   attendanceRepository,
@@ -48,6 +50,7 @@ export const createAttendanceUseCases = ({
   punchRepository,
   utcOffsetMinutes = 0,
   now = () => new Date(),
+  runInTransaction = (work) => work(),
 }) => {
   const crud = createCrudUseCases({
     repository: attendanceRepository,
@@ -66,21 +69,8 @@ export const createAttendanceUseCases = ({
     return employee;
   };
 
-  /**
-   * The rate for a working day. Only HR sets rates (see salaryRateUseCases), so a rate sent with an
-   * attendance request is never used: it is the one HR assigned for that day, else one worked out
-   * from the employee's monthly salary.
-   */
-  const resolveHourlyRate = async (employee, day) => {
-    const assigned = salaryRateRepository ? await salaryRateRepository.findEffective(employee.id, day) : null;
-    if (assigned) return assigned.hourlyRate;
-
-    const derived = hourlyRateFromSalary(employee.salary);
-    if (derived === null) {
-      throw new ValidationError("This employee has no hourly rate yet. HR must assign one first.");
-    }
-    return derived;
-  };
+  // A rate sent with an attendance request is never used: see hourlyRate.js.
+  const resolveHourlyRate = createHourlyRateResolver(salaryRateRepository);
 
   /**
    * The shift the employee was on the day they timed in and how late they were. Like the rate, this is
@@ -212,16 +202,85 @@ export const createAttendanceUseCases = ({
       const merged = { ...Object.fromEntries(TIME_FIELDS.map((field) => [field, existing[field]])), ...changes };
 
       assertValidAttendance(merged);
-      await assertOneRecordPerDay(merged.employeeId, dayOf(merged.timeIn), id);
+      const day = dayOf(merged.timeIn);
+      await assertOneRecordPerDay(merged.employeeId, day, id);
 
-      const moved =
-        merged.employeeId !== existing.employeeId || new Date(merged.timeIn).getTime() !== new Date(existing.timeIn).getTime();
-      const record = await crud.update(id, {
-        ...merged,
-        ...(moved && (await scheduleFor(merged.employeeId, merged.timeIn))),
-        ...(await detailsFor(merged)),
+      const newOwner = merged.employeeId !== existing.employeeId;
+      if (newOwner) {
+        if (existing.leaveRequestId) {
+          throw new InvalidStateError("This record pays an approved leave, so it cannot be moved to another employee");
+        }
+        await findActiveEmployee(merged.employeeId);
+      }
+
+      const moved = newOwner || new Date(merged.timeIn).getTime() !== new Date(existing.timeIn).getTime();
+      // Read before the transaction: these run in parallel, which a transaction does not allow.
+      const schedule = moved ? await scheduleFor(merged.employeeId, merged.timeIn) : {};
+      const details = await detailsFor(merged);
+      const record = await runInTransaction(async () => {
+        // The stored rate belongs to one employee on one day, so it follows the record when either changes.
+        if (salaryRateRepository && (newOwner || day !== existing.date)) {
+          const assigned = await salaryRateRepository.findEffective(merged.employeeId, day);
+          if (assigned) merged.hourlyRate = assigned.hourlyRate;
+          else if (newOwner) {
+            throw new ValidationError(`This employee has no hourly rate on file for ${day}. Assign one, then move the record.`);
+          }
+        }
+        return crud.update(id, {
+          ...merged,
+          ...schedule,
+          ...details,
+        });
       });
       return withPunches(record);
+    },
+
+    /**
+     * Closes every record still open an hour after its shift was due to end, as timed out at that moment.
+     * No overtime is given for it, since nobody confirmed the hour was worked: HR can correct the record.
+     * A record without a scheduled end (no shift, or a day off) is left open and counted as skipped.
+     */
+    async stopOverdue() {
+      let stopped = 0;
+      let skipped = 0;
+      for (const open of await attendanceRepository.findAllOpen()) {
+        try {
+          const shift = shiftLookup ? await shiftLookup.effectiveShift(open.employeeId, open.date) : null;
+          const end = scheduledEndOf(open, shift, utcOffsetMinutes);
+          if (!end) {
+            skipped++;
+            continue;
+          }
+          const stopAt = new Date(end.getTime() + AUTO_STOP_AFTER_MS);
+          if (now() < stopAt) continue; // not overdue yet
+          if (new Date(open.timeIn) >= stopAt || (open.lunchOut && new Date(open.lunchOut) > stopAt)) {
+            skipped++; // timed in or out to lunch after the shift was over: only HR can say what happened
+            continue;
+          }
+
+          // A lunch never ended is taken to have lasted as long as the shift allows.
+          const lunchIn =
+            open.lunchOut && !open.lunchIn
+              ? new Date(Math.min(new Date(open.lunchOut).getTime() + shift.lunchMinutes * 60 * 1000, stopAt.getTime()))
+              : open.lunchIn;
+          const next = { ...open, lunchIn, timeOut: stopAt };
+          const record = await attendanceRepository.closeIfOpen(open.id, {
+            lunchIn,
+            timeOut: stopAt,
+            autoStoppedAt: stopAt,
+            hoursWorked: computeHoursWorked(next),
+            ...(await detailsFor(next)),
+            overtimeHours: 0,
+          });
+          if (!record) continue; // the employee timed out while this was running
+          await withPunches(record);
+          stopped++;
+        } catch (error) {
+          console.error(`Could not stop attendance record ${open.id}`, error);
+          skipped++;
+        }
+      }
+      return { stopped, skipped };
     },
 
     /**

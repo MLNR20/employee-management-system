@@ -556,7 +556,7 @@ test("leave requests: filing validates dates and balance, status starts pending"
   const type = (await call("POST", "/leave-types/", { token, body: { name: "LR Annual", isPaid: true } })).body;
   await call("POST", "/leave-balances/", {
     token,
-    body: { employeeId: employee._id, leaveTypeId: type._id, maxLeaves: 5 },
+    body: { employeeId: employee._id, leaveTypeId: type._id, maxLeaves: 4 },
   });
 
   const file = (body) =>
@@ -580,7 +580,12 @@ test("leave requests: filing validates dates and balance, status starts pending"
   assert.equal((await file({ startDate: "2025-02-31", endDate: "2025-03-03" })).status, 400); // not a real date
   assert.equal((await file({ startDate: "03/03/2025", endDate: "03/05/2025" })).status, 400);
   assert.equal((await file({})).status, 400);
-  assert.equal((await file({ startDate: "2025-05-01", endDate: "2025-05-10" })).status, 400); // 10 days > 5 available
+  assert.equal((await file({ startDate: "2025-05-05", endDate: "2025-05-09" })).status, 400); // 5 days > 4 available
+
+  // Friday to Monday takes in a weekend
+  const weekend = await file({ startDate: "2025-03-07", endDate: "2025-03-10" });
+  assert.equal(weekend.status, 400);
+  assert.match(weekend.body.message, /Only weekdays.*2025-03-08 is a Saturday/);
 
   const other = (await call("POST", "/leave-types/", { token, body: { name: "LR No Balance" } })).body;
   const noBalance = await call("POST", "/leave-requests/", {
@@ -692,7 +697,7 @@ test("approval: cannot approve beyond the balance, even when filed before it was
       })
     ).body;
 
-  const a = await file("2025-08-01", "2025-08-03"); // 3 days
+  const a = await file("2025-08-04", "2025-08-06"); // 3 days
   const b = await file("2025-09-01", "2025-09-03"); // 3 days, but only 4 in total
 
   assert.equal((await call("POST", `/leave-requests/${a._id}/approve`, { token })).status, 200);
@@ -1060,7 +1065,7 @@ test("an employee files leave for themselves, sees only their own leave and can 
   const ann = await portalEmployee(admin, "leave-ann@example.com");
   const bob = await portalEmployee(admin, "leave-bob@example.com");
   const type = (await call("POST", "/leave-types/", { token: admin, body: { name: "Portal Annual", isPaid: true } })).body;
-  await call("POST", "/leave-balances/", { token: admin, body: { employeeId: ann.id, leaveTypeId: type._id, maxLeaves: 5 } });
+  await call("POST", "/leave-balances/", { token: admin, body: { employeeId: ann.id, leaveTypeId: type._id, maxLeaves: 4 } });
 
   assert.equal((await call("GET", "/employee-portal/leave-types")).status, 401);
   assert.equal((await call("GET", "/employee-portal/leave-types", { token: admin })).status, 401);
@@ -1086,7 +1091,7 @@ test("an employee files leave for themselves, sees only their own leave and can 
   // more days than the balance allows, bad dates, and a leave type with no balance are all refused
   const tooMany = await call("POST", "/employee-portal/leave-requests", {
     token: ann.token,
-    body: { leaveTypeId: type._id, startDate: "2030-04-01", endDate: "2030-04-30" },
+    body: { leaveTypeId: type._id, startDate: "2030-04-01", endDate: "2030-04-05" },
   });
   assert.equal(tooMany.status, 400);
   const badDates = await call("POST", "/employee-portal/leave-requests", {

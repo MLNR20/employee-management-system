@@ -308,6 +308,12 @@ export class InMemoryLeaveRequestRepository extends InMemoryRepository {
     return [...this.items.values()].filter((r) => r.employeeId === employeeId);
   }
 
+  async findOverlapping(employeeId, from, to, statuses) {
+    return [...this.items.values()].filter(
+      (r) => r.employeeId === employeeId && statuses.includes(r.status) && r.startDate <= to && r.endDate >= from
+    );
+  }
+
   async findApprovedBetween(fromDay, toDay) {
     const day = (value) => new Date(value).toISOString().slice(0, 10);
     return [...this.items.values()].filter(
@@ -611,6 +617,15 @@ export class InMemoryAttendanceRepository extends InMemoryRepository {
 
   async findByEmployeeAndDate(employeeId, date) {
     return [...this.items.values()].find((a) => a.employeeId === employeeId && a.date === date) ?? null;
+  }
+
+  async findAllOpen() {
+    return [...this.items.values()].filter((a) => !a.timeOut);
+  }
+
+  async closeIfOpen(id, changes) {
+    const record = this.items.get(id);
+    return record && !record.timeOut ? this.update(id, changes) : null;
   }
 
   async findByEmployeeId(employeeId, limit = 14) {

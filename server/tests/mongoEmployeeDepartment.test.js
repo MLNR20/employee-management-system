@@ -15,7 +15,8 @@ before(async () => {
   const url = new URL(uri);
   assert.match(url.pathname.slice(1), /^ems_test_\w+$/, "MONGO_TEST_URI must name a database starting with ems_test_");
   url.pathname += "_departments";
-  await mongoose.connect(url.href, { autoIndex: false, serverSelectionTimeoutMS: 5000 });
+  // autoCreate off: a model still being set up must not bring back a collection after the database is dropped
+  await mongoose.connect(url.href, { autoCreate: false, autoIndex: false, serverSelectionTimeoutMS: 5000 });
   assert.equal((await mongoose.connection.db.listCollections().toArray()).length, 0, "the test database must start empty");
   ownsDatabase = true;
 });

@@ -2,6 +2,16 @@ import { Repository } from "./Repository.js";
 
 /** @extends {Repository<import("../attendance/Attendance").Attendance>} */
 export class AttendanceRepository extends Repository {
+  /** @returns {Promise<import("../attendance/Attendance").Attendance[]>} every record with no time out */
+  async findAllOpen() {
+    throw new Error("AttendanceRepository.findAllOpen not implemented");
+  }
+
+  /** Applies `changes` to the record only while it has no time out; null when it already has one. */
+  async closeIfOpen(id, changes) {
+    throw new Error("AttendanceRepository.closeIfOpen not implemented");
+  }
+
   /** @returns {Promise<import("../attendance/Attendance").Attendance | null>} the employee's record for that "YYYY-MM-DD" day */
   async findByEmployeeAndDate(employeeId, date) {
     throw new Error("AttendanceRepository.findByEmployeeAndDate not implemented");

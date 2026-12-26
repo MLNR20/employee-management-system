@@ -45,6 +45,7 @@ import { createEmergencyContactUseCases } from "./application/employee/emergency
 import { MongoEmergencyContactRepository } from "./infrastructure/persistence/mongo/MongoEmergencyContactRepository.js";
 import { createAttendanceUseCases } from "./application/attendance/attendanceUseCases.js";
 import { MongoAttendanceRepository } from "./infrastructure/persistence/mongo/MongoAttendanceRepository.js";
+import { runInTransaction } from "./infrastructure/persistence/mongo/runInTransaction.js";
 import { createSalaryRateUseCases } from "./application/salary/salaryRateUseCases.js";
 import { createPayrollUseCases } from "./application/payroll/payrollUseCases.js";
 import { createPayrollPeriodUseCases } from "./application/payroll/periodUseCases.js";
@@ -146,6 +147,7 @@ export const attendanceUseCases = createAttendanceUseCases({
   holidayRepository,
   punchRepository: new MongoPunchRepository(),
   utcOffsetMinutes,
+  runInTransaction,
 });
 
 const payrollDeductionRepository = new MongoPayrollDeductionRepository();
@@ -279,6 +281,12 @@ export const leaveRequestUseCases = createLeaveRequestUseCases({
   leaveTypeRepository,
   administratorRepository,
   notificationUseCases,
+  attendanceRepository,
+  salaryRateRepository,
+  shiftLookup: shiftAssignmentUseCases,
+  holidayRepository,
+  utcOffsetMinutes,
+  runInTransaction,
 });
 
 export const auditLogUseCases = createAuditLogUseCases({

@@ -34,6 +34,8 @@ export class Attendance extends Entity {
     timeOut = null,
     hourlyRate,
     hoursWorked = null,
+    leaveRequestId = null,
+    autoStoppedAt = null,
     shiftId = null,
     lateMinutes = 0,
     isHoliday = false,
@@ -53,6 +55,8 @@ export class Attendance extends Entity {
     this.timeOut = timeOut;
     this.hourlyRate = hourlyRate;
     this.hoursWorked = hoursWorked;
+    this.leaveRequestId = leaveRequestId; // the approved leave this day pays, else null
+    this.autoStoppedAt = autoStoppedAt; // when the system closed it for the employee, else null
     this.shiftId = shiftId;
     this.lateMinutes = lateMinutes;
     this.isHoliday = isHoliday;

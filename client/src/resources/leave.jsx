@@ -1,3 +1,4 @@
+import { WeekdayLeaveValidator } from "../validation/WeekdayLeaveValidator";
 import {
   useLeaveTypes,
   useLeaveTypesPage,
@@ -235,7 +236,9 @@ export const leaveRequestResource = {
       type: "date",
       required: true,
       validate: (value, all) =>
-        all.startDate && value < all.startDate ? "The end date cannot be before the start date." : undefined,
+        all.startDate && value < all.startDate
+          ? "The end date cannot be before the start date."
+          : WeekdayLeaveValidator.error(all.startDate, value),
     },
     { name: "reason", label: "Reason", type: "textarea" },
   ],

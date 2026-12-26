@@ -6,6 +6,7 @@ import PortalLayout from "../../components/employee/PortalLayout";
 import SidebarIcon from "../../components/SidebarIcon";
 import LeaveCalendar, { dayOf, inclusiveDays } from "../../components/employee/LeaveCalendar";
 import { employeePortal } from "../../container";
+import { WeekdayLeaveValidator } from "../../validation/WeekdayLeaveValidator";
 
 const emptyForm = { leaveTypeId: "", startDate: "", endDate: "", reason: "" };
 
@@ -81,12 +82,14 @@ export default function EmployeeLeave() {
 
   const days = form.startDate && form.endDate && form.endDate >= form.startDate ? inclusiveDays(form.startDate, form.endDate) : 0;
   const available = form.leaveTypeId ? balanceFor(form.leaveTypeId)?.availableLeaves : undefined;
+  const weekendError = WeekdayLeaveValidator.error(form.startDate, form.endDate);
 
   const submit = (event) => {
     event.preventDefault();
     if (!form.leaveTypeId) return enqueueSnackbar("Choose a leave type.", { variant: "error" });
     if (!form.startDate || !form.endDate) return enqueueSnackbar("Choose the first and last day.", { variant: "error" });
     if (form.endDate < form.startDate) return enqueueSnackbar("The last day cannot be before the first day.", { variant: "error" });
+    if (weekendError) return undefined; // already shown under the form
     apply.mutate({ ...form, reason: form.reason.trim() });
   };
 
@@ -181,10 +184,10 @@ export default function EmployeeLeave() {
                 {days > 0 ? `${days} ${days === 1 ? "day" : "days"} requested` : "Pick days on the calendar or enter dates."}
                 {days > 0 && available !== undefined && days > available ? ` · only ${available} left` : ""}
               </p>
-              <p className="leave-hint">Weekends count as leave days.</p>
+              <p className="leave-hint">Leave can only be filed for weekdays (Monday to Friday).</p>
 
               <div className="leave-actions">
-                <button type="submit" className="leave-submit" disabled={apply.isPending}>
+                <button type="submit" className="leave-submit" disabled={apply.isPending || Boolean(weekendError)}>
                   {apply.isPending ? "Sending…" : "Apply for leave"}
                 </button>
                 <button
@@ -198,6 +201,12 @@ export default function EmployeeLeave() {
                   Cancel
                 </button>
               </div>
+
+              {weekendError && (
+                <p role="alert" className="text-sm text-red-500">
+                  {weekendError}
+                </p>
+              )}
             </form>
           </div>
         </div>
