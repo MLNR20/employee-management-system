@@ -136,20 +136,19 @@ test("approving paid leave creates an 8 hour day for each working day, at that d
   const s = await setup({ utcOffsetMinutes: 480 });
   const ann = await s.hire("Ann", 100);
   await s.setRate(ann.id, 150, "2026-03-05"); // a raise part way through the leave
-  await s.holidayRepository.create({ date: "2026-03-04", name: "Holiday" });
   const type = await s.leaveType(true, ann);
-  const request = await s.file(ann, type, "2026-03-03", "2026-03-06");
+  const request = await s.file(ann, type, "2026-03-03", "2026-03-05");
   await s.approve(request);
 
   const created = await s.records(ann);
   assert.deepEqual(
     created.map((r) => [r.date, r.hoursWorked, r.hourlyRate, r.leaveRequestId === request.id]),
-    [["2026-03-03", 8, 100, true], ["2026-03-05", 8, 150, true], ["2026-03-06", 8, 150, true]]
+    [["2026-03-03", 8, 100, true], ["2026-03-04", 8, 100, true], ["2026-03-05", 8, 150, true]]
   );
   assert.equal(created[0].timeIn.toISOString(), "2026-03-03T00:00:00.000Z", "08:00 on a clock 8 hours ahead");
 
   const { data } = await s.payroll.report({ from: "2026-03-01", to: "2026-03-15" });
-  assert.equal(data[0].grossPay, 8 * 100 + 8 * 150 * 2);
+  assert.equal(data[0].grossPay, 8 * 100 * 2 + 8 * 150);
 });
 
 test("a holiday declared after approval adds no premium to a leave day", async () => {

@@ -7,6 +7,7 @@ import { WeekdayLeaveValidator } from "../../domain/leave/WeekdayLeaveValidator.
 import { createKeyedLock } from "../shared/keyedLock.js";
 import { createHourlyRateResolver } from "../attendance/hourlyRate.js";
 import { LeaveOverlapValidator } from "./LeaveOverlapValidator.js";
+import { HolidayLeaveValidator } from "./HolidayLeaveValidator.js";
 import { createPaidLeaveRecords } from "./paidLeaveRecords.js";
 
 /**
@@ -46,6 +47,7 @@ export const createLeaveRequestUseCases = ({
   runInTransaction = (work) => work(),
 }) => {
   const overlap = new LeaveOverlapValidator(leaveRequestRepository);
+  const holidayCheck = new HolidayLeaveValidator(holidayRepository);
   // Filing and approving check the employee's other leave and then write: one at a time for each employee.
   const oneAtATime = createKeyedLock();
   const paidLeaveRecords =
@@ -160,8 +162,10 @@ export const createLeaveRequestUseCases = ({
 
     /** An employee files leave. It needs a balance for that leave type with enough days left. */
     async fileLeave(input = {}) {
-      const { startDate, endDate, days } = validateLeaveRequest(input);
+      const { startDate, endDate } = validateLeaveRequest(input);
       WeekdayLeaveValidator.validate(startDate, endDate);
+      await holidayCheck.validate({ dateFrom: startDate, dateTo: endDate });
+      const days = await holidayCheck.countLeaveDays(startDate, endDate); // holidays are never leave days
 
       const employee = await employeeRepository.findById(input.employeeId);
       if (!employee) throw new ValidationError("That employee does not exist");
@@ -216,6 +220,8 @@ export const createLeaveRequestUseCases = ({
           status: LeaveStatus.APPROVED,
           excludeId: id,
         });
+        // A holiday may have been declared since the request was filed.
+        await holidayCheck.validate({ dateFrom: request.startDate, dateTo: request.endDate });
 
         const balance = await leaveBalanceRepository.findByEmployeeAndType(employeeId, request.leaveTypeId);
         if (!balance) throw new ValidationError("The employee no longer has a balance for this leave type");

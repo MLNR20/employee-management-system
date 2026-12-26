@@ -184,7 +184,7 @@ export default function EmployeeLeave() {
                 {days > 0 ? `${days} ${days === 1 ? "day" : "days"} requested` : "Pick days on the calendar or enter dates."}
                 {days > 0 && available !== undefined && days > available ? ` · only ${available} left` : ""}
               </p>
-              <p className="leave-hint">Leave can only be filed for weekdays (Monday to Friday).</p>
+              <p className="leave-hint">Leave can only be filed for working days: Monday to Friday, not on holidays.</p>
 
               <div className="leave-actions">
                 <button type="submit" className="leave-submit" disabled={apply.isPending || Boolean(weekendError)}>
