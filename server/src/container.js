@@ -1,4 +1,5 @@
 // Composition root: the only place that picks concrete implementations.
+import "./infrastructure/persistence/mongo/cancellationPlugin.js"; // first: it must precede the models
 import config from "./infrastructure/config/config.js";
 import { MongoAdministratorRepository } from "./infrastructure/persistence/mongo/MongoAdministratorRepository.js";
 import { MongoEmployeeRepository } from "./infrastructure/persistence/mongo/MongoEmployeeRepository.js";

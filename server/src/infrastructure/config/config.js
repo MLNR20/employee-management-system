@@ -53,6 +53,9 @@ export const config = {
     // come from the proxy's address and one busy client would exhaust the limit for everybody. 0 = no proxy.
     TRUST_PROXY: Number(process.env.TRUST_PROXY ?? 0),
 
+    // How long a request may run before its cancellation token is cancelled; 0 sets no limit.
+    REQUEST_TIMEOUT_MS: Number(process.env.REQUEST_TIMEOUT_MS ?? 30 * 1000),
+
     // Web addresses allowed to call the API from a browser, comma-separated, e.g.
     // CORS_ORIGINS=https://hr.example.com,http://localhost:3000. Empty allows every origin.
     CORS_ORIGINS: (process.env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean)

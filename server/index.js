@@ -13,6 +13,7 @@ const DATABASE_STATES = ['disconnected', 'connected', 'connecting', 'disconnecti
 const app = createApp({
     ...useCases,
     corsOrigins: config.CORS_ORIGINS,
+    requestTimeoutMs: config.REQUEST_TIMEOUT_MS,
     rateLimits: {
         api: { windowMs: config.RATE_LIMIT_WINDOW_MS, max: config.RATE_LIMIT_MAX },
         auth: { windowMs: config.AUTH_RATE_LIMIT_WINDOW_MS, max: config.AUTH_RATE_LIMIT_MAX },

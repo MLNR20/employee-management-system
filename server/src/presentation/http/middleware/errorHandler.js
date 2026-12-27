@@ -26,9 +26,11 @@ import {
   RoleInUseError,
   InvalidTokenError,
   NotFoundError,
+  OperationCanceledError,
   TokenExpiredError,
   ValidationError,
 } from "../../../domain/errors.js";
+import { CancellationReason } from "../../../application/shared/cancellation.js";
 
 // Single place where domain errors become HTTP responses. Order matters:
 // TokenExpiredError is a subclass of InvalidTokenError, so it comes first.
@@ -63,6 +65,14 @@ const MAPPINGS = [
   [EmployeeInUseError, () => ({ status: 409, body: {} })],
   [InvalidStateError, () => ({ status: 409, body: {} })],
   [NotFoundError, () => ({ status: 404, body: {} })],
+  // Timed out: 503. Otherwise the client has gone and nobody reads the answer; 499 is the usual code for that.
+  [
+    OperationCanceledError,
+    ({ reason }) =>
+      reason === CancellationReason.TIMEOUT
+        ? { status: 503, body: { code: "REQUEST_TIMEOUT", message: "The request took too long. Please try again." } }
+        : { status: 499, body: {} },
+  ],
 ];
 
 // Express identifies error middleware by its four parameters.
@@ -71,7 +81,7 @@ export const errorHandler = (error, req, res, next) => {
   const match = MAPPINGS.find(([ErrorClass]) => error instanceof ErrorClass);
 
   if (match) {
-    const { status, body } = match[1]();
+    const { status, body } = match[1](error);
     return res.status(status).json({ message: error.message, ...body });
   }
 

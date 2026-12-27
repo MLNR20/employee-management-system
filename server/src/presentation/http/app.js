@@ -35,6 +35,7 @@ import { createDashboardRouter } from "./routes/dashboardRoutes.js";
 import { createEmployeeAuthRouter, createEmployeePortalRouter } from "./routes/employeePortalRoutes.js";
 import { createAuthMiddleware } from "./middleware/authMiddleware.js";
 import { createAuditMiddleware } from "./middleware/auditMiddleware.js";
+import { createCancellationMiddleware } from "./middleware/cancellationMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { createCorsMiddleware } from "./middleware/corsMiddleware.js";
 import { createApiRateLimiter, createAuthRateLimiter } from "./middleware/rateLimitMiddleware.js";
@@ -87,6 +88,7 @@ export const createApp = ({
   getHealth = () => ({}), // optional: extra fields for GET /health, e.g. the database state
   corsOrigins = [], // origins browsers may call from; empty allows any (see middleware/corsMiddleware.js)
   rateLimits, // optional: { api, auth, trustProxy }; without it nothing is limited (see middleware/rateLimitMiddleware.js)
+  requestTimeoutMs = 0, // cancels the request's token after this long; 0 sets no limit (see middleware/cancellationMiddleware.js)
 }) => {
   const app = express();
   const requireAuth = createAuthMiddleware(authUseCases);
@@ -108,6 +110,7 @@ export const createApp = ({
     for (const path of AUTH_ATTEMPT_PATHS) app.post(path, authLimiter);
   }
   app.use(express.json());
+  app.use(createCancellationMiddleware({ timeoutMs: requestTimeoutMs }));
   if (auditLogUseCases) app.use(createAuditMiddleware(auditLogUseCases));
 
   // Role permissions, checked before any administrator route (see middleware/permissionPolicy.js).

@@ -179,3 +179,11 @@ export class DuplicateEmployeeDocumentError extends DomainError {
     super(message);
   }
 }
+
+/** The work was cancelled before it finished, like .NET's OperationCanceledException. */
+export class OperationCanceledError extends DomainError {
+  constructor(reason, message = "The operation was canceled") {
+    super(message);
+    this.reason = reason;
+  }
+}
