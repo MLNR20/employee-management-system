@@ -6,8 +6,6 @@ import SidebarIcon from "../SidebarIcon";
 const cellBorder = "border-b border-gray-200";
 // The small bold caption to the left of a control, shared by the search box and the filter controls.
 const captionClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
-// Inline: the compiled stylesheet has no utility for this size.
-const summaryStyle = { fontSize: "1.075rem" };
 
 /**
  * Reusable table with search, sorting and pagination.
@@ -256,7 +254,7 @@ export default function DataTable({
         {pending ? (
           <SkeletonBar width="10rem" />
         ) : (
-          <span style={summaryStyle}>
+          <span className="text-xs">
             Showing{" "}
             <strong className="font-bold text-gray-900">
               {totalRows === 0 ? 0 : start + 1}-{Math.min(start + pageSize, totalRows)}
