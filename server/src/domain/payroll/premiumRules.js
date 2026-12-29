@@ -27,14 +27,21 @@ export function dayPay(record, holidayType = null) {
   const holidayPremium =
     holidayType === null ? 0 : holidayType === HolidayType.SPECIAL ? PREMIUMS.specialHoliday : PREMIUMS.regularHoliday;
   const dayRate = rate * (1 + holidayPremium);
-  // Never more premium hours than hours worked (time past the shift end can include a break).
-  const overtimeHours = Math.min(record.overtimeHours ?? 0, Math.floor(hours));
+  // Approved overtime counts to the minute and is paid at the employee's assigned rate. Overtime on older
+  // records was counted in whole hours from the clock. Either way, never more than the hours paid.
+  const approved = record.overtimeRequestIds?.length > 0;
+  const overtimeRate = record.overtimeRate ?? rate;
+  const overtimeHours = Math.min(record.overtimeHours ?? 0, approved ? hours : Math.floor(hours));
   const nightHours = Math.min(record.nightHours ?? 0, Math.floor(hours));
 
+  const basic = hours * rate + (approved ? overtimeHours * (overtimeRate - rate) : 0);
+
   const parts = {
-    basicPay: round2(hours * rate),
-    holidayPay: round2(hours * rate * holidayPremium),
-    overtimePay: round2(overtimeHours * dayRate * (holidayType === null ? PREMIUMS.overtime : PREMIUMS.holidayOvertime)),
+    basicPay: round2(basic),
+    holidayPay: round2(basic * holidayPremium),
+    overtimePay: round2(
+      overtimeHours * overtimeRate * (1 + holidayPremium) * (holidayType === null ? PREMIUMS.overtime : PREMIUMS.holidayOvertime)
+    ),
     nightPay: round2(nightHours * dayRate * PREMIUMS.night),
   };
   return {

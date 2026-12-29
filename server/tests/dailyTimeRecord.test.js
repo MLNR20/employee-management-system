@@ -1,7 +1,8 @@
-// The daily time record figures: holiday, overtime, night work, lunch and overbreak.
+// The daily time record figures: holiday, night work, lunch and overbreak. Overtime comes from approved
+// requests only (see overtime.test.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeDayDetails, isNightShift } from "../src/domain/attendance/hourComputationService.js";
+import { computeDayDetails, isNightShift, scheduledEndOf } from "../src/domain/attendance/hourComputationService.js";
 import { createAttendanceUseCases } from "../src/application/attendance/attendanceUseCases.js";
 import { WorkShift } from "../src/domain/shift/WorkShift.js";
 import { Holiday } from "../src/domain/holiday/Holiday.js";
@@ -20,7 +21,7 @@ const shift = (props) => new WorkShift({ name: "Day", startTime: "08:00", endTim
 const details = (times, context) =>
   computeDayDetails({ date: "2026-11-02", ...times }, { utcOffsetMinutes: PH, ...context });
 
-test("lunch, overbreak and a whole hour of overtime for each full hour past the shift end", () => {
+test("lunch and overbreak, with no overtime from clocking out late", () => {
   const result = details(
     {
       timeIn: at("2026-11-02", "08:00"),
@@ -32,7 +33,6 @@ test("lunch, overbreak and a whole hour of overtime for each full hour past the 
   );
   assert.deepEqual(result, {
     isHoliday: false,
-    overtimeHours: 2,
     nightHours: 0,
     nightDifferential: false,
     lunchTime: 80,
@@ -58,24 +58,13 @@ test("night hours count the work between 10 PM and 6 AM, less lunch", () => {
   assert.equal(earlyStart.nightHours, 2);
 });
 
-test("overtime counts only from the scheduled end, even for a late time in", () => {
-  const overtime = (timeIn, timeOut, props) =>
-    details({ timeIn: at("2026-11-02", timeIn), timeOut: at("2026-11-02", timeOut) }, { shift: shift(props) }).overtimeHours;
+test("the scheduled end is the shift's, even for a late time in after midnight", () => {
+  const end = (date, timeIn, props) => scheduledEndOf({ date, timeIn: at(date, timeIn) }, shift(props), PH);
 
-  assert.equal(overtime("08:00", "17:59"), 0);
-  assert.equal(overtime("08:00", "18:00"), 1);
-  assert.equal(overtime("06:00", "17:00"), 0, "an early time in is not overtime");
-  assert.equal(overtime("10:00", "20:00"), 3, "late in, still counted from 17:00");
-
+  assert.deepEqual(end("2026-11-02", "10:00"), at("2026-11-02", "17:00"));
   // Timing in after midnight for the 10 PM shift that began the evening before.
-  const night = shift({ startTime: "22:00", endTime: "06:00" });
-  const late = computeDayDetails(
-    { date: "2026-11-03", timeIn: at("2026-11-03", "00:30"), timeOut: at("2026-11-03", "08:00") },
-    { shift: night, utcOffsetMinutes: PH }
-  );
-  assert.equal(late.overtimeHours, 2);
-
-  assert.equal(details({ timeIn: at("2026-11-02", "08:00"), timeOut: at("2026-11-02", "22:00") }).overtimeHours, 0, "no shift");
+  assert.deepEqual(end("2026-11-03", "00:30", { startTime: "22:00", endTime: "06:00" }), at("2026-11-03", "06:00"));
+  assert.equal(end("2026-11-01", "08:00"), null, "a rest day has no scheduled end");
 });
 
 test("anyone on a night shift gets the night differential from time in", () => {
@@ -89,7 +78,7 @@ test("anyone on a night shift gets the night differential from time in", () => {
   assert.equal(justIn.nightHours, 0);
 });
 
-test("a split shift's gap is not overbreak, and a rest day is all overtime", () => {
+test("a split shift's gap is not overbreak", () => {
   const split = shift({ endTime: "12:00", isSplitShift: true, splitStartTime: "16:00", splitEndTime: "20:00" });
   const times = {
     timeIn: at("2026-11-02", "08:00"),
@@ -99,11 +88,6 @@ test("a split shift's gap is not overbreak, and a rest day is all overtime", () 
   };
   assert.equal(details(times, { shift: split }).overbreak, 0);
 
-  const sunday = computeDayDetails(
-    { date: "2026-11-01", timeIn: at("2026-11-01", "08:00"), timeOut: at("2026-11-01", "11:00") },
-    { shift: shift(), utcOffsetMinutes: PH }
-  );
-  assert.equal(sunday.overtimeHours, 3);
 });
 
 test("the figures are stored as the day goes, and cannot be set by hand", async () => {
@@ -143,7 +127,10 @@ test("the figures are stored as the day goes, and cannot be set by hand", async 
 
   clock = at("2026-11-03", "01:30");
   const done = await useCases.timeOut(employee.id);
-  assert.deepEqual([done.nightHours, done.nightDifferential, done.overtimeHours], [3, true, 2]);
+  // The shift ended at 23:00: pay stops an hour later, and the real time out is kept for HR.
+  assert.deepEqual(done.timeOut, at("2026-11-03", "00:00"));
+  assert.deepEqual(done.actualTimeOut, clock);
+  assert.deepEqual([done.nightHours, done.nightDifferential, done.overtimeHours], [2, true, 0]);
   const types = async () => (await useCases.listPunches(done.id)).filter((p) => p.isActive).map((p) => p.punchType);
   assert.deepEqual(await types(), ["ClockIn", "LunchStart", "LunchEnd", "ClockOut"]);
 

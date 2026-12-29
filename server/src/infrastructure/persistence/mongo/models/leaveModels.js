@@ -43,7 +43,8 @@ export const LeaveRequestModel = mongoose.model("leaverequests", leaveRequestsSc
 
 const leaveApprovalsSchema = createEntitySchema({
   leaveRequestId: objectIdRef("leaverequests"),
-  approverId: objectIdRef("administrators"),
+  approverId: objectIdRef("administrators"), // an employee's id when approverType is "manager"
+  approverType: { type: String, enum: ["administrator", "manager"], default: "administrator" },
   decision: { type: String, enum: ["approved", "rejected"], required: true },
   remarks: { type: String, trim: true, default: "" },
 });

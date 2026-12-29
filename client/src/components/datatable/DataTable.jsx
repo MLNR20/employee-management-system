@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { SkeletonBar, SkeletonRows } from "../Skeleton";
 import SidebarIcon from "../SidebarIcon";
 
@@ -20,7 +20,7 @@ const captionClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
  *
  * columns: [{
  *   key:        property name on the row (also the column id)
- *   header:     heading text
+ *   header:     heading text, or (rows) => node, given every row matching the search (client mode)
  *   accessor?:  (row) => value used for sorting and searching in client mode (default row[key])
  *   searchValue?: (row) => text the search box matches in client mode, when that is not the accessor's value
  *   render?:    (row, index) => node to show instead of the raw value;
@@ -29,6 +29,8 @@ const captionClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
  *   sortable?:  client mode: default true when the column has a value to sort on
  *   searchable?: client mode: default true when the column has a value to search
  * }]
+ *
+ * pageResetKey: client mode: a change to it goes back to the first page (e.g. a filter the caller applies).
  *
  * toolbar: extra controls shown in the top row beside the search box (e.g. department and position filters).
  */
@@ -47,13 +49,19 @@ export default function DataTable({
   server = null,
   total = 0,
   toolbar = null,
+  pageResetKey,
 }) {
   const isServer = Boolean(server);
+  const id = useId(); // two tables may share a page, and each label must find its own control
 
   const [search, setSearch] = useState("");
   const [clientSort, setClientSort] = useState({ key: null, direction: "asc" });
   const [clientPage, setClientPage] = useState(0);
   const [clientPageSize, setClientPageSize] = useState(initialPageSize);
+
+  useEffect(() => {
+    setClientPage(0);
+  }, [pageResetKey]);
 
   // Server mode: wait for a pause in typing before asking the server.
   const setServerSearch = server?.setSearch;
@@ -142,12 +150,12 @@ export default function DataTable({
       <div className="mb-6 flex flex-row flex-wrap items-center gap-6">
         {searchable && (
           <div className="datatable-search flex flex-row items-center gap-2">
-            <label htmlFor="datatable-search" className={captionClass}>
+            <label htmlFor={`${id}-search`} className={captionClass}>
               Search
             </label>
             <input
               type="text"
-              id="datatable-search"
+              id={`${id}-search`}
               className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-72 p-2.5 h-10"
               value={search}
               disabled={isLoading}
@@ -161,11 +169,11 @@ export default function DataTable({
         {toolbar}
         {/* ml-auto keeps it at the far end of the row, level with the search bar. */}
         <div className="ml-auto flex flex-row items-center gap-2">
-          <label htmlFor="datatable-page-size" className={captionClass}>
+          <label htmlFor={`${id}-page-size`} className={captionClass}>
             Rows per page
           </label>
           <select
-            id="datatable-page-size"
+            id={`${id}-page-size`}
             className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-1.5 h-10"
             style={{ minWidth: "4.5rem" }}
             value={pageSize}
@@ -192,6 +200,7 @@ export default function DataTable({
               const sortable = isSortable(column);
               const sortKey = sortKeyOf(column);
               const active = sortable && sort.key === sortKey;
+              const header = typeof column.header === "function" ? column.header(rows) : column.header;
               return (
                 <th
                   key={column.key}
@@ -208,13 +217,13 @@ export default function DataTable({
                       className="font-bold flex items-center gap-1"
                       onClick={() => toggleSort(sortKey)}
                     >
-                      {column.header}
+                      {header}
                       <span aria-hidden="true" className="text-xs text-gray-400">
                         {active ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}
                       </span>
                     </button>
                   ) : (
-                    column.header
+                    header
                   )}
                 </th>
               );

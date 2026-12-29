@@ -1,3 +1,9 @@
+import {
+  ManpowerRequisitionForm,
+  ManpowerRequisitionFormHistory,
+  ManpowerRequisitionStep,
+} from "../src/domain/manpower/ManpowerRequisitionForm.js";
+import { OvertimeRequest, OvertimeRequestFeedback } from "../src/domain/overtime/OvertimeRequest.js";
 import { Holiday } from "../src/domain/holiday/Holiday.js";
 import { InvalidStateError } from "../src/domain/errors.js";
 // In-memory implementations of the domain contracts, for tests.
@@ -869,5 +875,76 @@ export class InMemoryPunchRepository extends InMemoryRepository {
 
   async removeForAttendance(attendanceId) {
     for (const punch of await this.findByAttendanceId(attendanceId)) this.items.delete(punch.id);
+  }
+}
+
+export class InMemoryManpowerRequisitionFormRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new ManpowerRequisitionForm(props), []);
+  }
+  async findByRequester(employeeId) {
+    return (await this.findAll()).filter((form) => form.requestedBy === employeeId);
+  }
+  async findByStatus(status) {
+    return (await this.findAll()).filter((form) => form.status === status);
+  }
+  async transition(id, from, changes) {
+    const form = await this.findById(id);
+    return form && form.status === from ? this.update(id, changes) : null;
+  }
+}
+
+export class InMemoryManpowerRequisitionStepRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new ManpowerRequisitionStep(props), []);
+  }
+  async findByFormId(formId) {
+    return (await this.findAll()).filter((step) => step.formId === formId);
+  }
+  async findByApprover(employeeId) {
+    return (await this.findAll()).filter((step) => step.approverId === employeeId);
+  }
+}
+
+export class InMemoryManpowerRequisitionFormHistoryRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new ManpowerRequisitionFormHistory(props), []);
+  }
+  async findByFormId(formId) {
+    return (await this.findAll()).filter((entry) => entry.manpowerRequisitionFormId === formId);
+  }
+}
+
+export class InMemoryOvertimeRequestRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new OvertimeRequest(props), [], () => new Error("unreachable"));
+  }
+
+  async findByEmployeeId(employeeId) {
+    return [...this.items.values()].filter((r) => r.employeeId === employeeId);
+  }
+
+  async findApproved(employeeId, day) {
+    return [...this.items.values()].filter(
+      (r) => r.employeeId === employeeId && r.requestDayOfOvertime === day && r.isApproved === "Approved"
+    );
+  }
+
+  async transition(id, from, changes) {
+    const request = this.items.get(id);
+    if (!request || request.isApproved !== from) return null;
+    const updated = new OvertimeRequest({ ...request, ...changes, dateUpdated: new Date() });
+    this.items.set(id, updated);
+    return updated;
+  }
+}
+
+export class InMemoryOvertimeRequestFeedbackRepository extends InMemoryRepository {
+  constructor() {
+    super((props) => new OvertimeRequestFeedback(props), [], () => new Error("unreachable"));
+  }
+
+  async findByRequestId(overtimeRequestId) {
+    return [...this.items.values()].filter((f) => f.overtimeRequestId === overtimeRequestId);
   }
 }

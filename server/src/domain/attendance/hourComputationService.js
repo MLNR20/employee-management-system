@@ -33,9 +33,6 @@ export function scheduledHoursOn(shift, day) {
   return shift.workDays.includes(weekday) ? shift.scheduledWorkHours : 0;
 }
 
-/** Hours worked beyond the scheduled ones. Working short is not negative overtime. */
-export const computeOvertimeHours = (hoursWorked, scheduledHours) => round2(Math.max(0, hoursWorked - scheduledHours));
-
 /** How many of the minutes from `from` to `to`, counted from some local midnight, are night time. */
 function nightMinutesIn(from, to) {
   const nightLength = MINUTES_PER_DAY - NIGHT_FROM_MINUTES + NIGHT_TO_MINUTES;
@@ -85,18 +82,6 @@ export function scheduledEndOf(record, shift, utcOffsetMinutes = 0) {
   return new Date((shiftEndFor(shift, record.date, record.timeIn, utcOffsetMinutes) - utcOffsetMinutes) * MS_PER_MINUTE);
 }
 
-/**
- * One for every full hour between the shift's scheduled end and the time out. On a day the shift does
- * not cover there is no scheduled end, so every full hour worked counts. Without a shift there is none.
- */
-function overtimeHoursFor(record, shift, utcOffsetMinutes) {
-  if (!shift) return 0;
-  if (scheduledHoursOn(shift, record.date) === 0) return Math.floor(computeHoursWorked(record));
-
-  const past = localMinutes(record.timeOut, utcOffsetMinutes) - shiftEndFor(shift, record.date, record.timeIn, utcOffsetMinutes);
-  return Math.max(0, Math.floor(past / 60));
-}
-
 /** The unpaid break a day allows: the shift's lunch, plus the gap between the parts of a split shift. */
 const allowedBreakMinutes = (shift) => {
   if (!shift) return STANDARD_LUNCH_MINUTES;
@@ -105,8 +90,9 @@ const allowedBreakMinutes = (shift) => {
 };
 
 /**
- * The parts of a daily time record that follow from its times, shift and day. Hours are whole: they count
- * only once completed. Overtime and night hours are 0 until the employee has timed out.
+ * The parts of a daily time record that follow from its times, shift and day. Night hours are whole: they
+ * count only once completed, and are 0 until the employee has timed out. Overtime is not here: it comes from
+ * approved overtime requests only (see overtime/payableTime.js).
  *
  * `nightDifferential` is true for anyone on a night shift, from the moment they time in, and for anyone
  * who worked at night whatever their shift.
@@ -122,11 +108,8 @@ export function computeDayDetails(record, { shift = null, isHoliday = false, utc
   const tookLunch = Boolean(lunchOut && lunchIn);
   const lunchTime = tookLunch ? Math.round((new Date(lunchIn) - new Date(lunchOut)) / MS_PER_MINUTE) : 0;
 
-  let overtimeHours = 0;
   let nightMinutes = 0;
   if (timeIn && timeOut) {
-    overtimeHours = overtimeHoursFor(record, shift, utcOffsetMinutes);
-
     const stretches = tookLunch ? [[timeIn, lunchOut], [lunchIn, timeOut]] : [[timeIn, timeOut]];
     nightMinutes = stretches.reduce(
       (sum, [from, to]) => sum + nightMinutesIn(localMinutes(from, utcOffsetMinutes), localMinutes(to, utcOffsetMinutes)),
@@ -136,7 +119,6 @@ export function computeDayDetails(record, { shift = null, isHoliday = false, utc
 
   return {
     isHoliday,
-    overtimeHours,
     nightHours: Math.floor(nightMinutes / 60),
     nightDifferential: nightMinutes > 0 || Boolean(shift && isNightShift(shift)),
     lunchTime,
@@ -145,8 +127,8 @@ export function computeDayDetails(record, { shift = null, isHoliday = false, utc
 }
 
 /**
- * Hours, overtime and holiday work for finished days on one shift. On a day the shift does not cover,
- * every hour worked is overtime. Records that are not timed out yet are left out.
+ * Hours, overtime and holiday work for finished days on one shift. Hours are the record's paid hours and
+ * overtime its approved overtime. Records that are not timed out yet are left out.
  *
  * @param {Array<{date: string, timeIn: Date, lunchOut?: Date, lunchIn?: Date, timeOut?: Date}>} records
  * @param {import("../shift/WorkShift").WorkShift} shift
@@ -156,11 +138,11 @@ export function computeShiftHours(records, shift, holidays = new Set()) {
   const days = records
     .filter((record) => record.timeOut)
     .map((record) => {
-      const hoursWorked = computeHoursWorked(record);
+      const hoursWorked = record.hoursWorked ?? computeHoursWorked(record);
       return {
         date: record.date,
         hoursWorked,
-        overtimeHours: computeOvertimeHours(hoursWorked, scheduledHoursOn(shift, record.date)),
+        overtimeHours: record.overtimeHours ?? 0,
         isHoliday: holidays.has(record.date),
       };
     });

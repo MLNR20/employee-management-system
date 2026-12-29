@@ -85,6 +85,8 @@ export const createApp = ({
   jobUseCases, // optional: without it /jobs is not served
   jobApplicationUseCases, // optional, with jobUseCases: without both /job-applications and the portal job routes are not served
   ticketUseCases, // optional: without it /tickets and the portal ticket routes are not served
+  overtimeRequestUseCases, // optional: without it the portal overtime routes are not served
+  manpowerRequisitionUseCases, // optional: without it the portal manpower requisition routes are not served
   getHealth = () => ({}), // optional: extra fields for GET /health, e.g. the database state
   corsOrigins = [], // origins browsers may call from; empty allows any (see middleware/corsMiddleware.js)
   rateLimits, // optional: { api, auth, trustProxy }; without it nothing is limited (see middleware/rateLimitMiddleware.js)
@@ -195,6 +197,8 @@ export const createApp = ({
         borrowingUseCases,
         attendanceUseCases,
         ticketUseCases,
+        overtimeRequestUseCases,
+        manpowerRequisitionUseCases,
         requireEmployeeAuth,
       })
     );

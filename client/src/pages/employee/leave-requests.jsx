@@ -1,173 +1,224 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
+import DetailDrawer from "../../components/employee/DetailDrawer";
+import { leaveHistory } from "../../components/employee/DetailHistory";
+import DataTable from "../../components/datatable/DataTable";
+import OvertimeRequestModal from "../../components/overtime/OvertimeRequestModal";
+import { overtimeColumns, overtimeDetails, overtimeHistory, rangeText, statusBadge } from "../../components/overtime/overtimeView";
 import { dayOf } from "../../components/employee/LeaveCalendar";
+import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 import { employeePortal } from "../../container";
+
+const LEAVE_KEY = ["employee-portal", "leave-requests"];
+const OVERTIME_KEY = ["employee-portal", "overtime-requests"];
 
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
-/** Every leave request the employee has filed, newest first, with a side panel for the details. */
+const datesOf = (leave) => (leave.startDate === leave.endDate ? leave.startDate : `${leave.startDate} to ${leave.endDate}`);
+
+/** The employee's own leave and overtime requests, newest first, with a side panel for the details. */
 export default function EmployeeLeaveRequests() {
   const queryClient = useQueryClient();
   const { enqueueSnackbar } = useSnackbar();
-  const [detailId, setDetailId] = useState(null);
-
-  useEffect(() => {
-    if (!detailId) return undefined;
-    const onKey = (event) => event.key === "Escape" && setDetailId(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [detailId]);
+  const { employee: me } = useEmployeeAuth();
+  const [detail, setDetail] = useState(null); // { kind: "leave" | "overtime", id }
+  const [editing, setEditing] = useState(null); // null: closed, {}: new, a request: changing it
+  const closeDetail = useCallback(() => setDetail(null), []);
 
   const types = useQuery({ queryKey: ["employee-portal", "leave-types"], queryFn: employeePortal.getLeaveTypes });
-  const requests = useQuery({ queryKey: ["employee-portal", "leave-requests"], queryFn: employeePortal.getLeaveRequests });
+  const requests = useQuery({ queryKey: LEAVE_KEY, queryFn: employeePortal.getLeaveRequests });
+  const overtime = useQuery({ queryKey: OVERTIME_KEY, queryFn: employeePortal.getOvertimeRequests });
 
   const leaves = (requests.data ?? [])
     .map((r) => ({ ...r, startDate: dayOf(r.startDate), endDate: dayOf(r.endDate) }))
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
   const typeName = (id) => (types.data ?? []).find((t) => t._id === id)?.name ?? "Leave";
 
-  const cancel = useMutation({
+  const fail = (error) => enqueueSnackbar(messageOf(error), { variant: "error" });
+  const done = (message, ...keys) => () => {
+    enqueueSnackbar(message, { variant: "success" });
+    keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+  };
+
+  const cancelLeave = useMutation({
     mutationFn: employeePortal.cancelLeave,
+    onSuccess: done("Leave request cancelled.", LEAVE_KEY, ["employee-portal", "leave-balances"]),
+    onError: fail,
+  });
+  const saveOvertime = useMutation({
+    mutationFn: ({ id, ...fields }) => (id ? employeePortal.updateOvertime(id, fields) : employeePortal.fileOvertime(fields)),
     onSuccess: () => {
-      enqueueSnackbar("Leave request cancelled.", { variant: "success" });
-      queryClient.invalidateQueries({ queryKey: ["employee-portal", "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["employee-portal", "leave-balances"] });
+      done("Overtime request saved. It stays pending until your manager decides it.", OVERTIME_KEY)();
+      setEditing(null);
     },
-    onError: (error) => enqueueSnackbar(messageOf(error), { variant: "error" }),
+    onError: fail,
+  });
+  const cancelOvertime = useMutation({
+    mutationFn: employeePortal.cancelOvertime,
+    onSuccess: done("Overtime request cancelled.", OVERTIME_KEY),
+    onError: fail,
   });
 
-  const detail = leaves.find((leave) => leave._id === detailId);
+  const view = (kind, id, label) => (
+    <button type="button" className="leave-cancel" aria-label={`View ${label}`} onClick={() => setDetail({ kind, id })}>
+      View
+    </button>
+  );
+
+  const leaveColumns = [
+    { key: "type", header: "Type", accessor: (r) => typeName(r.leaveTypeId) },
+    { key: "dates", header: "Dates", accessor: (r) => r.startDate, searchValue: datesOf, render: datesOf },
+    { key: "days", header: "Days" },
+    { key: "status", header: "Status", render: (r) => statusBadge(r.status) },
+    {
+      key: "actions",
+      header: "Actions",
+      sortable: false,
+      searchable: false,
+      render: (r) => (
+        <div className="row-actions">
+          {view("leave", r._id, `${typeName(r.leaveTypeId)}, ${r.startDate}`)}
+          {r.status === "pending" && (
+            <button type="button" className="leave-cancel" onClick={() => cancelLeave.mutate(r._id)} disabled={cancelLeave.isPending}>
+              Cancel
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  const myOvertimeColumns = [
+    ...overtimeColumns,
+    {
+      key: "actions",
+      header: "Actions",
+      sortable: false,
+      searchable: false,
+      render: (r) => (
+        <div className="row-actions">
+          {view("overtime", r._id, `overtime, ${r.requestDayOfOvertime}`)}
+          {r.isApproved === "Pending" && (
+            <>
+              <button type="button" className="leave-cancel" onClick={() => setEditing(r)}>
+                Edit
+              </button>
+              <button type="button" className="leave-cancel" onClick={() => cancelOvertime.mutate(r._id)} disabled={cancelOvertime.isPending}>
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  const leave = detail?.kind === "leave" && leaves.find((r) => r._id === detail.id);
+  const extra = detail?.kind === "overtime" && (overtime.data ?? []).find((r) => r._id === detail.id);
 
   return (
     <PortalLayout>
-      <section className="portal-panel" aria-labelledby="leave-requests-heading">
-        <h2 id="leave-requests-heading" className="portal-panel-title">
-          My leaves
-        </h2>
-        <div className="leave-file-row">
-          <Link to="/employee/leave" className="leave-cancel leave-link">
-            Back to leave calendar
-          </Link>
-        </div>
+      <div className="portal-column">
+        <section className="portal-panel" aria-labelledby="leave-requests-heading">
+          <h2 id="leave-requests-heading" className="portal-panel-title">
+            My leaves
+          </h2>
+          <div className="leave-file-row">
+            <Link to="/employee/leave" state={{ file: true }} className="leave-submit leave-link">
+              File leave
+            </Link>
+            <Link to="/employee/leave" className="leave-cancel leave-link">
+              Back to leave calendar
+            </Link>
+          </div>
+          <div className="attendance-table-wrap">
+            <DataTable
+              columns={leaveColumns}
+              data={leaves}
+              getRowId={(r) => r._id}
+              isLoading={requests.isLoading}
+              error={requests.error}
+              emptyMessage={leaves.length === 0 ? "You have not filed any leave yet." : "No requests match your search."}
+            />
+          </div>
+        </section>
 
-        {leaves.length === 0 ? (
-          <p className="portal-empty">{requests.isLoading ? "Loading…" : "You have not filed any leave yet."}</p>
-        ) : (
-          <ul className="leave-list">
-            {leaves.map((leave) => (
-              <li key={leave._id} className="leave-item leave-item-clickable">
-                <button
-                  type="button"
-                  className="leave-item-open"
-                  aria-haspopup="dialog"
-                  aria-label={`View details of ${typeName(leave.leaveTypeId)}, ${leave.startDate}`}
-                  onClick={() => setDetailId(leave._id)}
-                >
-                  <span className="leave-item-title">{typeName(leave.leaveTypeId)}</span>
-                  <span className="leave-item-meta">
-                    {leave.startDate === leave.endDate ? leave.startDate : `${leave.startDate} to ${leave.endDate}`} · {leave.days}{" "}
-                    {leave.days === 1 ? "day" : "days"}
-                  </span>
-                  {leave.reason && <span className="leave-item-meta">{leave.reason}</span>}
-                </button>
-                <div className="leave-item-side">
-                  <span className={`leave-badge leave-badge-${leave.status}`}>{leave.status}</span>
-                  {leave.status === "pending" && (
-                    <button type="button" className="leave-cancel" onClick={() => cancel.mutate(leave._id)} disabled={cancel.isPending}>
-                      Cancel
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="portal-panel" aria-labelledby="overtime-requests-heading">
+          <h2 id="overtime-requests-heading" className="portal-panel-title">
+            My overtime requests
+          </h2>
+          <div className="leave-file-row">
+            <button type="button" className="leave-submit" onClick={() => setEditing({})}>
+              File overtime
+            </button>
+          </div>
+          <div className="attendance-table-wrap">
+            <DataTable
+              columns={myOvertimeColumns}
+              data={overtime.data ?? []}
+              getRowId={(r) => r._id}
+              isLoading={overtime.isLoading}
+              error={overtime.error}
+              emptyMessage={(overtime.data ?? []).length === 0 ? "You have not asked for any overtime yet." : "No requests match your search."}
+            />
+          </div>
+        </section>
+      </div>
 
-      {detail && (
-        <>
-          <div className="leave-drawer-backdrop" onMouseDown={() => setDetailId(null)} />
-          <aside className="leave-drawer" role="dialog" aria-modal="true" aria-labelledby="leave-detail-heading">
-            <div className="leave-drawer-head">
-              <h2 id="leave-detail-heading" className="portal-panel-title">
-                Leave details
-              </h2>
-              <button type="button" className="leave-drawer-close" aria-label="Close details" onClick={() => setDetailId(null)}>
-                ×
-              </button>
-            </div>
-            <div className="leave-drawer-body">
-              <p className="leave-drawer-type">{typeName(detail.leaveTypeId)}</p>
-              <span className={`leave-badge leave-badge-${detail.status}`}>{detail.status}</span>
-              <dl className="portal-details leave-drawer-details">
-                <div className="portal-detail-row">
-                  <dt>First day</dt>
-                  <dd>{detail.startDate}</dd>
-                </div>
-                <div className="portal-detail-row">
-                  <dt>Last day</dt>
-                  <dd>{detail.endDate}</dd>
-                </div>
-                <div className="portal-detail-row">
-                  <dt>Days</dt>
-                  <dd>{detail.days}</dd>
-                </div>
-                {(detail.dateCreated || detail.createdAt) && (
-                  <div className="portal-detail-row">
-                    <dt>Filed on</dt>
-                    <dd>{new Date(detail.dateCreated || detail.createdAt).toLocaleDateString()}</dd>
-                  </div>
-                )}
-                <div className="portal-detail-row">
-                  <dt>Reason</dt>
-                  <dd>{detail.reason || "None given"}</dd>
-                </div>
-                {detail.decision && (
-                  <>
-                    <div className="portal-detail-row">
-                      <dt>{detail.decision.decision === "approved" ? "Approved by" : "Rejected by"}</dt>
-                      <dd>{detail.decision.decidedBy}</dd>
-                    </div>
-                    {detail.decision.decidedAt && (
-                      <div className="portal-detail-row">
-                        <dt>Decided on</dt>
-                        <dd>{new Date(detail.decision.decidedAt).toLocaleDateString()}</dd>
-                      </div>
-                    )}
-                    {detail.decision.remarks && (
-                      <div className="portal-detail-row">
-                        <dt>Remarks</dt>
-                        <dd>{detail.decision.remarks}</dd>
-                      </div>
-                    )}
-                  </>
-                )}
-                {!detail.decision && detail.status === "pending" && (
-                  <div className="portal-detail-row">
-                    <dt>Approval</dt>
-                    <dd>Waiting for an administrator</dd>
-                  </div>
-                )}
-              </dl>
-              {detail.status === "pending" && (
-                <button
-                  type="button"
-                  className="leave-cancel"
-                  onClick={() => {
-                    cancel.mutate(detail._id);
-                    setDetailId(null);
-                  }}
-                  disabled={cancel.isPending}
-                >
-                  Cancel this request
-                </button>
-              )}
-            </div>
-          </aside>
-        </>
+      {editing && (
+        <OvertimeRequestModal
+          request={editing._id ? editing : undefined}
+          hasManager={me?.hasManager !== false}
+          isSaving={saveOvertime.isPending}
+          onSubmit={(fields) => saveOvertime.mutate({ id: editing._id, ...fields })}
+          onClose={() => setEditing(null)}
+        />
+      )}
+
+      {leave && (
+        <DetailDrawer
+          title="Leave details"
+          heading={typeName(leave.leaveTypeId)}
+          status={leave.status}
+          history={leaveHistory(leave)}
+          onClose={closeDetail}
+          rows={[
+            ["First day", leave.startDate],
+            ["Last day", leave.endDate],
+            ["Days", leave.days],
+            ["Filed on", (leave.dateCreated || leave.createdAt) && new Date(leave.dateCreated || leave.createdAt).toLocaleDateString()],
+            ["Reason", leave.reason || "None given"],
+            ["Approval", !leave.decision && leave.status === "pending" && "Waiting for your manager or HR"],
+          ]}
+        >
+          {leave.status === "pending" && (
+            <button
+              type="button"
+              className="leave-cancel"
+              onClick={() => {
+                cancelLeave.mutate(leave._id);
+                closeDetail();
+              }}
+              disabled={cancelLeave.isPending}
+            >
+              Cancel this request
+            </button>
+          )}
+        </DetailDrawer>
+      )}
+
+      {extra && (
+        <DetailDrawer
+          title="Overtime details"
+          heading={rangeText(extra)}
+          status={extra.isApproved}
+          history={overtimeHistory(extra)}
+          rows={overtimeDetails(extra)}
+          onClose={closeDetail}
+        />
       )}
     </PortalLayout>
   );

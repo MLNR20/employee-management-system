@@ -36,6 +36,10 @@ export class Attendance extends Entity {
     hoursWorked = null,
     leaveRequestId = null,
     autoStoppedAt = null,
+    payableUntil = null,
+    actualTimeOut = null,
+    overtimeRequestIds = [],
+    overtimeRate = null,
     shiftId = null,
     lateMinutes = 0,
     isHoliday = false,
@@ -56,6 +60,10 @@ export class Attendance extends Entity {
     this.hourlyRate = hourlyRate;
     this.hoursWorked = hoursWorked;
     this.leaveRequestId = leaveRequestId; // the approved leave this day pays, else null
+    this.payableUntil = payableUntil; // clocked time after this is not paid, until HR corrects the record
+    this.actualTimeOut = actualTimeOut; // when they really timed out, if that was past the cap
+    this.overtimeRequestIds = overtimeRequestIds; // the approved requests behind overtimeHours
+    this.overtimeRate = overtimeRate; // the assigned rate overtime is paid at
     this.autoStoppedAt = autoStoppedAt; // when the system closed it for the employee, else null
     this.shiftId = shiftId;
     this.lateMinutes = lateMinutes;

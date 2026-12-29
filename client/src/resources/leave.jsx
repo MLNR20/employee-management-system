@@ -167,6 +167,7 @@ function DecidedBy({ row }) {
   const decided = row.status === LeaveStatus.APPROVED || row.status === LeaveStatus.REJECTED;
   const { data: approvals = [], isLoading } = useLeaveApprovals(decided ? row.id : undefined);
   const { data: administrators = [], isLoading: loadingAdministrators } = useAdministrators();
+  const { data: employees = [] } = useEmployees();
 
   if (!decided) return <span className="text-gray-400">-</span>;
   if (isLoading || loadingAdministrators) return <SkeletonBar width="7rem" />;
@@ -175,7 +176,7 @@ function DecidedBy({ row }) {
 
   return (
     <span>
-      {nameOf(administrators, approval.approverId, (a) => a.fullName)}
+      {nameOf(approval.approverType === "manager" ? employees : administrators, approval.approverId, (a) => a.fullName)}
       {approval.dateCreated && (
         <span className="text-gray-400"> on {approval.dateCreated.toLocaleDateString()}</span>
       )}

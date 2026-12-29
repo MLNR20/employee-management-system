@@ -35,6 +35,7 @@ const toLeaveApproval = (doc) =>
     ...toBaseProps(doc),
     leaveRequestId: String(doc.leaveRequestId),
     approverId: String(doc.approverId),
+    approverType: doc.approverType ?? "administrator",
     decision: doc.decision,
     remarks: doc.remarks,
   });

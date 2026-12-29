@@ -17,8 +17,13 @@ export const DERIVED_FIELDS = [
   "nightDifferential",
   "lunchTime",
   "overbreak",
+  "payableUntil",
+  "actualTimeOut",
+  "overtimeRequestIds",
+  "overtimeRate",
+  "payableHours", // stored as hoursWorked
 ];
-const ALLOWED = ["employeeId", ...TIME_FIELDS, ...DERIVED_FIELDS, "isActive"];
+const ALLOWED = ["employeeId", ...TIME_FIELDS, ...DERIVED_FIELDS.filter((field) => field !== "payableHours"), "isActive"];
 
 // The employee record holds a monthly salary, not an hourly rate. When no rate is given at time in,
 // the rate is worked out from the salary: 22 working days a month, 8 hours a day.
@@ -82,6 +87,7 @@ export function pickAttendanceFields(input, utcOffsetMinutes = 0) {
   if ("hourlyRate" in picked) picked.hourlyRate = isMissing(picked.hourlyRate) ? undefined : Number(picked.hourlyRate);
   if (picked.timeIn) picked.date = localDay(picked.timeIn, utcOffsetMinutes);
 
-  picked.hoursWorked = computeHoursWorked({ ...input, ...picked });
+  // The paid hours when the use case worked them out, else simply time in to time out less lunch.
+  picked.hoursWorked = input.payableHours ?? computeHoursWorked({ ...input, ...picked });
   return picked;
 }

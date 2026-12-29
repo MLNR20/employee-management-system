@@ -88,10 +88,24 @@ export const createLeaveRequestUseCases = ({
     return remarks.trim();
   };
 
-  const assertApprover = async (approverId) => {
-    if (!approverId || !(await administratorRepository.findById(approverId))) {
+  /** An administrator, or the manager of the employee whose request it is. */
+  const assertApprover = async (approverId, approverType, employeeId) => {
+    if (approverType === "manager") {
+      const employee = await employeeRepository.findById(employeeId);
+      // Another manager's request is reported as not found, so ids cannot be probed.
+      if (!approverId || !employee || employee.managerId !== approverId) throw new NotFoundError("Leave request not found");
+    } else if (!approverId || !(await administratorRepository.findById(approverId))) {
       throw new ValidationError("The approving administrator does not exist");
     }
+  };
+
+  const approverName = async ({ approverId, approverType }) => {
+    if (approverType === "manager") {
+      const manager = await employeeRepository.findById(approverId);
+      return manager ? `${manager.first_name} ${manager.last_name}`.trim() : "Your manager";
+    }
+    const approver = await administratorRepository.findById(approverId);
+    return approver ? `${approver.first_name} ${approver.last_name}`.trim() || approver.username : "An administrator";
   };
 
   // Tells the employee's manager (if they have one) that a request is waiting. The request is already saved,
@@ -113,6 +127,25 @@ export const createLeaveRequestUseCases = ({
     } catch (error) {
       console.error("Could not notify the manager of a leave request", error);
     }
+  };
+
+  /** A request with the decision made on it; null while there is none. */
+  const withDecision = async (request) => {
+    if (request.status !== LeaveStatus.APPROVED && request.status !== LeaveStatus.REJECTED) {
+      return { ...request, decision: null };
+    }
+    const approvals = await leaveApprovalRepository.findByLeaveRequestId(request.id);
+    const latest = approvals[approvals.length - 1];
+    if (!latest) return { ...request, decision: null };
+    return {
+      ...request,
+      decision: {
+        decision: latest.decision,
+        decidedBy: await approverName(latest),
+        decidedAt: latest.dateCreated,
+        remarks: latest.remarks ?? "",
+      },
+    };
   };
 
   return {
@@ -137,27 +170,26 @@ export const createLeaveRequestUseCases = ({
      * the portal can show who approved or rejected it. `decision` is null while a request is undecided.
      */
     async listForEmployeeWithDecisions(employeeId) {
-      const requests = await this.listForEmployee(employeeId);
-      return Promise.all(
-        requests.map(async (request) => {
-          if (request.status !== LeaveStatus.APPROVED && request.status !== LeaveStatus.REJECTED) {
-            return { ...request, decision: null };
-          }
-          const approvals = await leaveApprovalRepository.findByLeaveRequestId(request.id);
-          const latest = approvals[approvals.length - 1];
-          if (!latest) return { ...request, decision: null };
-          const approver = await administratorRepository.findById(latest.approverId);
-          return {
+      return Promise.all((await this.listForEmployee(employeeId)).map(withDecision));
+    },
+
+    /** The requests of those who report to this manager, with each employee's and leave type's name. */
+    async listForManager(managerId) {
+      const [reports, types] = await Promise.all([
+        employeeRepository.findByManagerId(managerId),
+        leaveTypeRepository.findAll(),
+      ]);
+      const lists = await Promise.all(
+        reports.map(async (employee) =>
+          (await leaveRequestRepository.findByEmployeeId(employee.id)).map((request) => ({
             ...request,
-            decision: {
-              decision: latest.decision,
-              decidedBy: approver ? `${approver.first_name} ${approver.last_name}`.trim() || approver.username : "An administrator",
-              decidedAt: latest.dateCreated,
-              remarks: latest.remarks ?? "",
-            },
-          };
-        })
+            employeeName: `${employee.first_name} ${employee.last_name}`.trim(),
+            leaveTypeName: types.find((type) => type.id === request.leaveTypeId)?.name ?? "Leave",
+          }))
+        )
       );
+      const newest = lists.flat().sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+      return Promise.all(newest.map(withDecision));
     },
 
     /** An employee files leave. It needs a balance for that leave type with enough days left. */
@@ -206,12 +238,12 @@ export const createLeaveRequestUseCases = ({
      * Approves a pending request, deducts its days from the balance, records who approved and, for paid
      * leave, creates the paid days. These are written in one transaction.
      */
-    async approveLeave(id, { approverId, remarks } = {}) {
+    async approveLeave(id, { approverId, approverType = "administrator", remarks } = {}) {
       const { employeeId } = await getOrThrow(id);
       return oneAtATime(employeeId, async () => {
         const request = await getOrThrow(id); // as it is now that this has its turn
+        await assertApprover(approverId, approverType, employeeId);
         assertPending(request, "approved");
-        await assertApprover(approverId);
         const note = cleanRemarks(remarks);
         await overlap.validate({
           employeeId,
@@ -242,6 +274,7 @@ export const createLeaveRequestUseCases = ({
           await leaveApprovalRepository.create({
             leaveRequestId: id,
             approverId,
+            approverType,
             decision: ApprovalDecision.APPROVED,
             remarks: note,
           });
@@ -252,10 +285,10 @@ export const createLeaveRequestUseCases = ({
     },
 
     /** Rejects a pending request and records who rejected it. The balance is untouched. */
-    async rejectLeave(id, { approverId, remarks } = {}) {
+    async rejectLeave(id, { approverId, approverType = "administrator", remarks } = {}) {
       const request = await getOrThrow(id);
+      await assertApprover(approverId, approverType, request.employeeId);
       assertPending(request, "rejected");
-      await assertApprover(approverId);
       const note = cleanRemarks(remarks);
 
       const rejected = await leaveRequestRepository.transitionStatus(
@@ -268,6 +301,7 @@ export const createLeaveRequestUseCases = ({
       await leaveApprovalRepository.create({
         leaveRequestId: id,
         approverId,
+        approverType,
         decision: ApprovalDecision.REJECTED,
         remarks: note,
       });

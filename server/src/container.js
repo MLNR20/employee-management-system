@@ -47,6 +47,11 @@ import { MongoEmergencyContactRepository } from "./infrastructure/persistence/mo
 import { createAttendanceUseCases } from "./application/attendance/attendanceUseCases.js";
 import { MongoAttendanceRepository } from "./infrastructure/persistence/mongo/MongoAttendanceRepository.js";
 import { runInTransaction } from "./infrastructure/persistence/mongo/runInTransaction.js";
+import { createOvertimeRequestUseCases } from "./application/overtime/overtimeRequestUseCases.js";
+import {
+  MongoOvertimeRequestRepository,
+  MongoOvertimeRequestFeedbackRepository,
+} from "./infrastructure/persistence/mongo/MongoOvertimeRepositories.js";
 import { createSalaryRateUseCases } from "./application/salary/salaryRateUseCases.js";
 import { createPayrollUseCases } from "./application/payroll/payrollUseCases.js";
 import { createPayrollPeriodUseCases } from "./application/payroll/periodUseCases.js";
@@ -75,6 +80,13 @@ import {
   MongoDocumentRequirementRepository,
   MongoEmployeeDocumentRepository,
 } from "./infrastructure/persistence/mongo/MongoDocumentRepositories.js";
+import { createManpowerRequisitionHistoryService } from "./application/manpower/manpowerRequisitionHistoryService.js";
+import { createManpowerRequisitionUseCases } from "./application/manpower/manpowerRequisitionUseCases.js";
+import {
+  MongoManpowerRequisitionFormRepository,
+  MongoManpowerRequisitionFormHistoryRepository,
+  MongoManpowerRequisitionStepRepository,
+} from "./infrastructure/persistence/mongo/MongoManpowerRequisitionRepositories.js";
 import { createTicketUseCases } from "./application/ticket/ticketUseCases.js";
 import { MongoTicketRepository } from "./infrastructure/persistence/mongo/MongoTicketRepository.js";
 
@@ -128,6 +140,7 @@ export const workShiftUseCases = createWorkShiftUseCases({ workShiftRepository }
 
 const attendanceRepository = new MongoAttendanceRepository();
 const holidayRepository = new MongoHolidayRepository();
+const overtimeRequestRepository = new MongoOvertimeRequestRepository();
 
 export const holidayUseCases = createHolidayUseCases({ holidayRepository, attendanceRepository });
 
@@ -149,6 +162,7 @@ export const attendanceUseCases = createAttendanceUseCases({
   punchRepository: new MongoPunchRepository(),
   utcOffsetMinutes,
   runInTransaction,
+  overtimeRequestRepository,
 });
 
 const payrollDeductionRepository = new MongoPayrollDeductionRepository();
@@ -287,6 +301,33 @@ export const leaveRequestUseCases = createLeaveRequestUseCases({
   shiftLookup: shiftAssignmentUseCases,
   holidayRepository,
   utcOffsetMinutes,
+  runInTransaction,
+});
+
+export const overtimeRequestUseCases = createOvertimeRequestUseCases({
+  overtimeRequestRepository,
+  overtimeRequestFeedbackRepository: new MongoOvertimeRequestFeedbackRepository(),
+  employeeRepository,
+  salaryRateRepository,
+  shiftAssignmentRepository,
+  attendanceUseCases,
+  notificationUseCases,
+  utcOffsetMinutes,
+  runInTransaction,
+});
+
+const manpowerRequisitionHistoryService = createManpowerRequisitionHistoryService({
+  historyRepository: new MongoManpowerRequisitionFormHistoryRepository(),
+});
+
+export const manpowerRequisitionUseCases = createManpowerRequisitionUseCases({
+  formRepository: new MongoManpowerRequisitionFormRepository(),
+  stepRepository: new MongoManpowerRequisitionStepRepository(),
+  historyService: manpowerRequisitionHistoryService,
+  changeListeners: [manpowerRequisitionHistoryService.onChange], // records every change
+  employeeRepository,
+  departmentRepository,
+  notificationUseCases,
   runInTransaction,
 });
 

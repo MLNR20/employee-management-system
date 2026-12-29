@@ -27,6 +27,8 @@ export const createEmployeePortalRouter = ({
   jobUseCases, // optional, with jobApplicationUseCases: without both the job routes are not served
   jobApplicationUseCases,
   ticketUseCases, // optional: without it the ticket routes are not served
+  overtimeRequestUseCases, // optional: without it the overtime routes are not served
+  manpowerRequisitionUseCases, // optional: without it the manpower requisition routes are not served
   requireEmployeeAuth,
 }) => {
   const router = express.Router();
@@ -44,7 +46,19 @@ export const createEmployeePortalRouter = ({
   router.get("/me", async (req, res) => {
     const employee = await employeeUseCases.getEmployee(req.user.id);
     const { id, first_name, last_name, email, position, department } = employee;
-    res.status(200).json({ _id: id, first_name, last_name, email, position, department });
+    // A manager is anyone with active direct reports.
+    const reports = await employeeUseCases.listDirectReports(id);
+    res.status(200).json({
+      _id: id,
+      first_name,
+      last_name,
+      email,
+      position,
+      department,
+      isManager: reports.some((report) => report.isActive !== false),
+      hasManager: Boolean(employee.managerId),
+      isManpowerApprover: manpowerRequisitionUseCases ? await manpowerRequisitionUseCases.isApprover(id) : false,
+    });
   });
 
   const list = (items) => ({ count: items.length, data: items.map(toDto) });
@@ -103,6 +117,107 @@ export const createEmployeePortalRouter = ({
   router.post("/leave-requests/:id/cancel", async (req, res) => {
     res.status(200).json(toDto(await leaveRequestUseCases.cancelOwnLeave(req.params.id, req.user.id)));
   });
+
+  // A manager's decisions on their reports' requests. The approver is always the signed-in employee, the
+  // use cases refuse anyone else's report, and nothing here can change what an employee filed.
+  const managerDecision = (action) => async (req, res) => {
+    const request = await leaveRequestUseCases[action](req.params.id, {
+      approverId: req.user.id,
+      approverType: "manager",
+      remarks: req.body?.remarks,
+    });
+    res.status(200).json(toDto(request));
+  };
+  router.get("/team/leave-requests", async (req, res) => {
+    res.status(200).json(list(await leaveRequestUseCases.listForManager(req.user.id)));
+  });
+  router.post("/team/leave-requests/:id/approve", managerDecision("approveLeave"));
+  router.post("/team/leave-requests/:id/reject", managerDecision("rejectLeave"));
+
+  // Overtime. Employees file, change and withdraw their own pending requests; managers decide their reports'.
+  if (overtimeRequestUseCases) {
+    const overtimeDto = ({ id, feedback = [], ...request }) => ({
+      _id: id,
+      ...request,
+      feedback: feedback.map((entry) => ({ _id: entry.id, notes: entry.notes, dateCreated: entry.dateCreated })),
+    });
+    const overtimeList = (items) => ({ count: items.length, data: items.map(overtimeDto) });
+    const filed = ({ dateOfRequest, requestDayOfOvertime, startOvertime, endOvertime, description } = {}) => ({
+      dateOfRequest,
+      requestDayOfOvertime,
+      startOvertime,
+      endOvertime,
+      description,
+    });
+
+    router.get("/overtime-requests", async (req, res) => {
+      res.status(200).json(overtimeList(await overtimeRequestUseCases.listForEmployee(req.user.id)));
+    });
+    router.get("/overtime-requests/:id", async (req, res) => {
+      res.status(200).json(overtimeDto(await overtimeRequestUseCases.get(req.params.id, req.user.id)));
+    });
+    router.post("/overtime-requests", async (req, res) => {
+      const request = await overtimeRequestUseCases.create({ ...filed(req.body), employeeId: req.user.id });
+      res.status(201).json(overtimeDto(request));
+    });
+    router.put("/overtime-requests/:id", async (req, res) => {
+      res.status(200).json(overtimeDto(await overtimeRequestUseCases.update(req.params.id, req.user.id, filed(req.body))));
+    });
+    router.delete("/overtime-requests/:id", async (req, res) => {
+      await overtimeRequestUseCases.remove(req.params.id, req.user.id);
+      res.status(204).end();
+    });
+
+    router.get("/team/overtime-requests", async (req, res) => {
+      res.status(200).json(overtimeList(await overtimeRequestUseCases.listForManager(req.user.id)));
+    });
+    const overtimeDecision = (action) => async (req, res) => {
+      const request = await overtimeRequestUseCases[action](req.params.id, { managerId: req.user.id, notes: req.body?.notes });
+      res.status(200).json(overtimeDto(request));
+    };
+    router.post("/team/overtime-requests/:id/approve", overtimeDecision("approve"));
+    router.post("/team/overtime-requests/:id/decline", overtimeDecision("decline"));
+  }
+
+  // Manpower requisitions. Managers submit and edit their own; HR, then upper management, approve or return
+  // them. Who is asking or deciding is always the signed-in employee, and the use cases check they may.
+  if (manpowerRequisitionUseCases) {
+    const requisitionDto = ({ id, steps, history, ...form }) => ({
+      _id: id,
+      ...form,
+      steps: steps.map(({ id: stepId, ...step }) => ({ _id: stepId, ...step })),
+      history: history.map((entry) => ({
+        _id: entry.id,
+        status: entry.status,
+        notes: entry.notes,
+        approvedBy: entry.approvedBy,
+        dateCreated: entry.dateCreated,
+      })),
+    });
+    const requisitionList = (items) => ({ count: items.length, data: items.map(requisitionDto) });
+    const written = ({ jobTitle, description } = {}) => ({ jobTitle, description });
+
+    router.get("/manpower-requisitions", async (req, res) => {
+      res.status(200).json(requisitionList(await manpowerRequisitionUseCases.listForRequester(req.user.id)));
+    });
+    router.post("/manpower-requisitions", async (req, res) => {
+      res.status(201).json(requisitionDto(await manpowerRequisitionUseCases.create(req.user.id, written(req.body))));
+    });
+    router.put("/manpower-requisitions/:id", async (req, res) => {
+      const form = await manpowerRequisitionUseCases.edit(req.params.id, req.user.id, written(req.body));
+      res.status(200).json(requisitionDto(form));
+    });
+
+    router.get("/manpower-approvals", async (req, res) => {
+      res.status(200).json(requisitionList(await manpowerRequisitionUseCases.listForApprover(req.user.id)));
+    });
+    const requisitionDecision = (action) => async (req, res) => {
+      const form = await manpowerRequisitionUseCases[action](req.params.id, req.user.id, { notes: req.body?.notes });
+      res.status(200).json(requisitionDto(form));
+    };
+    router.post("/manpower-approvals/:id/approve", requisitionDecision("approve"));
+    router.post("/manpower-approvals/:id/return", requisitionDecision("returnForRevision"));
+  }
 
   // Equipment. Employees only see what they may borrow and what they hold, and only these fields:
   // never the cost, notes or who else holds what.

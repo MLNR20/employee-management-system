@@ -73,10 +73,11 @@ export class LeaveRequest extends Entity {
 
 /** Who decided a leave request, and how. `dateCreated` is the moment of the decision. */
 export class LeaveApproval extends Entity {
-  constructor({ leaveRequestId, approverId, decision, remarks, ...base } = {}) {
+  constructor({ leaveRequestId, approverId, approverType = "administrator", decision, remarks, ...base } = {}) {
     super(base);
     this.leaveRequestId = leaveRequestId;
     this.approverId = approverId;
+    this.approverType = approverType; // "manager" when an employee decided it
     this.decision = decision;
     this.remarks = remarks;
   }
@@ -86,6 +87,7 @@ export class LeaveApproval extends Entity {
       ...baseProps(raw),
       leaveRequestId: raw.leaveRequestId,
       approverId: raw.approverId,
+      approverType: raw.approverType,
       decision: raw.decision,
       remarks: raw.remarks,
     });

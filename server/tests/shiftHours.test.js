@@ -64,8 +64,9 @@ const call = async (method, path, body) => {
 };
 
 /** A day timed in at 08:00 with an hour of lunch; `out` is the time out, or null while still in. */
-const worked = (date, out) =>
+const worked = (date, out, overtimeHours = 0) =>
   attendanceRepository.create({
+    overtimeHours, // approved overtime, as stored on the record
     employeeId: employee.id,
     date,
     timeIn: new Date(`${date}T08:00:00Z`),
@@ -91,9 +92,9 @@ test("an assignment reports hours worked, overtime and holiday work", async () =
   const first = await assign("2026-03-02");
 
   await worked("2026-03-01", "17:00"); // before the assignment
-  await worked("2026-03-02", "19:30"); // Monday: 10.5 hours, 2.5 over
+  await worked("2026-03-02", "19:30", 2.5); // Monday: 10.5 hours, 2.5 approved
   await worked("2026-03-03", "15:00"); // holiday, short day
-  await worked("2026-03-07", "13:00"); // Saturday, not a work day: all overtime
+  await worked("2026-03-07", "13:00"); // Saturday, not a work day: no overtime unless approved
   await worked("2026-03-09", "17:00"); // after the next assignment takes over
   await worked("2026-03-10", null); // still timed in
   const second = await assign("2026-03-09");
@@ -102,10 +103,10 @@ test("an assignment reports hours worked, overtime and holiday work", async () =
   assert.deepEqual(report.days, [
     { date: "2026-03-02", hoursWorked: 10.5, overtimeHours: 2.5, isHoliday: false },
     { date: "2026-03-03", hoursWorked: 6, overtimeHours: 0, isHoliday: true },
-    { date: "2026-03-07", hoursWorked: 4, overtimeHours: 4, isHoliday: false },
+    { date: "2026-03-07", hoursWorked: 4, overtimeHours: 0, isHoliday: false },
   ]);
   assert.equal(report.hoursWorked, 20.5);
-  assert.equal(report.overtimeHours, 6.5);
+  assert.equal(report.overtimeHours, 2.5);
 
   assert.deepEqual((await hours(second.id)).days.map((day) => day.date), ["2026-03-09"]);
 

@@ -8,6 +8,9 @@ import EmployeeProfile from './pages/employee/profile';
 import EmployeeAttendance from './pages/employee/attendance';
 import EmployeeLeave from './pages/employee/leave';
 import EmployeeLeaveRequests from './pages/employee/leave-requests';
+import EmployeeLeaveApproval from './pages/employee/leave-approval';
+import EmployeeManpowerRequests from './pages/employee/manpower-requests';
+import EmployeeManpowerApprovals from './pages/employee/manpower-approvals';
 import EmployeeEquipment from './pages/employee/equipment';
 import EmployeeTickets from './pages/employee/tickets';
 import HrTickets from './pages/tickets/tickets';
@@ -61,6 +64,9 @@ function App() {
             <Route path="/employee/attendance" element={<EmployeeProtectedRoute><EmployeeAttendance /></EmployeeProtectedRoute>} />
             <Route path="/employee/leave" element={<EmployeeProtectedRoute><EmployeeLeave /></EmployeeProtectedRoute>} />
             <Route path="/employee/leave/requests" element={<EmployeeProtectedRoute><EmployeeLeaveRequests /></EmployeeProtectedRoute>} />
+            <Route path="/employee/leave-approval" element={<EmployeeProtectedRoute><EmployeeLeaveApproval /></EmployeeProtectedRoute>} />
+            <Route path="/employee/manpower-requests" element={<EmployeeProtectedRoute><EmployeeManpowerRequests /></EmployeeProtectedRoute>} />
+            <Route path="/employee/manpower-approvals" element={<EmployeeProtectedRoute><EmployeeManpowerApprovals /></EmployeeProtectedRoute>} />
             <Route path="/employee/equipment" element={<EmployeeProtectedRoute><EmployeeEquipment /></EmployeeProtectedRoute>} />
             <Route path="/employee/tickets" element={<EmployeeProtectedRoute><EmployeeTickets /></EmployeeProtectedRoute>} />
             <Route path="/dashboard" element={guard("dashboard", <Dashboard />, "dashboard:view")} />

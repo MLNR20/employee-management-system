@@ -2,13 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import PageLayout from "../../components/PageLayout";
 import ShiftHoursReport from "../../components/ShiftHoursReport";
+import DataTable from "../../components/datatable/DataTable";
+import Avatar from "../../components/Avatar";
+import StatCard from "../../components/StatCard";
+import { shiftPeriod } from "../../domain/shift/shiftPeriod";
 import { useAccess, useAssignShiftToMany, useEmployees, useShiftAssignments, useWorkShifts } from "../../hooks/useEntities";
 import { describeDays, describeHours } from "../../domain/shift/WorkShift";
 import { scheduleOn, toDay } from "../../domain/shift/schedule";
 
 const inputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 const labelClass = "block mb-2 text-sm font-medium text-gray-900";
-const cell = "px-4 py-3 text-left align-top";
 const NONE = "none"; // the "no shift yet" filter
 
 /**
@@ -23,7 +26,6 @@ export default function ShiftPlanner() {
   const assign = useAssignShiftToMany();
   const { can } = useAccess();
 
-  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState([]);
   const [shiftId, setShiftId] = useState("");
@@ -45,24 +47,108 @@ export default function ShiftPlanner() {
       const history = (assignments.data ?? []).filter((a) => a.employeeId === employee.id);
       return { employee, history, ...scheduleOn(history, today) };
     });
-  const visible = rows.filter(
-    ({ employee, current }) =>
-      employee.fullName.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (!filter || (filter === NONE ? !current : current?.shiftId === filter))
-  );
+  const visible = rows.filter(({ current }) => !filter || (filter === NONE ? !current : current?.shiftId === filter));
+
+  // Everyone on a night or mid shift today, whatever the search and filter show.
+  const onPeriod = (period) =>
+    failed
+      ? "-"
+      : rows.filter(({ current }) => {
+          const shift = current && shiftById.get(current.shiftId);
+          return shift && shiftPeriod(shift) === period;
+        }).length;
 
   const nameById = new Map(rows.map(({ employee }) => [employee.id, employee.fullName]));
-  const allShown = visible.length > 0 && visible.every(({ employee }) => selected.includes(employee.id));
   const canAssign = can("shift-assignments:create");
   const canSeeHours = can("attendance:view");
   const report = rows.find(({ employee }) => employee.id === reportFor);
 
   const toggle = (id) =>
     setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
-  const toggleAll = () => {
-    const shown = visible.map(({ employee }) => employee.id);
-    setSelected((ids) => (allShown ? ids.filter((id) => !shown.includes(id)) : [...new Set([...ids, ...shown])]));
+  // The header box covers everyone matching the search and filter, on this page or another.
+  const selectAll = (matching) => {
+    const ids = matching.map(({ employee }) => employee.id);
+    const all = ids.length > 0 && ids.every((id) => selected.includes(id));
+    return (
+      <input
+        type="checkbox"
+        aria-label="Select all matching employees"
+        checked={all}
+        onChange={() =>
+          setSelected((was) => (all ? was.filter((id) => !ids.includes(id)) : [...new Set([...was, ...ids])]))
+        }
+      />
+    );
   };
+
+  const columns = [
+    canAssign && {
+      key: "select",
+      header: selectAll,
+      sortable: false,
+      searchable: false,
+      render: ({ employee }) => (
+        <input
+          type="checkbox"
+          aria-label={`Select ${employee.fullName}`}
+          checked={selected.includes(employee.id)}
+          onChange={() => toggle(employee.id)}
+        />
+      ),
+    },
+    {
+      key: "profile",
+      header: "Profile",
+      sortable: false,
+      searchable: false,
+      render: ({ employee }) => <Avatar firstName={employee.first_name} seed={employee.id} />,
+    },
+    {
+      key: "employee",
+      header: "Employee",
+      accessor: ({ employee }) => employee.fullName,
+      render: ({ employee }) => <span className="font-medium text-gray-900">{employee.fullName}</span>,
+    },
+    {
+      key: "currentShift",
+      header: "Current shift",
+      accessor: ({ current }) => (current ? shiftName(current.shiftId) : ""),
+      searchable: false,
+      render: ({ current }) => {
+        if (!current) return <span className="text-gray-400">No shift yet</span>;
+        const shift = shiftById.get(current.shiftId);
+        return (
+          <>
+            <div className="text-gray-900">{shiftName(current.shiftId)}</div>
+            {shift && (
+              <div className="text-xs text-gray-500">
+                {describeHours(shift)}, {describeDays(shift.workDays)}
+              </div>
+            )}
+          </>
+        );
+      },
+    },
+    {
+      key: "nextChange",
+      header: "Next change",
+      sortable: false,
+      searchable: false,
+      render: ({ next }) => (next ? `${shiftName(next.shiftId)} from ${next.effectiveFrom}` : "—"),
+    },
+    canSeeHours && {
+      key: "hours",
+      header: "Hours",
+      sortable: false,
+      searchable: false,
+      render: ({ employee, history }) =>
+        history.length > 0 && (
+          <button type="button" onClick={() => setReportFor(employee.id)} className="text-blue-700 hover:underline">
+            View hours
+          </button>
+        ),
+    },
+  ].filter(Boolean);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -81,6 +167,11 @@ export default function ShiftPlanner() {
   return (
     <PageLayout title="Shift Planner">
       {failed && <p className="mb-4 text-sm text-red-500">{failed.error.response?.data?.message ?? failed.error.message}</p>}
+
+      <div className="stat-grid mb-6">
+        <StatCard label="Night shift" value={onPeriod("night")} note="Employees on it today" loading={loading} icon="moon" tone="purple" />
+        <StatCard label="Mid shift" value={onPeriod("mid")} note="Employees on it today" loading={loading} icon="sun" tone="orange" />
+      </div>
 
       {canAssign && (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-4 mb-4">
@@ -135,97 +226,31 @@ export default function ShiftPlanner() {
         />
       )}
 
-      <div className="flex flex-wrap gap-4 mb-4">
-        <input
-          type="search"
-          aria-label="Search employees"
-          placeholder="Search employees"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className={inputClass}
-          style={{ maxWidth: "16rem" }}
+      <div className="overflow-x-auto">
+        <DataTable
+          columns={columns}
+          data={visible}
+          getRowId={({ employee }) => employee.id}
+          isLoading={loading}
+          emptyMessage="No employees match."
+          pageResetKey={filter}
+          toolbar={
+            <select
+              aria-label="Filter by current shift"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className={inputClass}
+              style={{ maxWidth: "16rem" }}
+            >
+              <option value="">All current shifts</option>
+              <option value={NONE}>No shift yet</option>
+              {(shifts.data ?? []).map((shift) => (
+                <option key={shift.id} value={shift.id}>{shift.name}</option>
+              ))}
+            </select>
+          }
         />
-        <select
-          aria-label="Filter by current shift"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className={inputClass}
-          style={{ maxWidth: "16rem" }}
-        >
-          <option value="">All current shifts</option>
-          <option value={NONE}>No shift yet</option>
-          {(shifts.data ?? []).map((shift) => (
-            <option key={shift.id} value={shift.id}>{shift.name}</option>
-          ))}
-        </select>
       </div>
-
-      {loading ? (
-        <p className="text-gray-500">Loading...</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-gray-700">
-            <thead className="text-xs uppercase text-gray-500 bg-gray-50">
-              <tr>
-                {canAssign && (
-                  <th className={cell}>
-                    <input type="checkbox" aria-label="Select all shown" checked={allShown} onChange={toggleAll} />
-                  </th>
-                )}
-                <th className={cell}>Employee</th>
-                <th className={cell}>Current shift</th>
-                <th className={cell}>Next change</th>
-                {canSeeHours && <th className={cell}>Hours</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map(({ employee, history, current, next }) => {
-                const shift = current && shiftById.get(current.shiftId);
-                return (
-                  <tr key={employee.id} className="border-t border-gray-200">
-                    {canAssign && (
-                      <td className={cell}>
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${employee.fullName}`}
-                          checked={selected.includes(employee.id)}
-                          onChange={() => toggle(employee.id)}
-                        />
-                      </td>
-                    )}
-                    <td className={`${cell} font-medium text-gray-900`}>{employee.fullName}</td>
-                    <td className={cell}>
-                      {current ? (
-                        <>
-                          <div className="text-gray-900">{shiftName(current.shiftId)}</div>
-                          {shift && (
-                            <div className="text-xs text-gray-500">
-                              {describeHours(shift)}, {describeDays(shift.workDays)}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-gray-400">No shift yet</span>
-                      )}
-                    </td>
-                    <td className={cell}>{next ? `${shiftName(next.shiftId)} from ${next.effectiveFrom}` : "—"}</td>
-                    {canSeeHours && (
-                      <td className={cell}>
-                        {history.length > 0 && (
-                          <button type="button" onClick={() => setReportFor(employee.id)} className="text-blue-700 hover:underline">
-                            View hours
-                          </button>
-                        )}
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {visible.length === 0 && <p className="p-4 text-sm text-gray-500">No employees match.</p>}
-        </div>
-      )}
     </PageLayout>
   );
 }

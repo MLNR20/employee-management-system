@@ -23,6 +23,12 @@ const attendancesSchema = createEntitySchema({
   leaveRequestId: { type: mongoose.Schema.Types.ObjectId, ref: "leaverequests", default: null },
   // Set when the employee never timed out and the system closed the record.
   autoStoppedAt: { type: Date, default: null },
+  // Clocked time past this is not paid; cleared when HR corrects the times.
+  payableUntil: { type: Date, default: null },
+  actualTimeOut: { type: Date, default: null },
+  // Overtime comes from approved requests only: which ones, and the rate it is paid at.
+  overtimeRequestIds: { type: [String], default: [] },
+  overtimeRate: { type: Number, default: null, min: 0 },
   // Worked out at time in from the employee's shift; never set by a request.
   shiftId: { type: mongoose.Schema.Types.ObjectId, ref: "workshifts", default: null },
   lateMinutes: { type: Number, default: 0, min: 0 },

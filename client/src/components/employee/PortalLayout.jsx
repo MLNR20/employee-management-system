@@ -15,6 +15,13 @@ const links = [
   { to: "/employee/tickets", label: "HR Tickets", icon: "ticket" },
 ];
 
+// Only for employees with direct reports.
+const managerLink = { to: "/employee/leave-approval", label: "Leave Approval", icon: "checkCircle" };
+
+const requisitionLink = { to: "/employee/manpower-requests", label: "Manpower Request", icon: "userPlus" };
+// Only for HR and upper management.
+const requisitionApprovalLink = { to: "/employee/manpower-approvals", label: "Manpower Approval", icon: "clipboardList" };
+
 /**
  * The frame of every employee page: top bar and the left sidebar. On phones and small tablets the
  * sidebar is hidden until the menu button opens it over the page. Signing out clears the session,
@@ -26,6 +33,12 @@ export default function PortalLayout({ children }) {
   const firstName = me?.first_name?.trim().split(/\s+/)[0] ?? "";
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  // Managers keep every link an employee has, so they file their own leave as before.
+  const extra = [
+    ...(me?.isManager ? [managerLink, requisitionLink] : []),
+    ...(me?.isManpowerApprover ? [requisitionApprovalLink] : []),
+  ];
+  const shown = links.flatMap((link) => (link.to === "/employee/leave" ? [link, ...extra] : [link]));
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -68,7 +81,7 @@ export default function PortalLayout({ children }) {
           <div>
             <p className="portal-nav-heading">Employee</p>
             <ul className="portal-nav">
-              {links.map((link) => (
+              {shown.map((link) => (
                 <li key={link.to}>
                   <NavLink
                     to={link.to}

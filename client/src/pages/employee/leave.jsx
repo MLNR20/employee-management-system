@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
@@ -29,7 +29,8 @@ export default function EmployeeLeave() {
   const [month, setMonth] = useState(() => new Date());
   const [form, setForm] = useState(emptyForm);
   const [pickingEnd, setPickingEnd] = useState(false);
-  const [open, setOpen] = useState(false);
+  // "File leave" on the My leaves page arrives here with the form already open.
+  const [open, setOpen] = useState(Boolean(useLocation().state?.file));
 
   const closeModal = () => {
     setOpen(false);
@@ -59,7 +60,7 @@ export default function EmployeeLeave() {
   const apply = useMutation({
     mutationFn: employeePortal.applyForLeave,
     onSuccess: () => {
-      enqueueSnackbar("Leave request sent. It stays pending until an administrator decides it.", { variant: "success" });
+      enqueueSnackbar("Leave request sent. It stays pending until your manager or HR decides it.", { variant: "success" });
       setForm(emptyForm);
       closeModal();
       refresh();

@@ -107,6 +107,79 @@ export class HttpEmployeePortalRepository {
     return data;
   }
 
+  // Overtime. A request is { _id, requestDayOfOvertime, dateOfRequest, startOvertime, endOvertime,
+  // description, isApproved: "Pending" | "Approved" | "Declined", feedback: [{ notes }] }.
+  async getOvertimeRequests() {
+    const { data } = await client.get("/employee-portal/overtime-requests");
+    return data.data;
+  }
+
+  async fileOvertime(request) {
+    const { data } = await client.post("/employee-portal/overtime-requests", request);
+    return data;
+  }
+
+  async updateOvertime(id, request) {
+    const { data } = await client.put(`/employee-portal/overtime-requests/${id}`, request);
+    return data;
+  }
+
+  async cancelOvertime(id) {
+    await client.delete(`/employee-portal/overtime-requests/${id}`);
+  }
+
+  // A manager's direct reports' requests, and the decisions on them.
+  async getTeamLeaveRequests() {
+    const { data } = await client.get("/employee-portal/team/leave-requests");
+    return data.data;
+  }
+
+  /** @param {"approve" | "reject"} decision */
+  async decideTeamLeave(id, decision, remarks) {
+    const { data } = await client.post(`/employee-portal/team/leave-requests/${id}/${decision}`, { remarks });
+    return data;
+  }
+
+  async getTeamOvertimeRequests() {
+    const { data } = await client.get("/employee-portal/team/overtime-requests");
+    return data.data;
+  }
+
+  /** @param {"approve" | "decline"} decision */
+  async decideTeamOvertime(id, decision, notes) {
+    const { data } = await client.post(`/employee-portal/team/overtime-requests/${id}/${decision}`, { notes });
+    return data;
+  }
+
+  // Manpower requisitions. One is { _id, jobTitle, description, status, requestedByName, departmentName,
+  // steps: [...], history: [{ status, notes, dateCreated }] }.
+  async getManpowerRequisitions() {
+    const { data } = await client.get("/employee-portal/manpower-requisitions");
+    return data.data;
+  }
+
+  async submitManpowerRequisition({ jobTitle, description }) {
+    const { data } = await client.post("/employee-portal/manpower-requisitions", { jobTitle, description });
+    return data;
+  }
+
+  async updateManpowerRequisition(id, { jobTitle, description }) {
+    const { data } = await client.put(`/employee-portal/manpower-requisitions/${id}`, { jobTitle, description });
+    return data;
+  }
+
+  /** For HR and upper management: each has `canDecide` while it waits for them. */
+  async getManpowerApprovals() {
+    const { data } = await client.get("/employee-portal/manpower-approvals");
+    return data.data;
+  }
+
+  /** @param {"approve" | "return"} decision */
+  async decideManpowerRequisition(id, decision, notes) {
+    const { data } = await client.post(`/employee-portal/manpower-approvals/${id}/${decision}`, { notes });
+    return data;
+  }
+
   /** The signed-in employee's own notifications (e.g. a report's leave request), newest first. */
   async getNotifications({ page = 1, pageSize = 20 } = {}) {
     const { data } = await client.get("/employee-portal/notifications", { params: { page, pageSize } });

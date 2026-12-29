@@ -9,6 +9,7 @@ import {
 } from "../../domain/attendance/attendanceRules.js";
 import { computeDayDetails, computeHoursWorked, scheduledEndOf } from "../../domain/attendance/hourComputationService.js";
 import { createHourlyRateResolver } from "./hourlyRate.js";
+import { payableTotals } from "../../domain/overtime/payableTime.js";
 import { createAttendanceFilterService } from "./attendanceFilterService.js";
 
 const TIME_FIELDS = ["employeeId", "timeIn", "lunchOut", "lunchIn", "timeOut", "hourlyRate"];
@@ -40,6 +41,8 @@ const PUNCH_FOR = {
  * @param {number} [deps.utcOffsetMinutes] the workplace clock: shifts and the working day are in local time
  * @param {() => Date} [deps.now] the clock; tests pass a fixed one
  * @param {(work: () => Promise<any>) => Promise<any>} [deps.runInTransaction] keeps the writes of `work` together
+ * @param {import("../../domain/interfaces/OvertimeRequestRepository").OvertimeRequestRepository} [deps.overtimeRequestRepository]
+ *   without it no overtime is ever approved
  */
 export const createAttendanceUseCases = ({
   attendanceRepository,
@@ -51,6 +54,7 @@ export const createAttendanceUseCases = ({
   utcOffsetMinutes = 0,
   now = () => new Date(),
   runInTransaction = (work) => work(),
+  overtimeRequestRepository,
 }) => {
   const crud = createCrudUseCases({
     repository: attendanceRepository,
@@ -95,6 +99,55 @@ export const createAttendanceUseCases = ({
       { shift, isHoliday: holidays.length > 0, utcOffsetMinutes }
     );
   };
+
+  const approvedOvertime = async (employeeId, day) =>
+    overtimeRequestRepository ? overtimeRequestRepository.findApproved(employeeId, day) : [];
+
+  /**
+   * The paid hours and the overtime of a timed out record (see overtime/payableTime.js). Reads one thing at
+   * a time, so it can be used inside a transaction.
+   */
+  const totalsFor = async (record) => {
+    if (!record.timeOut) return { payableHours: undefined, overtimeHours: 0, overtimeRequestIds: [], overtimeRate: null };
+    const day = dayOf(record.timeIn);
+    const approved = await approvedOvertime(record.employeeId, day);
+    const rate = approved.length && salaryRateRepository ? await salaryRateRepository.findEffective(record.employeeId, day) : null;
+    const { hoursWorked, overtimeHours } = payableTotals(record, approved);
+    return {
+      payableHours: hoursWorked,
+      overtimeHours,
+      overtimeRequestIds: approved.map((request) => request.id),
+      overtimeRate: rate?.hourlyRate ?? null,
+    };
+  };
+
+  /** The same, named as the record stores it, for writing straight to the repository. */
+  const storedTotals = async (record) => {
+    const { payableHours, ...totals } = await totalsFor(record);
+    return payableHours === undefined ? totals : { ...totals, hoursWorked: payableHours };
+  };
+
+  /**
+   * How far an open record may be paid: an hour past its shift's scheduled end, or the end of approved
+   * overtime if that is later. Null when there is no scheduled end to hold it to.
+   */
+  const capFor = async (open) => {
+    const shift = shiftLookup ? await shiftLookup.effectiveShift(open.employeeId, open.date) : null;
+    const end = scheduledEndOf(open, shift, utcOffsetMinutes);
+    if (!end) return null;
+    const graceEnd = new Date(end.getTime() + AUTO_STOP_AFTER_MS);
+    // Someone who timed in, or went to lunch, after that has no shift end to be held to: only HR knows.
+    if (new Date(open.timeIn) >= graceEnd || (open.lunchOut && new Date(open.lunchOut) > graceEnd)) return null;
+    const approved = await approvedOvertime(open.employeeId, open.date);
+    const capAt = new Date(Math.max(graceEnd, ...approved.map((request) => new Date(request.endOvertime))));
+    return { shift, graceEnd, capAt };
+  };
+
+  /** When a lunch that was never ended (or ended after the record closes) is taken to have ended. */
+  const lunchEndBy = (open, shift, closedAt) =>
+    open.lunchOut && (!open.lunchIn || new Date(open.lunchIn) > closedAt)
+      ? new Date(Math.min(new Date(open.lunchOut).getTime() + shift.lunchMinutes * 60 * 1000, closedAt.getTime()))
+      : open.lunchIn;
 
   /**
    * Brings a record's punches into line with its times and returns the record. The record is already
@@ -150,6 +203,7 @@ export const createAttendanceUseCases = ({
         ...changes,
         hoursWorked: computeHoursWorked(next),
         ...(await detailsFor(next)),
+        ...(next.timeOut && (await storedTotals(next))),
       })
     );
   };
@@ -182,11 +236,14 @@ export const createAttendanceUseCases = ({
       const day = dayOf(input.timeIn);
       await assertOneRecordPerDay(input.employeeId, day);
 
+      // HR's own times are paid in full: whatever the request says, nothing caps them.
+      const entered = { ...input, payableUntil: null, actualTimeOut: null };
       const record = await crud.add({
-        ...input,
+        ...entered,
         hourlyRate: await resolveHourlyRate(employee, day),
         ...(await scheduleFor(input.employeeId, input.timeIn)),
         ...(await detailsFor(input)),
+        ...(await totalsFor(entered)),
       });
       return withPunches(record);
     },
@@ -217,6 +274,11 @@ export const createAttendanceUseCases = ({
       // Read before the transaction: these run in parallel, which a transaction does not allow.
       const schedule = moved ? await scheduleFor(merged.employeeId, merged.timeIn) : {};
       const details = await detailsFor(merged);
+      // Changing a time is HR correcting the record, which lifts the cap. The form keeps minutes only.
+      const minute = (value) => (value ? Math.floor(new Date(value).getTime() / 60000) : null);
+      const corrected = ["timeIn", "lunchOut", "lunchIn", "timeOut"].some((field) => minute(merged[field]) !== minute(existing[field]));
+      const cap = corrected ? { payableUntil: null, actualTimeOut: null } : {};
+      const totals = await totalsFor({ ...merged, payableUntil: corrected ? null : existing.payableUntil });
       const record = await runInTransaction(async () => {
         // The stored rate belongs to one employee on one day, so it follows the record when either changes.
         if (salaryRateRepository && (newOwner || day !== existing.date)) {
@@ -230,47 +292,40 @@ export const createAttendanceUseCases = ({
           ...merged,
           ...schedule,
           ...details,
+          ...cap,
+          ...totals,
         });
       });
       return withPunches(record);
     },
 
     /**
-     * Closes every record still open an hour after its shift was due to end, as timed out at that moment.
-     * No overtime is given for it, since nobody confirmed the hour was worked: HR can correct the record.
-     * A record without a scheduled end (no shift, or a day off) is left open and counted as skipped.
+     * Closes every record still open an hour after its shift was due to end, as timed out at that moment, or
+     * at the end of approved overtime if that is later. A record without a scheduled end (no shift, or a day
+     * off) is left open and counted as skipped.
      */
     async stopOverdue() {
       let stopped = 0;
       let skipped = 0;
       for (const open of await attendanceRepository.findAllOpen()) {
         try {
-          const shift = shiftLookup ? await shiftLookup.effectiveShift(open.employeeId, open.date) : null;
-          const end = scheduledEndOf(open, shift, utcOffsetMinutes);
-          if (!end) {
+          const cap = await capFor(open);
+          if (!cap) {
             skipped++;
             continue;
           }
-          const stopAt = new Date(end.getTime() + AUTO_STOP_AFTER_MS);
+          const stopAt = cap.capAt;
           if (now() < stopAt) continue; // not overdue yet
-          if (new Date(open.timeIn) >= stopAt || (open.lunchOut && new Date(open.lunchOut) > stopAt)) {
-            skipped++; // timed in or out to lunch after the shift was over: only HR can say what happened
-            continue;
-          }
 
-          // A lunch never ended is taken to have lasted as long as the shift allows.
-          const lunchIn =
-            open.lunchOut && !open.lunchIn
-              ? new Date(Math.min(new Date(open.lunchOut).getTime() + shift.lunchMinutes * 60 * 1000, stopAt.getTime()))
-              : open.lunchIn;
-          const next = { ...open, lunchIn, timeOut: stopAt };
+          const next = { ...open, lunchIn: lunchEndBy(open, cap.shift, stopAt), timeOut: stopAt, payableUntil: cap.graceEnd };
           const record = await attendanceRepository.closeIfOpen(open.id, {
-            lunchIn,
+            lunchIn: next.lunchIn,
             timeOut: stopAt,
             autoStoppedAt: stopAt,
+            payableUntil: cap.graceEnd,
             hoursWorked: computeHoursWorked(next),
             ...(await detailsFor(next)),
-            overtimeHours: 0,
+            ...(await storedTotals(next)),
           });
           if (!record) continue; // the employee timed out while this was running
           await withPunches(record);
@@ -281,6 +336,17 @@ export const createAttendanceUseCases = ({
         }
       }
       return { stopped, skipped };
+    },
+
+    /**
+     * Brings that day's record up to date with the employee's approved overtime. The figures are worked out
+     * afresh from the approved requests, so running it again adds nothing twice. A record still open picks
+     * them up when it is closed.
+     */
+    async applyApprovedOvertime(employeeId, day) {
+      const record = await attendanceRepository.findByEmployeeAndDate(employeeId, day);
+      if (!record?.timeOut) return null;
+      return attendanceRepository.update(record.id, await storedTotals(record));
     },
 
     /**
@@ -330,11 +396,25 @@ export const createAttendanceUseCases = ({
       return stamp(open, { lunchIn: now() });
     },
 
-    /** Time out: closes the day and works out the hours. Lunch must be over first. */
+    /**
+     * Time out: closes the day and works out the hours. Lunch must be over first. Past the cap (an hour after
+     * the shift, or approved overtime) the record closes at the cap, and the real time is kept beside it.
+     */
     async timeOut(employeeId) {
       const open = await openRecord(employeeId);
       if (open.lunchOut && !open.lunchIn) throw new InvalidStateError("Come back from lunch before timing out");
-      return stamp(open, { timeOut: now() });
+      const time = now();
+      const cap = await capFor(open);
+      if (!cap) return stamp(open, { timeOut: time });
+
+      const late = time > cap.capAt;
+      const timeOut = late ? cap.capAt : time;
+      return stamp(open, {
+        timeOut,
+        lunchIn: lunchEndBy(open, cap.shift, timeOut),
+        payableUntil: cap.graceEnd,
+        ...(late && { actualTimeOut: time }),
+      });
     },
   };
 };
