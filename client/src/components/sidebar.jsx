@@ -38,9 +38,9 @@ const pages = {
   tickets: { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
   manpower: { to: "/manpower-requisitions", label: "Manpower Requests", icon: "userPlus", permission: "employees:view" },
   "document-checklist": { to: "/documents/checklist", label: "Document Checklist", icon: "checkCircle", permission: "documents:view" },
-  "shift-planner": { to: "/shift-planner", label: "Shift Planner", icon: "clock", permission: "shift-assignments:view" },
+  "shift-planner": { to: "/shift-planner", label: "Shift Planner", icon: "squares", permission: "shift-assignments:view" },
   payroll: { to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" },
-  "inventory-ledger": { to: "/inventory-ledger", label: "Inventory Ledger", icon: "clipboardList", permission: "inventory:view" },
+  "inventory-ledger": { to: "/inventory-ledger", label: "Inventory Ledger", icon: "bookOpen", permission: "inventory:view" },
 };
 
 // The sidebar, top to bottom. Each name is a page above or a resource's key.
@@ -57,7 +57,7 @@ const layout = [
 
 const resourceByKey = (key) => resources.find((resource) => resource.key === key);
 
-const sections = layout.map(({ label, keys }) => ({
+export const sections = layout.map(({ label, keys }) => ({
   label,
   // In the order listed: a page stands for itself, a resource gets its own link or its group's.
   items: keys.flatMap((key) => (pages[key] ? [pages[key]] : resourceLinks([resourceByKey(key)].filter(Boolean)))),

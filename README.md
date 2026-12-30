@@ -12,7 +12,7 @@ tickets). The API also serves job openings and applications, which the client ha
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
 - **Tests:** 378 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
-  and 101 client tests (Jest), run by GitHub Actions on every push
+  and 102 client tests (Jest), run by GitHub Actions on every push
 
 ## Screenshots
 
