@@ -5,7 +5,7 @@ import { createEmployeeAuthUseCases } from "../src/application/employee/employee
 import { createAuthUseCases } from "../src/application/auth/authUseCases.js";
 import { JwtTokenService } from "../src/infrastructure/security/JwtTokenService.js";
 import { BcryptPasswordHasher } from "../src/infrastructure/security/BcryptPasswordHasher.js";
-import { InvalidTokenError } from "../src/domain/errors.js";
+import { ForbiddenError, InvalidTokenError } from "../src/domain/errors.js";
 import { createInMemoryEmployeeRepository, InMemoryAdministratorRepository } from "./fakes.js";
 
 const passwordHasher = new BcryptPasswordHasher(4);
@@ -127,4 +127,27 @@ test("a deactivated administrator cannot renew a session", async () => {
   const session = await useCases.login({ username: "ana", password: "password-1" });
   administratorRepository.admins.get(admin.id).isActive = false;
   await refused(useCases.refreshSession({ refreshToken: session.refreshToken }));
+});
+
+test("a shared demo account cannot change its password, on the portal or the admin side", async () => {
+  const change = { currentPassword: "password-1", newPassword: "password-2" };
+
+  const { useCases, employee } = await signedInEmployee({ demoAccounts: ["Ann@Example.com"] });
+  await assert.rejects(useCases.changePassword(employee.id, change), ForbiddenError);
+  await signInAgain(useCases);
+
+  const administratorRepository = new InMemoryAdministratorRepository();
+  const admin = await administratorRepository.create({
+    username: "recruiter",
+    passwordHash: await passwordHasher.hash("password-1"),
+  });
+  const auth = createAuthUseCases({ administratorRepository, passwordHasher, tokenService: tokens(), demoAccounts: ["recruiter"] });
+  await assert.rejects(auth.changePassword(admin.id, change), ForbiddenError);
+  await auth.login({ username: "recruiter", password: "password-1" });
+});
+
+test("an account that is not a demo one still changes its password", async () => {
+  const { useCases, employee } = await signedInEmployee({ demoAccounts: ["someone.else@example.com"] });
+  await useCases.changePassword(employee.id, { currentPassword: "password-1", newPassword: "password-2" });
+  await useCases.login({ email: "ann@example.com", password: "password-2" });
 });

@@ -67,7 +67,7 @@ export class MongoLeaveBalanceRepository extends MongoRepository {
     const doc = await LeaveBalanceModel.findOneAndUpdate(
       { _id: id, availableLeaves: { $gte: amount } },
       { $inc: { availableLeaves: -amount } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     return doc ? toLeaveBalance(doc) : null;
   }
@@ -125,7 +125,7 @@ export class MongoLeaveRequestRepository extends MongoRepository {
     const doc = await LeaveRequestModel.findOneAndUpdate(
       { _id: id, status: from },
       { status: to },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     return doc ? toLeaveRequest(doc) : null;
   }

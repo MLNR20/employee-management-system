@@ -5,6 +5,7 @@ import {
 } from "../../domain/errors.js";
 import { toPublicAdministrator } from "../../domain/administrator/Administrator.js";
 import { assertValidPassword, assertValidPasswordChange } from "../../domain/passwordRules.js";
+import { assertPasswordMayChange } from "../../domain/demoAccounts.js";
 import { createRefreshSessions } from "../shared/refreshSessions.js";
 
 const isNonEmptyString = (value) => typeof value === "string" && value.length > 0;
@@ -12,6 +13,7 @@ const isNonEmptyString = (value) => typeof value === "string" && value.length > 
 /**
  * @param {Object} deps
  * @param {number} [deps.reuseWindowMs] how long a just-replaced refresh token is still accepted (default: not at all)
+ * @param {string[]} [deps.demoAccounts] usernames that may not change their own password (see domain/demoAccounts.js)
  * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @param {import("../ports/TokenService").TokenService} deps.tokenService
@@ -32,6 +34,7 @@ export const createAuthUseCases = ({
   accessResolver,
   onSeeded,
   reuseWindowMs = 0,
+  demoAccounts = [],
 }) => {
   const sessions = createRefreshSessions({ repository: administratorRepository, tokenService, reuseWindowMs });
   return {
@@ -109,6 +112,7 @@ export const createAuthUseCases = ({
       assertValidPasswordChange(input);
       const admin = await administratorRepository.findById(administratorId);
       if (!admin) throw new InvalidTokenError("Session is no longer valid");
+      assertPasswordMayChange(demoAccounts, admin.username);
       if (!(await passwordHasher.compare(input.currentPassword, admin.passwordHash))) {
         throw new InvalidCredentialsError("Your current password is incorrect.");
       }

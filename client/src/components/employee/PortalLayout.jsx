@@ -65,7 +65,7 @@ export default function PortalLayout({ children }) {
           <span className="portal-brand-name">Gallium31 Employee Portal</span>
         </div>
         <div className="portal-topbar-end">
-          <NotificationBell useData={usePortalNotifications} />
+          <NotificationBell useData={usePortalNotifications} allPath="/employee/notifications" />
           <Link to="/employee/profile" title="My profile" className="portal-user flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100">
             <span aria-hidden="true" className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 text-white text-sm">
               {(firstName[0] || "?").toUpperCase()}

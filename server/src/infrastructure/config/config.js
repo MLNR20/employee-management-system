@@ -28,6 +28,10 @@ export const config = {
         email: process.env.EMAIL
     },
 
+    // Shared demo sign-ins, by administrator username or employee email, comma-separated. They cannot
+    // change their own password (see domain/demoAccounts.js).
+    DEMO_ACCOUNTS: (process.env.DEMO_ACCOUNTS ?? '').split(',').map((name) => name.trim()).filter(Boolean),
+
     // Auth tokens: short-lived access token + long-lived, rotating refresh token.
     JWT_SECRET: secrets.JWT_SECRET,
     REFRESH_TOKEN_SECRET: secrets.REFRESH_TOKEN_SECRET,

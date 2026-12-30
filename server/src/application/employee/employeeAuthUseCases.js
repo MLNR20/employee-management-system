@@ -1,5 +1,6 @@
 import { InvalidCredentialsError, InvalidTokenError } from "../../domain/errors.js";
 import { assertValidPasswordChange } from "../../domain/passwordRules.js";
+import { assertPasswordMayChange } from "../../domain/demoAccounts.js";
 import { createRefreshSessions } from "../shared/refreshSessions.js";
 
 const isNonEmptyString = (value) => typeof value === "string" && value.trim() !== "";
@@ -11,6 +12,7 @@ const isNonEmptyString = (value) => typeof value === "string" && value.trim() !=
  *
  * @param {Object} deps
  * @param {number} [deps.reuseWindowMs] how long a just-replaced refresh token is still accepted (default: not at all)
+ * @param {string[]} [deps.demoAccounts] emails that may not change their own password (see domain/demoAccounts.js)
  * @param {import("../../domain/interfaces/EmployeeRepository").EmployeeRepository} deps.employeeRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @param {import("../ports/TokenService").TokenService} deps.tokenService a service using the employee secrets
@@ -23,7 +25,13 @@ const accessTokenFor = (tokenService, employee) =>
     last_name: employee.last_name,
   });
 
-export const createEmployeeAuthUseCases = ({ employeeRepository, passwordHasher, tokenService, reuseWindowMs = 0 }) => {
+export const createEmployeeAuthUseCases = ({
+  employeeRepository,
+  passwordHasher,
+  tokenService,
+  reuseWindowMs = 0,
+  demoAccounts = [],
+}) => {
   const sessions = createRefreshSessions({ repository: employeeRepository, tokenService, reuseWindowMs });
   return {
     async login({ email, password } = {}) {
@@ -71,6 +79,7 @@ export const createEmployeeAuthUseCases = ({ employeeRepository, passwordHasher,
       const employee = await employeeRepository.findById(employeeId);
       const credentials = employee && (await employeeRepository.findCredentialsByEmail(employee.email));
       if (!credentials) throw new InvalidTokenError("This account is no longer active");
+      assertPasswordMayChange(demoAccounts, employee.email);
 
       const matches =
         credentials.passwordHash && (await passwordHasher.compare(input.currentPassword, credentials.passwordHash));

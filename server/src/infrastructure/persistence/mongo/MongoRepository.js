@@ -95,7 +95,7 @@ export class MongoRepository extends Repository {
     if (!mongoose.isValidObjectId(id)) return null;
     try {
       const doc = await this.model
-        .findOneAndUpdate({ _id: id, ...this.baseFilter }, data, { new: true, runValidators: true })
+        .findOneAndUpdate({ _id: id, ...this.baseFilter }, data, { returnDocument: "after", runValidators: true })
         .lean();
       return doc ? this.toEntity(doc) : null;
     } catch (error) {

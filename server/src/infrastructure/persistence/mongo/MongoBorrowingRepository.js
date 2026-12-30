@@ -29,7 +29,7 @@ export class MongoBorrowingRepository extends MongoRepository {
     const doc = await BorrowingModel.findOneAndUpdate(
       { itemId, employeeId, returnedAt: null },
       { returnedAt: new Date() },
-      { new: true, sort: { borrowedAt: -1 } }
+      { returnDocument: "after", sort: { borrowedAt: -1 } }
     ).lean();
     return doc ? toBorrowing(doc) : null;
   }

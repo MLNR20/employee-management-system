@@ -49,7 +49,7 @@ export class MongoNotificationRepository extends MongoRepository {
   async markReadForAdministrator(id, permissions = []) {
     if (!mongoose.isValidObjectId(id)) return null;
     const doc = await this.model
-      .findOneAndUpdate({ _id: id, ...visibleTo(permissions) }, { isRead: true }, { new: true })
+      .findOneAndUpdate({ _id: id, ...visibleTo(permissions) }, { isRead: true }, { returnDocument: "after" })
       .lean();
     return doc ? toNotification(doc) : null;
   }
@@ -77,7 +77,7 @@ export class MongoNotificationRepository extends MongoRepository {
   async markReadForEmployee(id, employeeId) {
     if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(employeeId)) return null;
     const doc = await this.model
-      .findOneAndUpdate({ _id: id, recipientEmployeeId: employeeId }, { isRead: true }, { new: true })
+      .findOneAndUpdate({ _id: id, recipientEmployeeId: employeeId }, { isRead: true }, { returnDocument: "after" })
       .lean();
     return doc ? toNotification(doc) : null;
   }

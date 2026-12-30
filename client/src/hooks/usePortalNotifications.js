@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { employeeNotifications } from "../container";
 
 const KEY = ["employee-portal", "notifications"];
@@ -45,6 +45,32 @@ export function usePortalNotifications({ open }) {
   return {
     unreadCount: unread.data ?? 0,
     notifications: list.data?.items ?? [],
+    isLoading: list.isLoading,
+    isError: list.isError,
+    markAsRead: markAsRead.mutate,
+    markAllAsRead: markAllAsRead.mutate,
+  };
+}
+
+/** One page for the portal's Notifications page, kept live by the bell's socket like useNotificationPage. */
+export function usePortalNotificationPage(page) {
+  const queryClient = useQueryClient();
+  const unread = useQuery({ queryKey: COUNT_KEY, queryFn: employeeNotifications.unreadCount });
+  const list = useQuery({
+    queryKey: [...KEY, "page", page],
+    queryFn: () => employeeNotifications.list({ page, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  });
+
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: KEY });
+  const markAsRead = useMutation({ mutationFn: employeeNotifications.markAsRead, onSettled });
+  const markAllAsRead = useMutation({ mutationFn: employeeNotifications.markAllAsRead, onSettled });
+
+  return {
+    notifications: list.data?.items ?? [],
+    total: list.data?.total ?? 0,
+    pageSize: PAGE_SIZE,
+    unreadCount: unread.data ?? 0,
     isLoading: list.isLoading,
     isError: list.isError,
     markAsRead: markAsRead.mutate,

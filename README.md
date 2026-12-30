@@ -1,5 +1,9 @@
 # Employee Management System
 
+**Live demo:** <https://ems-client-f6s8.onrender.com> (administrators) and
+<https://ems-client-f6s8.onrender.com/employee/login> (employees). Sign-ins are given out on request. The API
+is on a free plan, so the first visit after a quiet spell can take a while to wake it.
+
 A full-stack HR system: an **administrator back office** (employees, departments, leave, attendance and
 shifts, payroll, inventory, onboarding and offboarding documents, HR tickets, roles and permissions, audit
 log) and a separate **employee portal** (profile, attendance, leave requests, borrowed equipment, HR
@@ -7,8 +11,16 @@ tickets). The API also serves job openings and applications, which the client ha
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
-- **Tests:** 267 server tests (`node --test`; 5 of them need a local MongoDB and are skipped without one)
-  and 62 client tests (Jest), run by GitHub Actions on every push
+- **Tests:** 369 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
+  and 98 client tests (Jest), run by GitHub Actions on every push
+
+## Screenshots
+
+Taken with made-up sample data.
+
+![Administrator dashboard: attendance counts, leave waiting for a decision, holidays](docs/screenshots/dashboard.jpg)
+
+![Employee portal home: greeting, the employee's details and updates](docs/screenshots/employee-portal.jpg)
 
 ## Offboarding and the rehire tag
 
@@ -27,6 +39,12 @@ record. The employee edit form can no longer switch an active employee to inacti
 
 The checklist lines are managed under **Document Requirements**. The server adds the standard onboarding or
 offboarding lines on start-up when that checklist has none.
+
+## Notifications
+
+The bell in the top bar shows the latest notifications and updates live. **View all notifications** opens
+every one of them, a page at a time, for administrators (`/notifications`) and employees
+(`/employee/notifications`).
 
 ## HR tickets
 
@@ -167,7 +185,7 @@ You need Node 22 and a MongoDB database (a local one, or a free Atlas cluster).
 cd server
 copy .env.example .env      # then set MONGO_URI
 npm ci
-npm start                   # API on http://localhost:3002
+npm start                   # API on http://localhost:3002 (npm run dev restarts it on changes)
 ```
 
 ```powershell
@@ -224,6 +242,7 @@ important ones:
 | `REFRESH_TOKEN_TTL` | How long a sign-in can be renewed after it was last used, for both (default `7d`) |
 | `USERNAME`, `PASSWORD`, `FIRST_NAME`, `LAST_NAME`, `EMAIL` | First administrator, created with full access when the database has none and all five are set |
 | `DOCUMENT_MAX_*` | Upload limits for document files (see the table above) |
+| `DEMO_ACCOUNTS` | Shared demo sign-ins that cannot change their own password (see [Sharing a demo](#sharing-a-demo)) |
 | `CORS_ORIGINS` | Browser origins allowed to call the API (comma-separated; empty allows any) |
 | `TRUST_PROXY` | Number of reverse proxies in front of the API (Render: 1) |
 | `RATE_LIMIT_*`, `AUTH_RATE_LIMIT_*` | Per-IP limits: general API, and the stricter one for sign-in |
@@ -242,6 +261,20 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 On Windows the system already defines `USERNAME`, which takes priority over the one in `server/.env`.
+
+## Sharing a demo
+
+Name the sign-ins you hand to visitors in `DEMO_ACCOUNTS` (administrator usernames and employee emails).
+They cannot change their own password, so one visitor cannot lock out the next. `render.yaml` names
+`recruiter` and `demo.employee@gallium31.test`; create those two accounts yourself:
+
+1. Under **Roles**, add a role with only the `view` permissions.
+2. Under **Administrators**, add `recruiter`, then give it that role under **Role Assignments**.
+3. Add an employee with the email above and set a portal password.
+
+The lock covers passwords only. What the accounts may otherwise change is up to their permissions, and an
+employee account can still file leave and tickets and clock in. Never leave the accounts from
+`scripts/seed.js` with their published passwords on a database that is online.
 
 ## Access and passwords
 

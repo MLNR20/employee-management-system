@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationUseCases } from "../container";
 
 const KEY = ["notifications"];
@@ -51,6 +51,35 @@ export function useNotifications({ open }) {
   return {
     unreadCount: unread.data ?? 0,
     notifications: list.data?.items ?? [],
+    isLoading: list.isLoading,
+    isError: list.isError,
+    markAsRead: markAsRead.mutate,
+    markAllAsRead: markAllAsRead.mutate,
+  };
+}
+
+/**
+ * One page for the Notifications page. It shares the bell's cache keys, so the bell's socket (mounted in the
+ * navbar of the same screen) keeps this list live too.
+ */
+export function useNotificationPage(page) {
+  const queryClient = useQueryClient();
+  const unread = useQuery({ queryKey: COUNT_KEY, queryFn: notificationUseCases.unreadCount });
+  const list = useQuery({
+    queryKey: [...KEY, "page", page],
+    queryFn: () => notificationUseCases.listPage({ page, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  });
+
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: KEY });
+  const markAsRead = useMutation({ mutationFn: notificationUseCases.markAsRead, onSettled });
+  const markAllAsRead = useMutation({ mutationFn: notificationUseCases.markAllAsRead, onSettled });
+
+  return {
+    notifications: list.data?.items ?? [],
+    total: list.data?.total ?? 0,
+    pageSize: PAGE_SIZE,
+    unreadCount: unread.data ?? 0,
     isLoading: list.isLoading,
     isError: list.isError,
     markAsRead: markAsRead.mutate,

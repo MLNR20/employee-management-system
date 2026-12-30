@@ -56,7 +56,7 @@ export class MongoInventoryRepository extends MongoRepository {
     const doc = await ItemModel.findOneAndUpdate(
       { _id: itemId, status: ItemStatus.AVAILABLE, isActive: { $ne: false } },
       { status: ItemStatus.IN_USE, assignedEmployeeId: employeeId },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     return doc ? toItem(doc) : null;
   }
@@ -66,7 +66,7 @@ export class MongoInventoryRepository extends MongoRepository {
     const doc = await ItemModel.findOneAndUpdate(
       { _id: itemId, status: ItemStatus.IN_USE, assignedEmployeeId: employeeId },
       { status: ItemStatus.AVAILABLE, assignedEmployeeId: null },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
     return doc ? toItem(doc) : null;
   }

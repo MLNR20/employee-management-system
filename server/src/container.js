@@ -120,6 +120,7 @@ export const authUseCases = createAuthUseCases({
   passwordHasher,
   accessResolver: authorizationUseCases,
   reuseWindowMs: REFRESH_REUSE_WINDOW_MS,
+  demoAccounts: config.DEMO_ACCOUNTS,
   tokenService: new JwtTokenService({
     accessSecret: config.JWT_SECRET,
     refreshSecret: config.REFRESH_TOKEN_SECRET,
@@ -371,6 +372,7 @@ export const employeeAuthUseCases =createEmployeeAuthUseCases({
   employeeRepository,
   passwordHasher,
   reuseWindowMs: REFRESH_REUSE_WINDOW_MS,
+  demoAccounts: config.DEMO_ACCOUNTS,
   tokenService: new JwtTokenService({
     accessSecret: config.EMPLOYEE_JWT_SECRET,
     refreshSecret: config.EMPLOYEE_REFRESH_SECRET,

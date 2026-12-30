@@ -33,7 +33,7 @@ before(async () => {
   if (skip) return;
   const name = new URL(uri).pathname.slice(1);
   assert.match(name, /^ems_test_\w+$/, "MONGO_TEST_URI must name a database starting with ems_test_");
-  await mongoose.connect(uri, { autoIndex: false, serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(uri, { autoIndex: false, autoCreate: false, serverSelectionTimeoutMS: 5000 });
   db = mongoose.connection.db;
   assert.equal((await db.listCollections().toArray()).length, 0, "the test database must start empty");
   ownsDatabase = true;

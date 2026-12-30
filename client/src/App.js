@@ -2,6 +2,9 @@ import './index.css'; // or './App.css'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/auth/login';
 import ForgotPassword from './pages/auth/forgot_password';
+import NotFound from './pages/not_found';
+import Notifications from './pages/notifications';
+import EmployeeNotifications from './pages/employee/notifications';
 import EmployeeLogin from './pages/employee/login';
 import EmployeePortal from './pages/employee/portal';
 import EmployeeProfile from './pages/employee/profile';
@@ -86,6 +89,8 @@ function App() {
             <Route path="/employees/:id" element={guard("employees-details", <EmployeeDetails />, "employees:view")} />
             <Route path="/administrators" element={guard("administrators", <Administrators />, "role-assignments:create")} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/notifications" element={guard("notifications", <Notifications />)} />
+            <Route path="/employee/notifications" element={<EmployeeProtectedRoute><EmployeeNotifications /></EmployeeProtectedRoute>} />
 
             {resources.flatMap((resource) => [
               <Route
@@ -114,6 +119,7 @@ function App() {
                   ]
                 : []),
             ])}
+            <Route path="*" element={<NotFound />} />
           </Routes>
          </EmployeeAuthProvider>
         </AuthProvider>

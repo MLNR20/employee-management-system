@@ -97,7 +97,7 @@ export class MongoAttendanceRepository extends MongoRepository {
   async closeIfOpen(id, changes) {
     if (!mongoose.isValidObjectId(id)) return null;
     const doc = await AttendanceModel.findOneAndUpdate({ _id: id, timeOut: null }, changes, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).lean();
     return doc ? toAttendance(doc) : null;

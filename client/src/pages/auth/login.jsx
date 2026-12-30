@@ -63,7 +63,8 @@ function Login() {
           : "border-gray-300 focus:ring-gray-400 focus:border-gray-400"
       }`;
 
-    const handleLogin = () => {
+    const handleLogin = (event) => {
+        event.preventDefault(); // a form, so Enter signs in too
 
          const validationErrors = validateForm();
         setErrors(validationErrors);
@@ -98,6 +99,7 @@ function Login() {
             <p className="font-normal text-gray-500 mt-4 lg:text-xl">
               Welcome back! Please provide your details below...
             </p>
+            <form onSubmit={handleLogin} noValidate>
             <div className="mb-6 mt-8">
               <p
                 htmlFor="default-input"
@@ -162,7 +164,7 @@ function Login() {
             </div>
             <button
               id="login-button"
-              onClick = {handleLogin}
+              type="submit"
               disabled={loggingIn}
               className="text-white mt-6 bg-red-700 hover:bg-red-800 px-5 py-3 button-primary focus:ring-4 font-medium rounded-lg text-base focus:outline-none flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
@@ -171,6 +173,7 @@ function Login() {
               )}
               {loggingIn ? "Logging in..." : "Login"}
             </button>
+            </form>
             <p className="text-gray-900 mt-6 text-base">
               Not an administrator?{" "}
               <Link to="/employee/login" className="font-semibold text-red-700 hover:underline">

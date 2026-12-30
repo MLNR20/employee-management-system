@@ -49,7 +49,7 @@ export class MongoOvertimeRequestRepository extends MongoRepository {
     if (!isValid(id)) return null;
     // Matching on the current status makes the change atomic: only one caller can win.
     const doc = await OvertimeRequestModel.findOneAndUpdate({ _id: id, isApproved: from }, changes, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).lean();
     return doc ? toRequest(doc) : null;
