@@ -22,6 +22,7 @@ export const employmentTypeResource = {
   title: "Employment Types",
   singular: "Employment Type",
   basePath: "/employment-types",
+  modal: true,
   deleteNote:
     "The employment type is hidden and can no longer be assigned. Employees who already hold it keep it. Mark it inactive instead to keep it in this list.",
   hooks: {

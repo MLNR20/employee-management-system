@@ -13,6 +13,7 @@ export const departmentResource = {
   title: "Departments",
   singular: "Department",
   basePath: "/departments",
+  modal: true,
   hooks: {
     useList: useDepartments,
     usePage: useDepartmentsPage,
