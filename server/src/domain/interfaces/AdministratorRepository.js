@@ -33,25 +33,25 @@ export class AdministratorRepository {
     throw new Error("AdministratorRepository.setPasswordHash not implemented");
   }
 
-  /** Stores (or clears, with null) the fingerprint of the one valid refresh token. */
-  async setRefreshTokenHash(id, hash) {
-    throw new Error("AdministratorRepository.setRefreshTokenHash not implemented");
+  // Refresh sessions, one for each signed-in device. A session is { sessionId, hash, expiresAt }, where hash is
+  // the fingerprint of its current refresh token. Changing the password removes them all.
+
+  /** Adds a session, dropping expired ones and then the longest unused beyond `limit`. */
+  async addRefreshSession(id, session, limit) {
+    throw new Error("AdministratorRepository.addRefreshSession not implemented");
   }
 
-  /**
-   * Atomically replaces the stored fingerprint, but only if it still equals
-   * `expectedHash`. Returns false when it does not (token already rotated or revoked).
-   * @returns {Promise<boolean>}
-   */
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    throw new Error("AdministratorRepository.rotateRefreshTokenHash not implemented");
+  /** Stores `next` ({ hash, expiresAt }) only while the session's hash is `expectedHash`; false otherwise. */
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    throw new Error("AdministratorRepository.rotateRefreshSession not implemented");
   }
 
-  /**
-   * Stores `newHash` if `previousHash` is the fingerprint replaced at or after `since` and the session is
-   * still open; false otherwise.
-   */
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    throw new Error("AdministratorRepository.rotateFromPreviousHash not implemented");
+  /** Stores `next` if `previousHash` is what the session replaced at or after `since`; false otherwise. */
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    throw new Error("AdministratorRepository.rotateFromPreviousRefreshSession not implemented");
+  }
+
+  async removeRefreshSession(id, sessionId) {
+    throw new Error("AdministratorRepository.removeRefreshSession not implemented");
   }
 }

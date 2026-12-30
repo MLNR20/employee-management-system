@@ -1,4 +1,4 @@
-// Refresh tokens for the employee portal, and ending long-lived sessions.
+// Refresh sessions: renewing them, one for each device, and ending them.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createEmployeeAuthUseCases } from "../src/application/employee/employeeAuthUseCases.js";
@@ -71,6 +71,50 @@ test("signing out, a new password and deactivation each end a portal session", a
   const left = await signedInEmployee();
   await left.employeeRepository.update(left.employee.id, { isActive: false });
   await refused(left.useCases.refreshSession({ refreshToken: left.session.refreshToken }));
+});
+
+const signInAgain = (useCases) => useCases.login({ email: "ann@example.com", password: "password-1" });
+
+test("each device keeps its own session: renewing or signing out one leaves the others", async () => {
+  const { useCases, session: phone } = await signedInEmployee();
+  const laptop = await signInAgain(useCases);
+
+  const phoneRenewed = await useCases.refreshSession({ refreshToken: phone.refreshToken });
+  const laptopRenewed = await useCases.refreshSession({ refreshToken: laptop.refreshToken });
+  await useCases.logout({ refreshToken: phoneRenewed.refreshToken });
+
+  await refused(useCases.refreshSession({ refreshToken: phoneRenewed.refreshToken }));
+  await useCases.refreshSession({ refreshToken: laptopRenewed.refreshToken });
+});
+
+test("a reused token ends only the device it came from", async () => {
+  const { useCases, session: phone } = await signedInEmployee();
+  const laptop = await signInAgain(useCases);
+  const phoneRenewed = await useCases.refreshSession({ refreshToken: phone.refreshToken });
+
+  await refused(useCases.refreshSession({ refreshToken: phone.refreshToken }));
+  await refused(useCases.refreshSession({ refreshToken: phoneRenewed.refreshToken }));
+  await useCases.refreshSession({ refreshToken: laptop.refreshToken });
+});
+
+test("a new password ends every device's session", async () => {
+  const { useCases, session: phone, employee, employeeRepository } = await signedInEmployee();
+  const laptop = await signInAgain(useCases);
+  await employeeRepository.setPassword(employee.id, await passwordHasher.hash("password-2"));
+
+  await refused(useCases.refreshSession({ refreshToken: phone.refreshToken }));
+  await refused(useCases.refreshSession({ refreshToken: laptop.refreshToken }));
+});
+
+test("past ten devices, the one unused the longest is signed out", async () => {
+  const { useCases, session: first } = await signedInEmployee();
+  const second = await signInAgain(useCases);
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const firstRenewed = await useCases.refreshSession({ refreshToken: first.refreshToken }); // used more recently
+  for (let device = 3; device <= 11; device += 1) await signInAgain(useCases);
+
+  await refused(useCases.refreshSession({ refreshToken: second.refreshToken }));
+  await useCases.refreshSession({ refreshToken: firstRenewed.refreshToken });
 });
 
 test("a deactivated administrator cannot renew a session", async () => {

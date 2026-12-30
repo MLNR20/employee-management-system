@@ -32,12 +32,18 @@ export class JwtTokenService extends TokenService {
     );
   }
 
-  signRefreshToken(admin) {
+  signRefreshToken(account, sessionId) {
     // jti makes every refresh token unique, even two signed in the same second;
     // without it, rotation could hand back the very token it is replacing.
-    return jwt.sign({ id: admin.id, jti: crypto.randomUUID() }, this.refreshSecret, {
+    // sid names the signed-in device, and stays the same as its token is rotated.
+    return jwt.sign({ id: account.id, sid: sessionId, jti: crypto.randomUUID() }, this.refreshSecret, {
       expiresIn: this.refreshTtl,
     });
+  }
+
+  /** When a token this service signed runs out. */
+  expiryOf(token) {
+    return new Date(jwt.decode(token).exp * 1000);
   }
 
   verifyAccessToken(token) {

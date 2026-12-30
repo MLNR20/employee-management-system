@@ -14,22 +14,26 @@ export class EmployeeRepository extends Repository {
     throw new Error("EmployeeRepository.setPassword not implemented");
   }
 
-  /** Stores the fingerprint of the employee's current refresh token; null ends the session. */
-  async setRefreshTokenHash(id, hash) {
-    throw new Error("EmployeeRepository.setRefreshTokenHash not implemented");
+  // Refresh sessions, one for each signed-in device. A session is { sessionId, hash, expiresAt }, where hash is
+  // the fingerprint of its current refresh token. Changing the password removes them all.
+
+  /** Adds a session, dropping expired ones and then the longest unused beyond `limit`. */
+  async addRefreshSession(id, session, limit) {
+    throw new Error("EmployeeRepository.addRefreshSession not implemented");
   }
 
-  /** Replaces the fingerprint only while it is still `expectedHash`; false when it no longer is. */
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    throw new Error("EmployeeRepository.rotateRefreshTokenHash not implemented");
+  /** Stores `next` ({ hash, expiresAt }) only while the session's hash is `expectedHash`; false otherwise. */
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    throw new Error("EmployeeRepository.rotateRefreshSession not implemented");
   }
 
-  /**
-   * Stores `newHash` if `previousHash` is the fingerprint replaced at or after `since` and the session is
-   * still open; false otherwise.
-   */
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    throw new Error("EmployeeRepository.rotateFromPreviousHash not implemented");
+  /** Stores `next` if `previousHash` is what the session replaced at or after `since`; false otherwise. */
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    throw new Error("EmployeeRepository.rotateFromPreviousRefreshSession not implemented");
+  }
+
+  async removeRefreshSession(id, sessionId) {
+    throw new Error("EmployeeRepository.removeRefreshSession not implemented");
   }
 
   /**

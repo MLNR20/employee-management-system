@@ -3,6 +3,7 @@ import { createEntitySchema } from "./baseSchema.js";
 import { softDeletePlugin } from "./softDelete.js";
 import "./ticketModel.js"; // registers the model that the "tickets" virtual points to
 import { OffboardingStatus, RehireStatus, SeparationType } from "../../../../domain/employee/separationRules.js";
+import { refreshSessionsField } from "../refreshSessions.js";
 
 // One offboarding. Written only by the offboarding use cases.
 const separationSchema = new mongoose.Schema(
@@ -69,11 +70,8 @@ const employeesSchema = createEntitySchema({
   birthDate: { type: String, default: "" }, // "YYYY-MM-DD", optional
   // Hash of the employee portal password. Never returned unless a query asks for it with select("+passwordHash").
   passwordHash: { type: String, select: false },
-  // Fingerprint of the portal session's current refresh token; null when signed out.
-  refreshTokenHash: { type: String, select: false },
-  // The one it replaced and when, so a renewal cut off by a reload can be repeated.
-  previousRefreshTokenHash: { type: String, select: false },
-  refreshRotatedAt: { type: Date, select: false },
+  // One for each device signed in to the portal.
+  refreshSessions: refreshSessionsField,
   // Government ID numbers, digits only. Optional.
   sssNumber: { type: String, trim: true, default: "" },
   tinNumber: { type: String, trim: true, default: "" },

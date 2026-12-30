@@ -7,6 +7,7 @@ import { DepartmentModel } from "./models/departmentModel.js";
 import { toBaseProps } from "./models/baseSchema.js";
 import { GOVERNMENT_ID_FIELDS } from "../../../domain/employee/governmentIds.js";
 import { RehireStatus } from "../../../domain/employee/separationRules.js";
+import { MongoRefreshSessions } from "./refreshSessions.js";
 
 const toEmployee = (doc) =>
   new Employee({
@@ -56,6 +57,8 @@ const inDepartmentNamed = async (name) => {
 };
 
 export class MongoEmployeeRepository extends MongoRepository {
+  #sessions = new MongoRefreshSessions(EmployeeModel);
+
   constructor() {
     super({
       model: EmployeeModel,
@@ -125,32 +128,23 @@ export class MongoEmployeeRepository extends MongoRepository {
   async setPassword(id, passwordHash) {
     if (!mongoose.isValidObjectId(id)) return;
     // A new password ends the portal session.
-    await EmployeeModel.updateOne({ _id: id }, { passwordHash, refreshTokenHash: null });
+    await EmployeeModel.updateOne({ _id: id }, { passwordHash, refreshSessions: [] });
   }
 
-  async setRefreshTokenHash(id, hash) {
-    if (!mongoose.isValidObjectId(id)) return;
-    await EmployeeModel.updateOne({ _id: id }, { refreshTokenHash: hash, previousRefreshTokenHash: null });
+  async addRefreshSession(id, session, limit) {
+    await this.#sessions.add(id, session, limit);
   }
 
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    if (!mongoose.isValidObjectId(id)) return false;
-    // Only while a session is open, and only for the token replaced since `since`.
-    const result = await EmployeeModel.updateOne(
-      { _id: id, refreshTokenHash: { $ne: null }, previousRefreshTokenHash: previousHash, refreshRotatedAt: { $gte: since } },
-      { refreshTokenHash: newHash }
-    );
-    return result.modifiedCount === 1;
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    return this.#sessions.rotate(id, sessionId, expectedHash, next);
   }
 
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    if (!mongoose.isValidObjectId(id)) return false;
-    // Matching on the current hash makes the swap atomic: only one caller can win.
-    const result = await EmployeeModel.updateOne(
-      { _id: id, refreshTokenHash: expectedHash },
-      { refreshTokenHash: newHash, previousRefreshTokenHash: expectedHash, refreshRotatedAt: new Date() }
-    );
-    return result.modifiedCount === 1;
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    return this.#sessions.rotateFromPrevious(id, sessionId, previousHash, next, since);
+  }
+
+  async removeRefreshSession(id, sessionId) {
+    await this.#sessions.remove(id, sessionId);
   }
 
   async findByManagerId(managerId) {

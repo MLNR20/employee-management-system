@@ -4,6 +4,7 @@ import { Administrator } from "../../../domain/administrator/Administrator.js";
 import { DuplicateAdministratorError } from "../../../domain/errors.js";
 import { AdministratorModel } from "./models/administratorModel.js";
 import { toBaseProps } from "./models/baseSchema.js";
+import { MongoRefreshSessions } from "./refreshSessions.js";
 
 const DUPLICATE_KEY = 11000;
 
@@ -19,6 +20,8 @@ const toAdministrator = (doc) =>
   });
 
 export class MongoAdministratorRepository extends AdministratorRepository {
+  #sessions = new MongoRefreshSessions(AdministratorModel);
+
   async findById(id) {
     if (!mongoose.isValidObjectId(id)) return null;
     return toAdministrator(await AdministratorModel.findById(id).lean());
@@ -55,33 +58,22 @@ export class MongoAdministratorRepository extends AdministratorRepository {
 
   async setPasswordHash(id, passwordHash) {
     if (!mongoose.isValidObjectId(id)) return;
-    await AdministratorModel.updateOne({ _id: id }, { password: passwordHash, refreshTokenHash: null });
+    await AdministratorModel.updateOne({ _id: id }, { password: passwordHash, refreshSessions: [] });
   }
 
-  async setRefreshTokenHash(id, hash) {
-    if (!mongoose.isValidObjectId(id)) return;
-    await AdministratorModel.updateOne({ _id: id }, { refreshTokenHash: hash, previousRefreshTokenHash: null });
+  async addRefreshSession(id, session, limit) {
+    await this.#sessions.add(id, session, limit);
   }
 
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    if (!mongoose.isValidObjectId(id)) return false;
-    // Only while a session is open, and only for the token replaced since `since`.
-    const result = await AdministratorModel.updateOne(
-      { _id: id, refreshTokenHash: { $ne: null }, previousRefreshTokenHash: previousHash, refreshRotatedAt: { $gte: since } },
-      { refreshTokenHash: newHash }
-    );
-    return result.modifiedCount === 1;
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    return this.#sessions.rotate(id, sessionId, expectedHash, next);
   }
 
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    if (!mongoose.isValidObjectId(id)) return false;
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    return this.#sessions.rotateFromPrevious(id, sessionId, previousHash, next, since);
+  }
 
-    // Filtering on the expected hash makes this a single atomic compare-and-swap,
-    // so two parallel refreshes with the same token cannot both succeed.
-    const result = await AdministratorModel.updateOne(
-      { _id: id, refreshTokenHash: expectedHash },
-      { refreshTokenHash: newHash, previousRefreshTokenHash: expectedHash, refreshRotatedAt: new Date() }
-    );
-    return result.modifiedCount === 1;
+  async removeRefreshSession(id, sessionId) {
+    await this.#sessions.remove(id, sessionId);
   }
 }

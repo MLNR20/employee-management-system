@@ -11,7 +11,7 @@ export class TokenService {
     throw new Error("TokenService.signAccessToken not implemented");
   }
 
-  signRefreshToken(administrator) {
+  signRefreshToken(account, sessionId) {
     throw new Error("TokenService.signRefreshToken not implemented");
   }
 
@@ -20,9 +20,14 @@ export class TokenService {
     throw new Error("TokenService.verifyAccessToken not implemented");
   }
 
-  /** @returns {{id: string}} */
+  /** @returns {{id: string, sid?: string}} */
   verifyRefreshToken(token) {
     throw new Error("TokenService.verifyRefreshToken not implemented");
+  }
+
+  /** @returns {Date} when a token this service signed runs out */
+  expiryOf(token) {
+    throw new Error("TokenService.expiryOf not implemented");
   }
 
   /** One-way fingerprint, so only a hash of a refresh token is ever stored. */

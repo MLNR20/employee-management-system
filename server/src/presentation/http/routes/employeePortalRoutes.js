@@ -10,6 +10,9 @@ export const createEmployeeAuthRouter = ({ employeeAuthUseCases }) => {
 
   router.post("/login", async (req, res) => {
     const { accessToken, refreshToken } = await employeeAuthUseCases.login(req.body);
+    // The new cookie replaces this browser's old one, so close the session that one held.
+    const replaced = cookie.read(req);
+    if (replaced) await employeeAuthUseCases.logout({ refreshToken: replaced });
     cookie.set(req, res, refreshToken);
     res.status(200).json({ message: "Login successful", token: accessToken });
   });

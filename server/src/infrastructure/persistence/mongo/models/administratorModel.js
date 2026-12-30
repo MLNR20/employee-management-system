@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { createEntitySchema } from "./baseSchema.js";
+import { refreshSessionsField } from "../refreshSessions.js";
 
 const administratorsSchema = createEntitySchema({
     first_name: {
@@ -29,15 +30,8 @@ const administratorsSchema = createEntitySchema({
         type: String,
         required: true,
     },
-    // The token replaced last and when, so a renewal cut off by a reload can be repeated.
-    previousRefreshTokenHash:{ type: String, default: null },
-    refreshRotatedAt:{ type: Date, default: null },
-    // SHA-256 of the currently valid refresh token (rotated on every refresh).
-    refreshTokenHash:{
-        type: String,
-        default: null,
-        select: false
-    }
+    // One for each signed-in device.
+    refreshSessions: refreshSessionsField,
 });
 
 export const AdministratorModel = mongoose.model("administrators", administratorsSchema);

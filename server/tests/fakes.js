@@ -58,6 +58,39 @@ import {
 let nextId = 1;
 const newId = () => String(nextId++).padStart(24, "0"); // looks like an ObjectId
 
+/** The refresh sessions of accounts, as MongoRefreshSessions keeps them. */
+class InMemoryRefreshSessions {
+  accounts = new Map();
+
+  of(id) {
+    return this.accounts.get(id) ?? [];
+  }
+
+  add(id, session, limit) {
+    const kept = this.of(id).filter((s) => s.expiresAt >= new Date());
+    kept.push({ ...session, previousHash: null, rotatedAt: new Date() });
+    this.accounts.set(id, kept.sort((a, b) => a.rotatedAt - b.rotatedAt).slice(-limit));
+  }
+
+  rotate(id, sessionId, expectedHash, next) {
+    const session = this.of(id).find((s) => s.sessionId === sessionId && s.hash === expectedHash);
+    if (session) Object.assign(session, next, { previousHash: expectedHash, rotatedAt: new Date() });
+    return Boolean(session);
+  }
+
+  rotateFromPrevious(id, sessionId, previousHash, next, since) {
+    const session = this.of(id).find(
+      (s) => s.sessionId === sessionId && s.previousHash === previousHash && s.rotatedAt >= since
+    );
+    if (session) Object.assign(session, next);
+    return Boolean(session);
+  }
+
+  remove(id, sessionId) {
+    this.accounts.set(id, this.of(id).filter((s) => s.sessionId !== sessionId));
+  }
+}
+
 /** Generic in-memory Repository: mirrors what MongoRepository does for a real collection. */
 export class InMemoryRepository extends Repository {
   items = new Map();
@@ -146,26 +179,25 @@ export class InMemoryEmployeeRepository extends InMemoryRepository {
 
   async setPassword(id, passwordHash) {
     this.passwords.set(id, passwordHash);
-    this.refreshHashes?.delete(id);
+    this.sessions.accounts.delete(id);
   }
 
-  async setRefreshTokenHash(id, hash) {
-    (this.refreshHashes ??= new Map()).set(id, hash);
-    this.replaced?.delete(id);
+  sessions = new InMemoryRefreshSessions();
+
+  async addRefreshSession(id, session, limit) {
+    this.sessions.add(id, session, limit);
   }
 
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    const last = this.replaced?.get(id);
-    if (!this.refreshHashes.get(id) || last?.hash !== previousHash || last.at < since) return false;
-    this.refreshHashes.set(id, newHash);
-    return true;
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    return this.sessions.rotate(id, sessionId, expectedHash, next);
   }
 
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    if (this.refreshHashes?.get(id) !== expectedHash) return false;
-    this.refreshHashes.set(id, newHash);
-    (this.replaced ??= new Map()).set(id, { hash: expectedHash, at: new Date() });
-    return true;
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    return this.sessions.rotateFromPrevious(id, sessionId, previousHash, next, since);
+  }
+
+  async removeRefreshSession(id, sessionId) {
+    this.sessions.remove(id, sessionId);
   }
 
   async findByManagerId(managerId) {
@@ -390,7 +422,6 @@ export class InMemoryRoleAssignmentRepository extends InMemoryRepository {
 
 export class InMemoryAdministratorRepository extends AdministratorRepository {
   admins = new Map();
-  refreshHashes = new Map();
 
   async findById(id) {
     return this.admins.get(id) ?? null;
@@ -422,26 +453,25 @@ export class InMemoryAdministratorRepository extends AdministratorRepository {
     const admin = this.admins.get(id);
     if (!admin) return;
     this.admins.set(id, new Administrator({ ...admin, passwordHash }));
-    this.refreshHashes.set(id, null);
+    this.sessions.accounts.delete(id);
   }
 
-  async setRefreshTokenHash(id, hash) {
-    this.refreshHashes.set(id, hash);
-    this.replaced?.delete(id);
+  sessions = new InMemoryRefreshSessions();
+
+  async addRefreshSession(id, session, limit) {
+    this.sessions.add(id, session, limit);
   }
 
-  async rotateFromPreviousHash(id, previousHash, newHash, since) {
-    const last = this.replaced?.get(id);
-    if (!this.refreshHashes.get(id) || last?.hash !== previousHash || last.at < since) return false;
-    this.refreshHashes.set(id, newHash);
-    return true;
+  async rotateRefreshSession(id, sessionId, expectedHash, next) {
+    return this.sessions.rotate(id, sessionId, expectedHash, next);
   }
 
-  async rotateRefreshTokenHash(id, expectedHash, newHash) {
-    if (this.refreshHashes.get(id) !== expectedHash) return false;
-    this.refreshHashes.set(id, newHash);
-    (this.replaced ??= new Map()).set(id, { hash: expectedHash, at: new Date() });
-    return true;
+  async rotateFromPreviousRefreshSession(id, sessionId, previousHash, next, since) {
+    return this.sessions.rotateFromPrevious(id, sessionId, previousHash, next, since);
+  }
+
+  async removeRefreshSession(id, sessionId) {
+    this.sessions.remove(id, sessionId);
   }
 }
 

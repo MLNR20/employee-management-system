@@ -265,8 +265,8 @@ On Windows the system already defines `USERNAME`, which takes priority over the 
   refresh token in an `HttpOnly`, `SameSite=Strict` cookie that scripts cannot read. The app renews the
   access token by itself, so closing the tab or the browser does not sign you out, and signing out in one tab
   signs out the others. A replaced refresh token still works for 30 seconds, in case a reload cuts off the
-  answer that carried the new one. Each account has one refresh token at a time: signing in on a second browser ends the first one's session, and if the first then tries to renew,
-  the server treats it as a reused token and ends both.
+  answer that carried the new one. Each account can be signed in on up to 10 devices,
+  each with its own session: signing out ends only that device, while a password change ends them all.
 
 ## How the code is organised
 
