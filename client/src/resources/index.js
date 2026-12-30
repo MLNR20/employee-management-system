@@ -8,6 +8,7 @@ import { auditLogResource } from "./audit";
 import { attendanceResource } from "./attendance";
 import { salaryRateResource } from "./salaryRates";
 import { holidayResource } from "./holidays";
+import { hrTaskResource } from "./hrTasks";
 import { leaveTypeResource, leaveBalanceResource, leaveRequestResource } from "./leave";
 import { workShiftResource, shiftAssignmentResource, documentRequirementResource } from "./onboarding";
 
@@ -54,4 +55,5 @@ export const resources = [
   workShiftResource,
   shiftAssignmentResource,
   holidayResource,
+  hrTaskResource,
 ];

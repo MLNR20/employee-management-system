@@ -7,8 +7,7 @@ import { resourceAccess } from "../domain/role/access";
 import { resources } from "../resources";
 import SidebarIcon, { resourceIcons } from "./SidebarIcon";
 
-// Sidebar categories. Resources (see resources/index.js) are placed by key; any resource
-// not listed here still appears, under "More", so a new resource is never hidden.
+// Resources (see resources/index.js) are linked from what they say about themselves.
 const resourceLink = (resource) => ({
   to: resource.basePath,
   label: resource.title,
@@ -30,61 +29,42 @@ const resourceLinks = (list) =>
         : resourceLink(resource)
     );
 
-const sectionKeys = [
-  { label: "Organization", keys: ["departments", "positions", "employment-types", "roles", "role-assignments"] },
-  { label: "Leave Management", keys: ["leave-requests", "leave-types", "leave-balances"] },
-  { label: "Time & Pay", keys: ["attendance", "salary-rates", "payroll-deductions"] },
-  { label: "Assets", keys: ["inventory"] },
-  { label: "Shift Management", keys: ["work-shifts", "shift-assignments", "holidays"] },
-  { label: "Onboarding", keys: ["document-requirements"] },
-  { label: "Administration", keys: ["audit-logs"] },
+// Pages that are not resource lists, so they are described here.
+const pages = {
+  dashboard: { to: "/dashboard", label: "Dashboard", icon: "home", permission: "dashboard:view" },
+  analytics: { to: "/analytics", label: "Analytics", icon: "chartBar", permission: "dashboard:view" },
+  employees: { to: "/employees", label: "Employees", icon: "users", permission: "employees:view" },
+  offboarding: { to: "/offboarding", label: "Offboarding", icon: "userMinus", permission: "employees:view" },
+  tickets: { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
+  manpower: { to: "/manpower-requisitions", label: "Manpower Requests", icon: "userPlus", permission: "employees:view" },
+  "document-checklist": { to: "/documents/checklist", label: "Document Checklist", icon: "checkCircle", permission: "documents:view" },
+  "shift-planner": { to: "/shift-planner", label: "Shift Planner", icon: "clock", permission: "shift-assignments:view" },
+  payroll: { to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" },
+  "inventory-ledger": { to: "/inventory-ledger", label: "Inventory Ledger", icon: "clipboardList", permission: "inventory:view" },
+};
+
+// The sidebar, top to bottom. Each name is a page above or a resource's key.
+const layout = [
+  { label: "Overview", keys: ["dashboard", "analytics"] },
+  { label: "HR Desk", keys: ["hr-tasks", "tickets", "leave-requests", "leave-types", "leave-balances"] },
+  { label: "People", keys: ["employees", "manpower", "document-checklist", "document-requirements", "offboarding"] },
+  { label: "Time & Attendance", keys: ["attendance", "shift-planner", "work-shifts", "shift-assignments", "holidays"] },
+  // Salary rates and deductions are HR only, like the payroll built from them.
+  { label: "Payroll", keys: ["payroll", "salary-rates", "payroll-deductions"] },
+  { label: "Company", keys: ["departments", "positions", "employment-types", "inventory", "inventory-ledger"] },
+  { label: "Administration", keys: ["roles", "role-assignments", "audit-logs"] },
 ];
 
-const sections = [
-  {
-    label: "Employees",
-    items: [
-      { to: "/dashboard", label: "Dashboard", icon: "home", permission: "dashboard:view" },
-      { to: "/analytics", label: "Analytics", icon: "chartBar", permission: "dashboard:view" },
-      { to: "/employees", label: "Employees", icon: "users", permission: "employees:view" },
-      { to: "/offboarding", label: "Offboarding", icon: "userMinus", permission: "employees:view" },
-      { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
-      { to: "/manpower-requisitions", label: "Manpower Requests", icon: "userPlus", permission: "employees:view" },
-    ],
-  },
-  ...sectionKeys.map(({ label, keys }) => ({
-    label,
-    items: resourceLinks(keys.map((key) => resources.find((r) => r.key === key)).filter(Boolean)),
-  })),
-];
+const resourceByKey = (key) => resources.find((resource) => resource.key === key);
 
-// Payroll is a page of its own (not a resource list), HR only like the salary rates it is built from.
-const timeAndPay = sections.find((section) => section.label === "Time & Pay");
-timeAndPay?.items.push({ to: "/payroll", label: "Payroll", icon: "banknotes", permission: "salary-rates:view" });
+const sections = layout.map(({ label, keys }) => ({
+  label,
+  // In the order listed: a page stands for itself, a resource gets its own link or its group's.
+  items: keys.flatMap((key) => (pages[key] ? [pages[key]] : resourceLinks([resourceByKey(key)].filter(Boolean)))),
+}));
 
-// The borrowing ledger is a page of its own, listed under the inventory it records.
-const assets = sections.find((section) => section.label === "Assets");
-assets?.items.push({ to: "/inventory-ledger", label: "Inventory Ledger", icon: "clipboardList", permission: "inventory:view" });
-
-// The shift planner is a page of its own (not a resource list), so it leads the Shift Management section.
-const shiftManagement = sections.find((section) => section.label === "Shift Management");
-shiftManagement?.items.unshift({
-  to: "/shift-planner",
-  label: "Shift Planner",
-  icon: "clock",
-  permission: "shift-assignments:view",
-});
-
-// The per-employee document checklist is a page of its own, so it leads the Onboarding section.
-const onboarding = sections.find((section) => section.label === "Onboarding");
-onboarding?.items.unshift({
-  to: "/documents/checklist",
-  label: "Document Checklist",
-  icon: "checkCircle",
-  permission: "documents:view",
-});
-
-const placed = new Set(sectionKeys.flatMap(({ keys }) => keys));
+// Any resource not placed above still appears, under "More", so a new resource is never hidden.
+const placed = new Set(layout.flatMap(({ keys }) => keys));
 const unplaced = resources.filter((r) => !placed.has(r.key));
 if (unplaced.length) sections.push({ label: "More", items: resourceLinks(unplaced) });
 

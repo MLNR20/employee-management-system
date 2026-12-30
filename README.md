@@ -48,8 +48,9 @@ every one of them, a page at a time, for administrators (`/notifications`) and e
 
 ## HR tasks
 
-Administrators keep HR's own to-do list from **Coming up** on the dashboard. A task has a title, a due date
-and can repeat every month. A one-time task that is past its date shows as overdue until it is removed.
+Administrators keep HR's own to-do list on the **HR Tasks** page (`/hr-tasks`), and the tasks show under
+**Coming up** on the dashboard, which can add to them too. A task has a title, a due date and can repeat every
+month. A one-time task that is past its date shows as overdue until it is removed.
 Anyone who can see the dashboard can read the list; changing it takes the permission to edit employees.
 Employees do not see it.
 

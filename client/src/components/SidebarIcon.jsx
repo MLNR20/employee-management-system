@@ -60,6 +60,7 @@ export const resourceIcons = {
   "work-shifts": "clock",
   "shift-assignments": "calendar",
   holidays: "calendar",
+  "hr-tasks": "clipboardList",
 };
 
 export default function SidebarIcon({ name }) {

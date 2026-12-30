@@ -223,6 +223,8 @@ export const {
 
 export const {
   useList: useHrTasks,
+  usePage: useHrTasksPage,
+  useOne: useHrTask,
   useCreate: useCreateHrTask,
   useUpdate: useUpdateHrTask,
   useRemove: useRemoveHrTask,
