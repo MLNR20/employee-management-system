@@ -1,4 +1,4 @@
-import { awayLabel, formatRange, leaveTiming, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
+import { awayLabel, formatRange, headcountOf, leaveTiming, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
 
 test("formats a leave's dates as compactly as the months allow", () => {
   expect(formatRange("2026-12-02", "2026-12-02")).toBe("Dec 2, 2026");
@@ -46,4 +46,17 @@ test("the 13th month deadline waits until it is near", () => {
 
 test("says how far off a milestone is", () => {
   expect([0, 1, 12].map(awayLabel)).toEqual(["Today", "Tomorrow", "In 12 days"]);
+});
+
+test("counts who timed in as present and everyone else expected as absent", () => {
+  const day = { date: "2026-12-29", present: 26, late: 4, onLeave: 3, noRecord: 67 };
+  expect(headcountOf({ total: 101, today: "2026-12-29", day })).toEqual({
+    total: 101,
+    present: 30,
+    absent: 70,
+    onLeave: 3,
+    when: "today",
+  });
+  expect(headcountOf({ total: 101, today: "2026-12-30", day }).when).toBe("on Tue, Dec 29");
+  expect(headcountOf(undefined)).toBeNull();
 });

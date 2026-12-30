@@ -408,10 +408,6 @@ export const useUpdateTicketStatus = () => {
 export const useBorrowingLedger = () =>
   useQuery({ queryKey: ["inventory", "borrowings"], queryFn: borrowingUseCases.ledger });
 
-/** Today's headcount for the dashboard: total, present and absent (on approved leave). */
-export const useDashboardSummary = () =>
-  useQuery({ queryKey: ["dashboard", "summary"], queryFn: dashboardUseCases.summary });
-
 /** What the dashboard screen shows: attendance over the chosen period and the next holidays. */
 export const useDashboardOverview = (period) =>
   useQuery({

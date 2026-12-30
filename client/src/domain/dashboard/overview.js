@@ -37,6 +37,24 @@ export function leaveTiming(start, today) {
   return { label: `Starts in ${count(away, "day")}`, tone: away <= 7 ? "soon" : "later" };
 }
 
+/**
+ * The overview's day as three figures: everyone who timed in (on time or late) is present, everyone expected
+ * who did not is absent, whether on approved leave or with no record.
+ *
+ * @returns {{total: number, present: number, absent: number, onLeave: number, when: string} | null}
+ */
+export function headcountOf(overview) {
+  const day = overview?.day;
+  if (!day) return null;
+  return {
+    total: overview.total,
+    present: day.present + day.late,
+    absent: day.onLeave + day.noRecord,
+    onLeave: day.onLeave,
+    when: day.date === overview.today ? "today" : `on ${formatDay(day.date, { weekday: "short", month: "short", day: "numeric" })}`,
+  };
+}
+
 /** "Today", "Tomorrow" or "In 12 days". */
 export const awayLabel = (days) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
 

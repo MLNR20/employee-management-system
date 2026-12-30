@@ -137,7 +137,6 @@ const borrowingRepository = new HttpBorrowingRepository();
 export const borrowingUseCases = { ledger: () => borrowingRepository.getLedger() };
 const dashboardRepository = new HttpDashboardRepository();
 export const dashboardUseCases = {
-  summary: () => dashboardRepository.getSummary(),
   overview: (period) => dashboardRepository.getOverview(period),
 };
 export const auditLogUseCases = restCrud("audit-logs", AuditLog.fromApi);

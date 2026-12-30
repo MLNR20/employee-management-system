@@ -4,7 +4,7 @@ import HeadcountCards from "../components/HeadcountCards";
 import HeadcountCharts from "../components/HeadcountCharts";
 import { useAccess } from "../hooks/useEntities";
 
-/** The page label, today's headcount, and the employees month by month and by department. */
+/** The page label, the day's attendance, and the employees month by month and by department. */
 export default function Analytics() {
   const { can } = useAccess();
 
