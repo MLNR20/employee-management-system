@@ -76,16 +76,29 @@ const nextThirteenthMonth = (today) => {
   return today <= `${year}-12-24` ? `${year}-12-24` : `${year + 1}-12-24`;
 };
 
+/** The next day a monthly task falls on, from `today` on. A day the month does not have becomes its last day. */
+export function nextMonthly(first, today) {
+  if (first >= today) return first;
+  const [year, month] = today.split("-").map(Number);
+  const date = Number(first.slice(8));
+  const inMonth = (offset) => {
+    const last = new Date(Date.UTC(year, month + offset, 0)).getUTCDate();
+    return toDay(new Date(Date.UTC(year, month - 1 + offset, Math.min(date, last))));
+  };
+  const thisMonth = inMonth(0);
+  return thisMonth >= today ? thisMonth : inMonth(1);
+}
+
 const andOthers = (name, others) => (others > 0 ? `${name} +${others} more` : name);
 
 /**
- * What is coming up, soonest first: the payroll cut-off, the 13th month deadline when it is near and the
- * next new hire. Anniversaries and birthdays have their own panels, filled by the server.
+ * What is coming up, soonest first: the payroll cut-off, the 13th month deadline when it is near, the
+ * next new hire and HR's own tasks (a one-time task stays, as overdue, until it is removed). Anniversaries and birthdays have their own panels, filled by the server.
  *
- * @param {{today: string, employees: Array}} input
- * @returns {Array<{kind: string, title: string, date: string, detail: string}>}
+ * @param {{today: string, employees?: Array, tasks?: Array}} input
+ * @returns {Array<{kind: string, id?: string, title: string, date: string, detail: string}>}
  */
-export function upcomingEvents({ today, employees = [] }) {
+export function upcomingEvents({ today, employees = [], tasks = [] }) {
   const events = [];
   const long = { weekday: "long", month: "short", day: "numeric" };
   const add = (kind, title, date, who) =>
@@ -104,6 +117,13 @@ export function upcomingEvents({ today, employees = [] }) {
     .filter(({ day }) => day > today && daysBetween(today, day) <= NEW_HIRE_WINDOW)
     .sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name));
   if (starting.length > 0) add("newHire", "New hire starting", starting[0].day, andOthers(starting[0].name, starting.length - 1));
+
+  for (const task of tasks.filter((task) => task.isActive !== false)) {
+    const date = task.isRecurring ? nextMonthly(task.dueDate, today) : task.dueDate;
+    const when = formatDay(date, long);
+    const detail = date < today ? `Overdue · ${when}` : task.isRecurring ? `${when} · Monthly` : when;
+    events.push({ kind: "task", id: task.id, title: task.title, date, detail });
+  }
 
   return events.sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -842,6 +842,12 @@ code {
 .dash-panel { padding: 1rem; }
 .dash .dash-panel .dash-title { margin-bottom: 0.25rem; }
 .dash-items { display: flex; flex-direction: column; }
+.hr-task-open { margin-top: 0.75rem; align-self: flex-start; }
+.hr-task-list { margin: 0.75rem 0; }
+.hr-task-list .hr-task-text { flex: 1; }
+.hr-task-form { margin-top: 0.75rem; }
+.leave-form .hr-task-check { display: flex; align-items: center; gap: 0.5rem; }
+.leave-form .hr-task-check input { width: auto; }
 .dash-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
 .dash-item:last-child { border-bottom: 0; }
 .dash-item > div { min-width: 0; overflow-wrap: anywhere; }

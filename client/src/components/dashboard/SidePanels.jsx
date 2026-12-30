@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useEmployees } from "../../hooks/useEntities";
+import { useEmployees, useHrTasks } from "../../hooks/useEntities";
 import { LeaveStatus, dateOnly } from "../../domain/leave/Leave";
 import { awayLabel, formatDay, formatRange, upcomingEvents, weekOf } from "../../domain/dashboard/overview";
 import { nameOf } from "../../resources/shared";
 import SidebarIcon from "../SidebarIcon";
 import { ListSkeleton } from "../Skeleton";
+import HrTasksModal from "./HrTasksModal";
 
 const SHOWN = 6;
 
@@ -12,6 +14,7 @@ const eventLooks = {
   cutoff: { icon: "banknotes", tone: "green" },
   thirteenth: { icon: "banknotes", tone: "green" },
   newHire: { icon: "userPlus", tone: "blue" },
+  task: { icon: "clipboardList", tone: "blue" },
 };
 
 function Panel({ title, icon, children }) {
@@ -42,8 +45,10 @@ function Item({ icon, tone, title, detail }) {
   );
 }
 
-export function ComingUp({ today }) {
+export function ComingUp({ today, canEditTasks = false }) {
   const { data: employees = [], isLoading } = useEmployees();
+  const { data: tasks = [] } = useHrTasks();
+  const [managing, setManaging] = useState(false);
 
   return (
     <Panel title="Coming up" icon="calendar">
@@ -51,11 +56,15 @@ export function ComingUp({ today }) {
         <ListSkeleton rows={3} label="Loading what is coming up" />
       ) : (
         <ul className="dash-items">
-          {upcomingEvents({ today, employees }).map((event) => (
-            <Item key={event.kind} {...eventLooks[event.kind]} title={event.title} detail={event.detail} />
+          {upcomingEvents({ today, employees, tasks }).map((event) => (
+            <Item key={event.id ?? event.kind} {...eventLooks[event.kind]} title={event.title} detail={event.detail} />
           ))}
         </ul>
       )}
+      <button type="button" className="dash-button dash-button-light hr-task-open" onClick={() => setManaging(true)}>
+        {canEditTasks ? "Manage HR tasks" : "View HR tasks"}
+      </button>
+      {managing && <HrTasksModal canEdit={canEditTasks} onClose={() => setManaging(false)} />}
     </Panel>
   );
 }

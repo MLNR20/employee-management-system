@@ -177,7 +177,7 @@ export default function Payroll() {
                 </thead>
                 <tbody>
                   {open.days.map((record) => (
-                    <tr key={record.date} className="odd:bg-white even:bg-gray-50">
+                    <tr key={record.date} className="bg-white">
                       <td className="px-6 py-4">{record.date}</td>
                       <td className="px-6 py-4">{showTime(record.timeIn)}</td>
                       <td className="px-6 py-4">{showTime(record.timeOut)}</td>

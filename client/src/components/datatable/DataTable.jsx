@@ -236,7 +236,7 @@ export default function DataTable({
               // As many rows as are on screen, so the table does not jump while the next ones load.
               rows={(!isLoading && visibleRows.length) || pageSize}
               columns={columns.length}
-              rowClassName="odd:bg-white even:bg-gray-50"
+              rowClassName="bg-white"
               cellClassName={`px-6 py-4 ${cellBorder}`}
             />
           ) : visibleRows.length === 0 ? (
@@ -247,7 +247,7 @@ export default function DataTable({
             </tr>
           ) : (
             visibleRows.map((row, i) => (
-              <tr key={getRowId(row)} className="odd:bg-white even:bg-gray-50">
+              <tr key={getRowId(row)} className="bg-white">
                 {columns.map((column) => (
                   <td key={column.key} className={`px-6 py-4 ${cellBorder}`}>
                     {column.render ? column.render(row, start + i) : valueOf(row, column)}

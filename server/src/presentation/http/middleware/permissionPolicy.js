@@ -23,6 +23,7 @@ export const GUARDED = [
   "/employees",
   "/employment-types",
   "/holidays",
+  "/hr-tasks",
   "/inventory",
   "/job-applications",
   "/jobs",
@@ -198,6 +199,14 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   allow("put", "/employee-documents/:id/file", "documents:create", "documents:edit");
   allow("delete", "/employee-documents/:id/file", "documents:edit");
   crud("/employee-documents", "documents");
+
+  // HR's own tasks are shown on the dashboard. Changing them is HR work, so it takes the right to edit employees.
+  resource("/hr-tasks", {
+    view: ["dashboard:view"],
+    create: ["employees:edit"],
+    edit: ["employees:edit"],
+    remove: ["employees:edit"],
+  });
 
   // --- The dashboard ---
   allow("get", ["/dashboard/summary", "/dashboard/attendance", "/dashboard/overview"], "dashboard:view");

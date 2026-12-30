@@ -11,8 +11,8 @@ tickets). The API also serves job openings and applications, which the client ha
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
-- **Tests:** 375 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
-  and 98 client tests (Jest), run by GitHub Actions on every push
+- **Tests:** 378 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
+  and 101 client tests (Jest), run by GitHub Actions on every push
 
 ## Screenshots
 
@@ -45,6 +45,13 @@ offboarding lines on start-up when that checklist has none.
 The bell in the top bar shows the latest notifications and updates live. **View all notifications** opens
 every one of them, a page at a time, for administrators (`/notifications`) and employees
 (`/employee/notifications`).
+
+## HR tasks
+
+Administrators keep HR's own to-do list from **Coming up** on the dashboard. A task has a title, a due date
+and can repeat every month. A one-time task that is past its date shows as overdue until it is removed.
+Anyone who can see the dashboard can read the list; changing it takes the permission to edit employees.
+Employees do not see it.
 
 ## HR tickets
 

@@ -12,6 +12,7 @@ import { HttpOffboardingRepository } from "./infrastructure/repositories/HttpOff
 import { HttpAccountRepository } from "./infrastructure/repositories/HttpAccountRepository";
 import { WorkShift } from "./domain/shift/WorkShift";
 import { Holiday } from "./domain/holiday/Holiday";
+import { HrTask } from "./domain/hrTask/HrTask";
 import { HttpShiftAssignmentRepository } from "./infrastructure/repositories/HttpShiftAssignmentRepository";
 import { DocumentRequirement, EmployeeDocument } from "./domain/document/Document";
 import { createAuthUseCases } from "./application/auth/authUseCases";
@@ -83,6 +84,7 @@ export const shiftAssignmentUseCases = {
   hours: (id) => shiftAssignmentRepository.getHours(id),
 };
 export const holidayUseCases = restCrud("holidays", Holiday.fromApi);
+export const hrTaskUseCases = restCrud("hr-tasks", HrTask.fromApi);
 export const documentRequirementUseCases = restCrud("document-requirements", DocumentRequirement.fromApi);
 export const employeeDocumentUseCases = restCrud("employee-documents", EmployeeDocument.fromApi);
 

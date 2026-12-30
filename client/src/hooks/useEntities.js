@@ -25,6 +25,7 @@ import {
   workShiftUseCases,
   shiftAssignmentUseCases,
   holidayUseCases,
+  hrTaskUseCases,
   documentRequirementUseCases,
   employeeDocumentUseCases,
   documentChecklistUseCases,
@@ -219,6 +220,13 @@ export const {
   useUpdate: useUpdateHoliday,
   useRemove: useRemoveHoliday,
 } = createCrudHooks("holidays", holidayUseCases);
+
+export const {
+  useList: useHrTasks,
+  useCreate: useCreateHrTask,
+  useUpdate: useUpdateHrTask,
+  useRemove: useRemoveHrTask,
+} = createCrudHooks("hr-tasks", hrTaskUseCases);
 
 export const {
   useList: useDocumentRequirements,

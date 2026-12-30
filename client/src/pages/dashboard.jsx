@@ -50,7 +50,7 @@ export default function Dashboard() {
             />
           </div>
           <div className="dash-column">
-            <ComingUp today={today} />
+            <ComingUp today={today} canEditTasks={can("employees:edit")} />
             <Holidays holidays={overview?.holidays} today={today} loading={isLoading} error={error} />
             {["anniversary", "birthday"].map((kind) => (
               <Milestones key={kind} kind={kind} milestones={overview?.milestones} loading={isLoading} error={error} />

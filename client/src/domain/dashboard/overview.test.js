@@ -1,4 +1,4 @@
-import { awayLabel, formatRange, headcountOf, leaveTiming, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
+import { awayLabel, formatRange, headcountOf, leaveTiming, nextMonthly, nextPayrollCutoff, upcomingEvents, weekOf } from "./overview";
 
 test("formats a leave's dates as compactly as the months allow", () => {
   expect(formatRange("2026-12-02", "2026-12-02")).toBe("Dec 2, 2026");
@@ -59,4 +59,27 @@ test("counts who timed in as present and everyone else expected as absent", () =
   });
   expect(headcountOf({ total: 101, today: "2026-12-30", day }).when).toBe("on Tue, Dec 29");
   expect(headcountOf(undefined)).toBeNull();
+});
+
+test("a monthly task moves to its next day, or the month's last day", () => {
+  expect(nextMonthly("2026-12-15", "2026-12-10")).toBe("2026-12-15");
+  expect(nextMonthly("2026-11-15", "2026-12-15")).toBe("2026-12-15");
+  expect(nextMonthly("2026-11-15", "2026-12-16")).toBe("2027-01-15");
+  expect(nextMonthly("2027-01-31", "2027-02-01")).toBe("2027-02-28");
+});
+
+test("HR tasks are listed by date among what is coming up", () => {
+  const events = upcomingEvents({
+    today: "2026-12-28",
+    tasks: [
+      { id: "a", title: "Remit contributions", dueDate: "2026-11-10", isRecurring: true },
+      { id: "b", title: "Renew the HMO", dueDate: "2026-12-21", isRecurring: false },
+      { id: "c", title: "Gone", dueDate: "2026-12-29", isRecurring: false, isActive: false },
+    ],
+  });
+  expect(events.map((event) => [event.title, event.detail])).toEqual([
+    ["Renew the HMO", "Overdue · Monday, Dec 21"],
+    ["Payroll cutoff", "Thursday, Dec 31"],
+    ["Remit contributions", "Sunday, Jan 10 · Monthly"],
+  ]);
 });

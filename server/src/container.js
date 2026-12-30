@@ -65,6 +65,8 @@ import { MongoJobRepository } from "./infrastructure/persistence/mongo/MongoJobR
 import { MongoJobApplicationRepository } from "./infrastructure/persistence/mongo/MongoJobApplicationRepository.js";
 import { MongoPunchRepository } from "./infrastructure/persistence/mongo/MongoPunchRepository.js";
 import { createHolidayUseCases } from "./application/holiday/holidayUseCases.js";
+import { createHrTaskUseCases } from "./application/hrTask/hrTaskUseCases.js";
+import { MongoHrTaskRepository } from "./infrastructure/persistence/mongo/MongoHrTaskRepository.js";
 import { MongoHolidayRepository } from "./infrastructure/persistence/mongo/MongoHolidayRepository.js";
 import { createWorkShiftUseCases } from "./application/shift/workShiftUseCases.js";
 import { createShiftAssignmentUseCases } from "./application/shift/shiftAssignmentUseCases.js";
@@ -148,6 +150,8 @@ const holidayRepository = new MongoHolidayRepository();
 const overtimeRequestRepository = new MongoOvertimeRequestRepository();
 
 export const holidayUseCases = createHolidayUseCases({ holidayRepository, attendanceRepository });
+
+export const hrTaskUseCases = createHrTaskUseCases({ hrTaskRepository: new MongoHrTaskRepository() });
 
 export const shiftAssignmentUseCases = createShiftAssignmentUseCases({
   shiftAssignmentRepository,

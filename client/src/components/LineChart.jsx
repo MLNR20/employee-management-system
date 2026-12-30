@@ -105,7 +105,7 @@ export default function LineChart({ series, points, title, valueLabel = "employe
           </thead>
           <tbody>
             {points.map((p) => (
-              <tr key={p.date} className="odd:bg-white even:bg-gray-50">
+              <tr key={p.date} className="bg-white">
                 <td className="px-4 py-2">{formatDate(p.date)}</td>
                 {series.map((s) => (
                   <td key={s.key} className="px-4 py-2">{p[s.key] ?? 0}</td>

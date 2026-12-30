@@ -15,6 +15,7 @@ import {
 import { createPositionRouter } from "./routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "./routes/shiftRoutes.js";
 import { createHolidayRouter } from "./routes/holidayRoutes.js";
+import { createHrTaskRouter } from "./routes/hrTaskRoutes.js";
 import { createDocumentRequirementRouter, createEmployeeDocumentRouter } from "./routes/documentRoutes.js";
 import { createOffboardingRouter } from "./routes/offboardingRoutes.js";
 import { createTicketRouter } from "./routes/ticketRoutes.js";
@@ -79,6 +80,7 @@ export const createApp = ({
   workShiftUseCases, // optional: without it /work-shifts is not served
   shiftAssignmentUseCases, // optional: without it /shift-assignments is not served
   holidayUseCases, // optional: without it /holidays is not served
+  hrTaskUseCases, // optional: without it /hr-tasks is not served
   documentRequirementUseCases, // optional: without it /document-requirements is not served
   employeeDocumentUseCases, // optional: without it /employee-documents is not served
   offboardingUseCases, // optional: without it /offboarding is not served
@@ -149,6 +151,7 @@ export const createApp = ({
     app.use("/shift-assignments", createShiftAssignmentRouter({ shiftAssignmentUseCases, requireAuth }));
   }
   if (holidayUseCases) app.use("/holidays", createHolidayRouter({ holidayUseCases, requireAuth }));
+  if (hrTaskUseCases) app.use("/hr-tasks", createHrTaskRouter({ hrTaskUseCases, requireAuth }));
   if (documentRequirementUseCases) {
     app.use("/document-requirements", createDocumentRequirementRouter({ documentRequirementUseCases, requireAuth }));
   }
