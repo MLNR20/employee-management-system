@@ -11,7 +11,7 @@ tickets). The API also serves job openings and applications, which the client ha
 
 - **Server:** Node 22, Express 5, MongoDB (Mongoose), Socket.IO for live notifications
 - **Client:** React 19 (Create React App), React Router 7, TanStack Query, Tailwind CSS + Flowbite
-- **Tests:** 369 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
+- **Tests:** 375 server tests (`node --test`; 6 of them need a local MongoDB and are skipped without one)
   and 98 client tests (Jest), run by GitHub Actions on every push
 
 ## Screenshots
@@ -275,6 +275,19 @@ They cannot change their own password, so one visitor cannot lock out the next. 
 The lock covers passwords only. What the accounts may otherwise change is up to their permissions, and an
 employee account can still file leave and tickets and clock in. Never leave the accounts from
 `scripts/seed.js` with their published passwords on a database that is online.
+
+The dashboard only counts real days, so a demo looks empty once its time records are old. Before sharing it,
+fill in made-up records for the last 30 days from the `server` folder, with `MONGO_URI` pointing at the
+demo's database:
+
+```powershell
+node scripts/seedRecentAttendance.js
+```
+
+That only previews. Add `--apply` to write them (`--days=N` changes how far back it goes, up to 90). It adds
+records for working days that have none and changes no existing one. It skips holidays, approved leave and
+employees with no salary or hourly rate. Payroll counts these records, so never run it on a database that
+holds real attendance.
 
 ## Access and passwords
 
