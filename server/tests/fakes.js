@@ -146,6 +146,26 @@ export class InMemoryEmployeeRepository extends InMemoryRepository {
 
   async setPassword(id, passwordHash) {
     this.passwords.set(id, passwordHash);
+    this.refreshHashes?.delete(id);
+  }
+
+  async setRefreshTokenHash(id, hash) {
+    (this.refreshHashes ??= new Map()).set(id, hash);
+    this.replaced?.delete(id);
+  }
+
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    const last = this.replaced?.get(id);
+    if (!this.refreshHashes.get(id) || last?.hash !== previousHash || last.at < since) return false;
+    this.refreshHashes.set(id, newHash);
+    return true;
+  }
+
+  async rotateRefreshTokenHash(id, expectedHash, newHash) {
+    if (this.refreshHashes?.get(id) !== expectedHash) return false;
+    this.refreshHashes.set(id, newHash);
+    (this.replaced ??= new Map()).set(id, { hash: expectedHash, at: new Date() });
+    return true;
   }
 
   async findByManagerId(managerId) {
@@ -407,11 +427,20 @@ export class InMemoryAdministratorRepository extends AdministratorRepository {
 
   async setRefreshTokenHash(id, hash) {
     this.refreshHashes.set(id, hash);
+    this.replaced?.delete(id);
+  }
+
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    const last = this.replaced?.get(id);
+    if (!this.refreshHashes.get(id) || last?.hash !== previousHash || last.at < since) return false;
+    this.refreshHashes.set(id, newHash);
+    return true;
   }
 
   async rotateRefreshTokenHash(id, expectedHash, newHash) {
     if (this.refreshHashes.get(id) !== expectedHash) return false;
     this.refreshHashes.set(id, newHash);
+    (this.replaced ??= new Map()).set(id, { hash: expectedHash, at: new Date() });
     return true;
   }
 }

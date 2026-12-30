@@ -3,8 +3,11 @@ import { API_BASE_URL } from "../config/env";
 import { employeeTokenStorage } from "../storage/employeeTokenStorage";
 import { InvalidCredentialsError } from "../../domain/errors";
 import { Notification } from "../../domain/notification/Notification";
+import { attachSession } from "../http/session";
 
 const client = axios.create({ baseURL: API_BASE_URL });
+// For signing in, renewing and signing out: no interceptors.
+const publicClient = axios.create({ baseURL: API_BASE_URL });
 
 let onSessionExpired = () => {};
 
@@ -13,45 +16,52 @@ export function setEmployeeSessionExpiredHandler(handler) {
   onSessionExpired = handler;
 }
 
-// Employee tokens are short-lived and have no refresh: an expired or rejected one just ends the session.
-client.interceptors.request.use((config) => {
-  const token = employeeTokenStorage.get();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+export const { renew: renewEmployeeAccessToken, accessToken: getEmployeeAccessToken } = attachSession(client, {
+  store: employeeTokenStorage,
+  publicClient,
+  refreshPath: "/employee-auth/refresh",
+  onExpired: () => onSessionExpired(),
 });
-client.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      employeeTokenStorage.clear();
-      onSessionExpired();
-    }
-    return Promise.reject(error);
-  }
-);
 
 /** Sign-in and the signed-in employee's own details. */
 export class HttpEmployeePortalRepository {
   async login({ email, password }) {
     try {
-      const { data } = await client.post("/employee-auth/login", { email, password });
-      employeeTokenStorage.set(data.token);
+      const { data } = await publicClient.post("/employee-auth/login", { email, password });
+      employeeTokenStorage.setAccessToken(data.token);
     } catch (error) {
       if (error.response?.status === 400) throw new InvalidCredentialsError("Incorrect email or password.");
       throw error;
     }
   }
 
-  logout() {
+  /** Clears the session here at once, then revokes it on the server (best effort). */
+  async logout() {
     employeeTokenStorage.clear();
+    try {
+      await publicClient.post("/employee-auth/logout");
+    } catch (error) {
+      // Signed out here regardless of what the server says.
+    }
   }
 
-  isSignedIn() {
-    return employeeTokenStorage.has();
+  getSessionUserId() {
+    return employeeTokenStorage.getUserId();
+  }
+
+  onSessionChange(listener) {
+    return employeeTokenStorage.subscribe(listener);
   }
 
   async changePassword({ currentPassword, newPassword }) {
     await client.post("/employee-portal/password", { currentPassword, newPassword });
+    // The change revoked the session on the server: start a new one so this browser stays signed in.
+    const email = employeeTokenStorage.getClaims()?.username;
+    try {
+      if (email) await this.login({ email, password: newPassword });
+    } catch (error) {
+      // The password did change. The session ends when its access token runs out.
+    }
   }
 
   /** { _id, first_name, last_name, email, position, department } */

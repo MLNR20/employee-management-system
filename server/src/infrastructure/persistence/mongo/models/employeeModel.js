@@ -69,6 +69,11 @@ const employeesSchema = createEntitySchema({
   birthDate: { type: String, default: "" }, // "YYYY-MM-DD", optional
   // Hash of the employee portal password. Never returned unless a query asks for it with select("+passwordHash").
   passwordHash: { type: String, select: false },
+  // Fingerprint of the portal session's current refresh token; null when signed out.
+  refreshTokenHash: { type: String, select: false },
+  // The one it replaced and when, so a renewal cut off by a reload can be repeated.
+  previousRefreshTokenHash: { type: String, select: false },
+  refreshRotatedAt: { type: Date, select: false },
   // Government ID numbers, digits only. Optional.
   sssNumber: { type: String, trim: true, default: "" },
   tinNumber: { type: String, trim: true, default: "" },

@@ -60,7 +60,17 @@ export class MongoAdministratorRepository extends AdministratorRepository {
 
   async setRefreshTokenHash(id, hash) {
     if (!mongoose.isValidObjectId(id)) return;
-    await AdministratorModel.updateOne({ _id: id }, { refreshTokenHash: hash });
+    await AdministratorModel.updateOne({ _id: id }, { refreshTokenHash: hash, previousRefreshTokenHash: null });
+  }
+
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    if (!mongoose.isValidObjectId(id)) return false;
+    // Only while a session is open, and only for the token replaced since `since`.
+    const result = await AdministratorModel.updateOne(
+      { _id: id, refreshTokenHash: { $ne: null }, previousRefreshTokenHash: previousHash, refreshRotatedAt: { $gte: since } },
+      { refreshTokenHash: newHash }
+    );
+    return result.modifiedCount === 1;
   }
 
   async rotateRefreshTokenHash(id, expectedHash, newHash) {
@@ -70,7 +80,7 @@ export class MongoAdministratorRepository extends AdministratorRepository {
     // so two parallel refreshes with the same token cannot both succeed.
     const result = await AdministratorModel.updateOne(
       { _id: id, refreshTokenHash: expectedHash },
-      { refreshTokenHash: newHash }
+      { refreshTokenHash: newHash, previousRefreshTokenHash: expectedHash, refreshRotatedAt: new Date() }
     );
     return result.modifiedCount === 1;
   }

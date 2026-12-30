@@ -46,4 +46,12 @@ export class AdministratorRepository {
   async rotateRefreshTokenHash(id, expectedHash, newHash) {
     throw new Error("AdministratorRepository.rotateRefreshTokenHash not implemented");
   }
+
+  /**
+   * Stores `newHash` if `previousHash` is the fingerprint replaced at or after `since` and the session is
+   * still open; false otherwise.
+   */
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    throw new Error("AdministratorRepository.rotateFromPreviousHash not implemented");
+  }
 }

@@ -49,6 +49,7 @@ const sections = [
       { to: "/employees", label: "Employees", icon: "users", permission: "employees:view" },
       { to: "/offboarding", label: "Offboarding", icon: "userMinus", permission: "employees:view" },
       { to: "/tickets", label: "HR Tickets", icon: "ticket", permission: "tickets:view" },
+      { to: "/manpower-requisitions", label: "Manpower Requests", icon: "userPlus", permission: "employees:view" },
     ],
   },
   ...sectionKeys.map(({ label, keys }) => ({

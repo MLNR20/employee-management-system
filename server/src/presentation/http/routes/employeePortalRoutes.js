@@ -1,14 +1,31 @@
 import express from "express";
 import { toDto } from "./crudRouter.js";
+import { employeeRefreshCookie as cookie } from "../refreshCookie.js";
+import { requisitionList, requisitionDto } from "./manpowerRoutes.js";
 import { InvalidTokenError } from "../../../domain/errors.js";
 
-/** POST /employee-auth/login: email and portal password in, an employee access token out. */
+/** Signing in to the portal, renewing the session and ending it. */
 export const createEmployeeAuthRouter = ({ employeeAuthUseCases }) => {
   const router = express.Router();
 
   router.post("/login", async (req, res) => {
-    const { accessToken } = await employeeAuthUseCases.login(req.body);
+    const { accessToken, refreshToken } = await employeeAuthUseCases.login(req.body);
+    cookie.set(req, res, refreshToken);
     res.status(200).json({ message: "Login successful", token: accessToken });
+  });
+
+  router.post("/refresh", async (req, res) => {
+    const { accessToken, refreshToken } = await employeeAuthUseCases.refreshSession({
+      refreshToken: cookie.read(req),
+    });
+    cookie.set(req, res, refreshToken);
+    res.status(200).json({ token: accessToken });
+  });
+
+  router.post("/logout", async (req, res) => {
+    await employeeAuthUseCases.logout({ refreshToken: cookie.read(req) });
+    cookie.clear(req, res);
+    res.status(204).end();
   });
 
   return router;
@@ -182,19 +199,6 @@ export const createEmployeePortalRouter = ({
   // Manpower requisitions. Managers submit and edit their own; HR, then upper management, approve or return
   // them. Who is asking or deciding is always the signed-in employee, and the use cases check they may.
   if (manpowerRequisitionUseCases) {
-    const requisitionDto = ({ id, steps, history, ...form }) => ({
-      _id: id,
-      ...form,
-      steps: steps.map(({ id: stepId, ...step }) => ({ _id: stepId, ...step })),
-      history: history.map((entry) => ({
-        _id: entry.id,
-        status: entry.status,
-        notes: entry.notes,
-        approvedBy: entry.approvedBy,
-        dateCreated: entry.dateCreated,
-      })),
-    });
-    const requisitionList = (items) => ({ count: items.length, data: items.map(requisitionDto) });
     const written = ({ jobTitle, description } = {}) => ({ jobTitle, description });
 
     router.get("/manpower-requisitions", async (req, res) => {

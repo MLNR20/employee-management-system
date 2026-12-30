@@ -11,10 +11,7 @@ export class HttpAuthRepository extends AuthRepository {
         username,
         password,
       });
-      tokenStorage.setTokens({
-        accessToken: data.token,
-        refreshToken: data.refreshToken,
-      });
+      tokenStorage.setAccessToken(data.token);
     } catch (error) {
       if (error.response?.status === 400) throw new InvalidCredentialsError();
       throw error;
@@ -22,13 +19,12 @@ export class HttpAuthRepository extends AuthRepository {
   }
 
   async logout() {
-    const refreshToken = tokenStorage.getRefreshToken();
+    // Cleared first, so other tabs sign out at once even while the server is slow to answer.
+    tokenStorage.clear();
     try {
-      if (refreshToken) await publicClient.post("/admin/logout", { refreshToken });
+      await publicClient.post("/admin/logout"); // revokes the session and removes the cookie
     } catch (error) {
       // The local session is cleared regardless of what the server says.
-    } finally {
-      tokenStorage.clear();
     }
   }
 
@@ -41,7 +37,11 @@ export class HttpAuthRepository extends AuthRepository {
     return createAdministrator(data.user);
   }
 
-  isAuthenticated() {
-    return tokenStorage.hasSession();
+  getSessionUserId() {
+    return tokenStorage.getUserId();
+  }
+
+  onSessionChange(listener) {
+    return tokenStorage.subscribe(listener);
   }
 }

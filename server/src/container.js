@@ -112,10 +112,14 @@ export const accessUseCases = createAccessUseCases({
   preferred: config.seedAdministrator,
 });
 
+// See the refresh use cases: covers a reload that cuts off a renewal, even while the server is waking up.
+const REFRESH_REUSE_WINDOW_MS = 30 * 1000;
+
 export const authUseCases = createAuthUseCases({
   administratorRepository,
   passwordHasher,
   accessResolver: authorizationUseCases,
+  reuseWindowMs: REFRESH_REUSE_WINDOW_MS,
   tokenService: new JwtTokenService({
     accessSecret: config.JWT_SECRET,
     refreshSecret: config.REFRESH_TOKEN_SECRET,
@@ -366,10 +370,11 @@ export const jobApplicationUseCases = createJobApplicationUseCases({
 export const employeeAuthUseCases =createEmployeeAuthUseCases({
   employeeRepository,
   passwordHasher,
+  reuseWindowMs: REFRESH_REUSE_WINDOW_MS,
   tokenService: new JwtTokenService({
     accessSecret: config.EMPLOYEE_JWT_SECRET,
-    refreshSecret: config.EMPLOYEE_JWT_SECRET, // unused: the portal has no refresh tokens
+    refreshSecret: config.EMPLOYEE_REFRESH_SECRET,
     accessTtl: config.EMPLOYEE_TOKEN_TTL,
-    refreshTtl: config.EMPLOYEE_TOKEN_TTL,
+    refreshTtl: config.REFRESH_TOKEN_TTL,
   }),
 });

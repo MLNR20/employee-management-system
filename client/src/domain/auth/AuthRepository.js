@@ -23,8 +23,13 @@ export class AuthRepository {
     throw new Error("AuthRepository.getCurrentAdministrator not implemented");
   }
 
-  /** @returns {boolean} whether a session is stored locally */
-  isAuthenticated() {
-    throw new Error("AuthRepository.isAuthenticated not implemented");
+  /** @returns {string | null} who the locally stored session belongs to; null when signed out */
+  getSessionUserId() {
+    throw new Error("AuthRepository.getSessionUserId not implemented");
+  }
+
+  /** Calls `listener` when the session changes elsewhere (another tab). @returns {() => void} unsubscribe */
+  onSessionChange(listener) {
+    throw new Error("AuthRepository.onSessionChange not implemented");
   }
 }

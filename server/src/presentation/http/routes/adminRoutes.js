@@ -1,4 +1,5 @@
 import express from "express";
+import { adminRefreshCookie as cookie } from "../refreshCookie.js";
 
 /** Thin HTTP adapter: parse the request, call a use case, shape the response. */
 export const createAdminRouter = ({ authUseCases, requireAuth }) => {
@@ -12,20 +13,19 @@ export const createAdminRouter = ({ authUseCases, requireAuth }) => {
 
   router.post("/login", async (req, res) => {
     const { accessToken, refreshToken } = await authUseCases.login(req.body);
-    res.status(200).json({
-      message: "Login successful",
-      token: accessToken,
-      refreshToken,
-    });
+    cookie.set(req, res, refreshToken);
+    res.status(200).json({ message: "Login successful", token: accessToken });
   });
 
   router.post("/refresh", async (req, res) => {
-    const { accessToken, refreshToken } = await authUseCases.refreshSession(req.body);
-    res.status(200).json({ token: accessToken, refreshToken });
+    const { accessToken, refreshToken } = await authUseCases.refreshSession({ refreshToken: cookie.read(req) });
+    cookie.set(req, res, refreshToken);
+    res.status(200).json({ token: accessToken });
   });
 
   router.post("/logout", async (req, res) => {
-    await authUseCases.logout(req.body);
+    await authUseCases.logout({ refreshToken: cookie.read(req) });
+    cookie.clear(req, res);
     res.status(204).end();
   });
 
@@ -39,6 +39,7 @@ export const createAdminRouter = ({ authUseCases, requireAuth }) => {
   // Changing your own password ends every session: sign in again with the new one.
   router.post("/password", requireAuth, async (req, res) => {
     await authUseCases.changePassword(req.user.id, req.body);
+    cookie.clear(req, res);
     res.status(204).end();
   });
 

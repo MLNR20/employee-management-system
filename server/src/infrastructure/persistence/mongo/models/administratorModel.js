@@ -29,6 +29,9 @@ const administratorsSchema = createEntitySchema({
         type: String,
         required: true,
     },
+    // The token replaced last and when, so a renewal cut off by a reload can be repeated.
+    previousRefreshTokenHash:{ type: String, default: null },
+    refreshRotatedAt:{ type: Date, default: null },
     // SHA-256 of the currently valid refresh token (rotated on every refresh).
     refreshTokenHash:{
         type: String,

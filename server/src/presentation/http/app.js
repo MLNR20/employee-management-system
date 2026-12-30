@@ -18,6 +18,7 @@ import { createHolidayRouter } from "./routes/holidayRoutes.js";
 import { createDocumentRequirementRouter, createEmployeeDocumentRouter } from "./routes/documentRoutes.js";
 import { createOffboardingRouter } from "./routes/offboardingRoutes.js";
 import { createTicketRouter } from "./routes/ticketRoutes.js";
+import { createManpowerRequisitionRouter } from "./routes/manpowerRoutes.js";
 import { createRequirePermission } from "./middleware/permissionMiddleware.js";
 import { createPermissionPolicy } from "./middleware/permissionPolicy.js";
 import {
@@ -47,6 +48,7 @@ const AUTH_ATTEMPT_PATHS = [
   "/admin/refresh",
   "/admin/password",
   "/employee-auth/login",
+  "/employee-auth/refresh",
   "/employee-portal/password",
 ];
 
@@ -86,7 +88,7 @@ export const createApp = ({
   jobApplicationUseCases, // optional, with jobUseCases: without both /job-applications and the portal job routes are not served
   ticketUseCases, // optional: without it /tickets and the portal ticket routes are not served
   overtimeRequestUseCases, // optional: without it the portal overtime routes are not served
-  manpowerRequisitionUseCases, // optional: without it the portal manpower requisition routes are not served
+  manpowerRequisitionUseCases, // optional: without it /manpower-requisitions and the portal requisition routes are not served
   getHealth = () => ({}), // optional: extra fields for GET /health, e.g. the database state
   corsOrigins = [], // origins browsers may call from; empty allows any (see middleware/corsMiddleware.js)
   rateLimits, // optional: { api, auth, trustProxy }; without it nothing is limited (see middleware/rateLimitMiddleware.js)
@@ -209,6 +211,9 @@ export const createApp = ({
     app.use("/job-applications", createJobApplicationRouter({ jobApplicationUseCases, requireAuth }));
   }
   if (ticketUseCases) app.use("/tickets", createTicketRouter({ ticketUseCases, requireAuth }));
+  if (manpowerRequisitionUseCases) {
+    app.use("/manpower-requisitions", createManpowerRequisitionRouter({ manpowerRequisitionUseCases, requireAuth }));
+  }
   app.use("/dashboard", createDashboardRouter({ dashboardUseCases, requireAuth }));
   if (auditLogUseCases) app.use("/audit-logs", createAuditLogRouter({ auditLogUseCases, requireAuth }));
   if (notificationUseCases) app.use("/notifications", createNotificationRouter({ notificationUseCases, requireAuth }));

@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { employeePortal, setEmployeeSessionExpiredHandler } from "../container";
+import { useSharedSession } from "../hooks/useSharedSession";
 
 const EmployeeAuthContext = createContext(null);
 
@@ -8,19 +9,27 @@ const EmployeeAuthContext = createContext(null);
 // without touching the administrator's cache.
 const PORTAL_KEY = ["employee-portal"];
 
+const session = {
+  getUserId: () => employeePortal.getSessionUserId(),
+  subscribe: (listener) => employeePortal.onSessionChange(listener),
+};
+
 /**
  * Single source of truth for the signed-in employee, kept apart from the administrator session
- * (AuthContext) because the two use different tokens. Owns login, logout and session expiry.
+ * (AuthContext) because the two use different tokens. Owns login, logout and session expiry. Every tab shares it.
  * Must render inside the QueryClientProvider.
  */
 export function EmployeeAuthProvider({ children }) {
   const queryClient = useQueryClient();
-  const [isAuthenticated, setIsAuthenticated] = useState(() => employeePortal.isSignedIn());
+  // Never show this employee's data to the next.
+  const forget = useCallback(() => queryClient.removeQueries({ queryKey: PORTAL_KEY }), [queryClient]);
+  const [userId, showUser] = useSharedSession(session, forget);
+  const isAuthenticated = userId !== null;
 
   const {
     data: employee = null,
     isLoading,
-    isError,
+    error,
   } = useQuery({
     queryKey: [...PORTAL_KEY, "me"],
     queryFn: employeePortal.getMe,
@@ -29,32 +38,30 @@ export function EmployeeAuthProvider({ children }) {
     retry: false,
   });
 
-  const endSession = useCallback(() => {
-    queryClient.removeQueries({ queryKey: PORTAL_KEY }); // never show this employee's data to the next
-    setIsAuthenticated(false);
-  }, [queryClient]);
+  const endSession = useCallback(() => showUser(null), [showUser]);
 
   // The portal client calls this when the server rejects the employee's token.
   useEffect(() => {
     setEmployeeSessionExpiredHandler(endSession);
   }, [endSession]);
 
-  // If the token is accepted but the employee cannot be loaded, the session is unusable: end it
-  // rather than leave a signed-in shell with no one in it.
+  // If the token is accepted but there is no such employee, the session is unusable: end it rather than
+  // leave a signed-in shell with no one in it. A server that is down is not a reason to sign out.
+  const isGone = error?.response?.status === 404;
   useEffect(() => {
-    if (isError) {
+    if (isGone) {
       employeePortal.logout();
       endSession();
     }
-  }, [isError, endSession]);
+  }, [isGone, endSession]);
 
   const login = useCallback(
     async (credentials) => {
       await employeePortal.login(credentials);
       queryClient.removeQueries({ queryKey: PORTAL_KEY });
-      setIsAuthenticated(true);
+      showUser(employeePortal.getSessionUserId());
     },
-    [queryClient]
+    [queryClient, showUser]
   );
 
   const logout = useCallback(() => {

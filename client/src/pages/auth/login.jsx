@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { authUseCases } from '../../container';
 import { useAuth } from '../../context/AuthContext';
 import { InvalidCredentialsError } from '../../domain/errors';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { initFlowbite } from "flowbite";
 import PasswordInput from "../../components/PasswordInput";
@@ -19,7 +19,7 @@ function Login() {
     const [errors, setErrors] = useState({});
     const [loggingIn, setLoggingIn] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
-    const { login } = useAuth();
+    const { login, isAuthenticated } = useAuth();
 
 
 
@@ -87,6 +87,8 @@ function Login() {
     };
 
   
+  // Already signed in, here or in another tab.
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
     
   return (
     <AuthLayout>

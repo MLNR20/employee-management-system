@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { resolveSecrets } from "./secrets.js";
 import { resolveFileLimits } from "../../domain/document/fileLimits.js";
 
@@ -32,7 +33,10 @@ export const config = {
     REFRESH_TOKEN_SECRET: secrets.REFRESH_TOKEN_SECRET,
     // Employee portal tokens use their own secret so they can never be used as administrator tokens.
     EMPLOYEE_JWT_SECRET: secrets.EMPLOYEE_JWT_SECRET,
-    EMPLOYEE_TOKEN_TTL: process.env.EMPLOYEE_TOKEN_TTL || '8h',
+    EMPLOYEE_TOKEN_TTL: process.env.EMPLOYEE_TOKEN_TTL || '15m',
+    // Derived from the employee secret, so refresh tokens cannot pass as access tokens and nothing new has
+    // to be configured. Portal refresh tokens live as long as REFRESH_TOKEN_TTL.
+    EMPLOYEE_REFRESH_SECRET: createHmac('sha256', secrets.EMPLOYEE_JWT_SECRET).update('employee-refresh').digest('base64url'),
     ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL || '15m',
     REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL || '7d',
 

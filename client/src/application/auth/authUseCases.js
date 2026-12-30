@@ -4,5 +4,6 @@ export const createAuthUseCases = (authRepository) => ({
   logout: () => authRepository.logout(),
   ensureAdministratorsExist: () => authRepository.ensureAdministratorsExist(),
   getCurrentAdministrator: () => authRepository.getCurrentAdministrator(),
-  isAuthenticated: () => authRepository.isAuthenticated(),
+  getSessionUserId: () => authRepository.getSessionUserId(),
+  onSessionChange: (listener) => authRepository.onSessionChange(listener),
 });

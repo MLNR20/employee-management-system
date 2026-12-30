@@ -10,6 +10,7 @@ const isNonEmptyString = (value) => typeof value === "string" && value.length > 
 
 /**
  * @param {Object} deps
+ * @param {number} [deps.reuseWindowMs] how long a just-replaced refresh token is still accepted (default: not at all)
  * @param {import("../../domain/interfaces/AdministratorRepository").AdministratorRepository} deps.administratorRepository
  * @param {import("../ports/PasswordHasher").PasswordHasher} deps.passwordHasher
  * @param {import("../ports/TokenService").TokenService} deps.tokenService
@@ -29,6 +30,7 @@ export const createAuthUseCases = ({
   seedAdministrator = {},
   accessResolver,
   onSeeded,
+  reuseWindowMs = 0,
 }) => ({
   async login({ username, password } = {}) {
     // Type checks stop objects like {"$ne": null} from reaching the query.
@@ -62,14 +64,16 @@ export const createAuthUseCases = ({
 
     const payload = tokenService.verifyRefreshToken(refreshToken);
     const admin = await administratorRepository.findById(payload.id);
-    if (!admin) throw new InvalidTokenError("Session is no longer valid");
+    if (!admin || !admin.isActive) throw new InvalidTokenError("Session is no longer valid");
 
     const newRefreshToken = tokenService.signRefreshToken(admin);
-    const rotated = await administratorRepository.rotateRefreshTokenHash(
-      admin.id,
-      tokenService.fingerprint(refreshToken),
-      tokenService.fingerprint(newRefreshToken)
-    );
+    const presented = tokenService.fingerprint(refreshToken);
+    const next = tokenService.fingerprint(newRefreshToken);
+    // A reload can cut off the answer that carried the new token, so the one just replaced still works briefly.
+    const rotated =
+      (await administratorRepository.rotateRefreshTokenHash(admin.id, presented, next)) ||
+      (reuseWindowMs > 0 &&
+        (await administratorRepository.rotateFromPreviousHash(admin.id, presented, next, new Date(Date.now() - reuseWindowMs))));
 
     if (!rotated) {
       // A token that is no longer current was presented: assume it leaked and end the session.

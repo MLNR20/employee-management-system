@@ -29,7 +29,7 @@ import {
   employeeDocumentUseCases,
   documentChecklistUseCases,
   offboardingUseCases,
-  ticketUseCases,
+  ticketUseCases, manpowerRequisitionUseCases,
 } from "../container";
 import { allows } from "../domain/role/access";
 
@@ -387,6 +387,10 @@ export const usePayroll = ({ from, to }) =>
     enabled: Boolean(from && to && from <= to),
     placeholderData: keepPreviousData,
   });
+
+/** Every manpower requisition managers have sent, newest first. */
+export const useManpowerRequisitions = () =>
+  useQuery({ queryKey: ["manpower-requisitions"], queryFn: manpowerRequisitionUseCases.list });
 
 /** Every ticket employees have sent to HR, newest first. */
 export const useTickets = () => useQuery({ queryKey: ["tickets"], queryFn: ticketUseCases.list });

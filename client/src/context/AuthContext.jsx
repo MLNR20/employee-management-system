@@ -1,23 +1,28 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authUseCases, setSessionExpiredHandler } from "../container";
+import { useSharedSession } from "../hooks/useSharedSession";
 
 const AuthContext = createContext(null);
+
+const session = { getUserId: authUseCases.getSessionUserId, subscribe: authUseCases.onSessionChange };
 
 /**
  * Single source of truth for who is signed in. Holds whether a session exists,
  * loads the current administrator, and owns login, logout and session expiry,
- * so components never touch tokens or the cache to sign in or out.
+ * so components never touch tokens or the cache to sign in or out. Every tab shares the one session.
  * Must render inside the Router and the QueryClientProvider.
  */
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [isAuthenticated, setIsAuthenticated] = useState(() => authUseCases.isAuthenticated());
+  const forget = useCallback(() => queryClient.clear(), [queryClient]);
+  const [userId, showUser] = useSharedSession(session, forget);
+  const isAuthenticated = userId !== null;
 
   const { data: administrator = null, isLoading } = useQuery({
-    queryKey: ["me"],
+    queryKey: ["me", userId],
     queryFn: authUseCases.getCurrentAdministrator,
     enabled: isAuthenticated,
     staleTime: Infinity,
@@ -26,29 +31,25 @@ export function AuthProvider({ children }) {
   // The API client calls this when the refresh token can no longer renew the session.
   useEffect(() => {
     setSessionExpiredHandler(() => {
-      queryClient.clear();
-      setIsAuthenticated(false);
+      showUser(null);
       navigate("/login", { replace: true });
     });
-  }, [navigate, queryClient]);
+  }, [navigate, showUser]);
 
   const login = useCallback(
     async (credentials) => {
       await authUseCases.login(credentials);
       queryClient.clear(); // never show the previous user's cached data
-      setIsAuthenticated(true);
+      showUser(authUseCases.getSessionUserId());
     },
-    [queryClient]
+    [queryClient, showUser]
   );
 
   const logout = useCallback(async () => {
-    try {
-      await authUseCases.logout();
-    } finally {
-      queryClient.clear();
-      setIsAuthenticated(false);
-    }
-  }, [queryClient]);
+    const revoked = authUseCases.logout(); // the local session is already gone when this returns
+    showUser(null);
+    await revoked;
+  }, [showUser]);
 
   const value = useMemo(
     () => ({ administrator, isAuthenticated, isLoading, login, logout }),

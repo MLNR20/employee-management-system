@@ -1,0 +1,63 @@
+import { useCallback, useState } from "react";
+import PageLayout from "../../components/PageLayout";
+import DataTable from "../../components/datatable/DataTable";
+import DetailDrawer from "../../components/employee/DetailDrawer";
+import { requisitionColumns, requisitionDetails } from "../../components/manpower/manpowerView";
+import { useManpowerRequisitions } from "../../hooks/useEntities";
+
+/**
+ * Every manpower requisition, for administrators. Read only: managers send them and HR and upper
+ * management decide them in the employee portal.
+ */
+export default function ManpowerRequisitions() {
+  const { data: rows = [], isLoading, isFetching, error } = useManpowerRequisitions();
+  const [detailId, setDetailId] = useState(null);
+  const close = useCallback(() => setDetailId(null), []);
+  const shown = rows.find((r) => r._id === detailId);
+
+  const columns = [
+    { key: "requestedByName", header: "Requested by" },
+    { key: "departmentName", header: "Department" },
+    ...requisitionColumns,
+    {
+      key: "operations",
+      header: "Operations",
+      sortable: false,
+      searchable: false,
+      render: (r) => (
+        <button
+          type="button"
+          className="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5"
+          aria-label={`View ${r.jobTitle}`}
+          onClick={() => setDetailId(r._id)}
+        >
+          View
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <PageLayout title="Manpower Requisitions">
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(r) => r._id}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        error={error}
+        emptyMessage={rows.length === 0 ? "No requisitions have been submitted." : "No requisitions match your search."}
+      />
+      {shown && (
+        <DetailDrawer
+          title="Requisition details"
+          heading={shown.jobTitle}
+          status={shown.status}
+          rows={requisitionDetails(shown)}
+          history={shown.history}
+          onClose={close}
+        />
+      )}
+    </PageLayout>
+  );
+}

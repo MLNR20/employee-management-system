@@ -24,7 +24,11 @@ import { LeaveType, LeaveBalance } from "./domain/leave/Leave";
 import { AdministratorAccount } from "./domain/auth/AdministratorAccount";
 import { Item } from "./domain/inventory/Item";
 import { HttpDashboardRepository } from "./infrastructure/repositories/HttpDashboardRepository";
-import { HttpEmployeePortalRepository } from "./infrastructure/repositories/HttpEmployeePortalRepository";
+import {
+  HttpEmployeePortalRepository,
+  renewEmployeeAccessToken,
+  getEmployeeAccessToken,
+} from "./infrastructure/repositories/HttpEmployeePortalRepository";
 import { AuditLog } from "./domain/audit/AuditLog";
 import { EmploymentType } from "./domain/employmentType/EmploymentType";
 import { Position } from "./domain/position/Position";
@@ -36,7 +40,6 @@ import { HttpAttendanceRepository } from "./infrastructure/repositories/HttpAtte
 import { HttpPayrollRepository } from "./infrastructure/repositories/HttpPayrollRepository";
 import { HttpNotificationRepository } from "./infrastructure/repositories/HttpNotificationRepository";
 import { subscribeToNotifications } from "./infrastructure/realtime/notificationSocket";
-import { employeeTokenStorage } from "./infrastructure/storage/employeeTokenStorage";
 import { HttpTicketRepository } from "./infrastructure/repositories/HttpTicketRepository";
 
 export { setSessionExpiredHandler } from "./infrastructure/http/apiClient";
@@ -122,7 +125,12 @@ export const employeeNotifications = {
   unreadCount: () => employeePortal.getNotificationCount(),
   markAsRead: (id) => employeePortal.markNotificationRead(id),
   markAllAsRead: () => employeePortal.markAllNotificationsRead(),
-  subscribe: (handlers) => subscribeToNotifications({ ...handlers, getToken: () => employeeTokenStorage.get() }),
+  subscribe: (handlers) =>
+    subscribeToNotifications({
+      ...handlers,
+      getToken: getEmployeeAccessToken,
+      renewToken: renewEmployeeAccessToken,
+    }),
 };
 
 const borrowingRepository = new HttpBorrowingRepository();
@@ -153,6 +161,9 @@ export const notificationUseCases = {
 export const leaveRequestUseCases = createLeaveRequestUseCases(new HttpLeaveRequestRepository());
 
 const ticketRepository = new HttpTicketRepository();
+// Read only: requisitions are sent and decided in the employee portal.
+export const manpowerRequisitionUseCases = restCrud("manpower-requisitions", (raw) => raw);
+
 export const ticketUseCases = {
   list: () => ticketRepository.getAll(),
   updateStatus: (id, status) => ticketRepository.updateStatus(id, status),

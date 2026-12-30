@@ -57,13 +57,20 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
-      # CRA inlines this at build time. Must be the public URL of ems-api (no trailing slash);
-      # if Render gave the API a different hostname, change it and redeploy the client.
+      # CRA inlines these at build time. API calls go through the client's own address (the rewrite below),
+      # so the refresh cookie is not a third-party one. The WebSocket connects to ems-api directly; if Render
+      # gave the API a different hostname, change it here and in the rewrite, and redeploy the client.
       - key: REACT_APP_API_URL
+        value: /api
+      - key: REACT_APP_SOCKET_URL
         value: https://ems-api-uqww.onrender.com
       - key: CI # stop CRA from failing the build on lint warnings
         value: "false"
     routes:
+      # The API, served from the client's address. Must come before the catch-all below.
+      - type: rewrite
+        source: /api/*
+        destination: https://ems-api-uqww.onrender.com/*
       # Client-side routing: serve index.html for every path that is not a real file.
       - type: rewrite
         source: /*

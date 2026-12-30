@@ -14,6 +14,7 @@ import EmployeeManpowerApprovals from './pages/employee/manpower-approvals';
 import EmployeeEquipment from './pages/employee/equipment';
 import EmployeeTickets from './pages/employee/tickets';
 import HrTickets from './pages/tickets/tickets';
+import ManpowerRequisitions from './pages/manpower/requisitions';
 import Dashboard from './pages/dashboard';
 import Analytics from './pages/analytics';
 import InventoryLedger from './pages/assets/ledger';
@@ -73,6 +74,7 @@ function App() {
             <Route path="/analytics" element={guard("analytics", <Analytics />, "dashboard:view")} />
             <Route path="/inventory-ledger" element={guard("inventory-ledger", <InventoryLedger />, "inventory:view")} />
             <Route path="/tickets" element={guard("tickets", <HrTickets />, "tickets:view")} />
+            <Route path="/manpower-requisitions" element={guard("manpower-requisitions", <ManpowerRequisitions />, "employees:view")} />
             <Route path="/permissions" element={guard("permissions", <RolePermissions />, "roles:view")} />
             <Route path="/documents/checklist" element={guard("checklist", <DocumentChecklist />, "documents:view")} />
             <Route path="/offboarding" element={guard("offboarding", <Offboarding />, "employees:view")} />

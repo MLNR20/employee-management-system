@@ -173,12 +173,13 @@ npm start                   # API on http://localhost:3002
 ```powershell
 cd client
 npm ci
-$env:REACT_APP_API_URL = "http://localhost:3002"
+$env:API_PROXY_TARGET = "http://localhost:3002"
 npm start                   # app on http://localhost:3000
 ```
 
-The client defaults to `http://localhost:8080` (the Docker port), so set `REACT_APP_API_URL` when you run
-the API directly.
+The app calls the API at `/api` on its own address, and the development server forwards that to
+`API_PROXY_TARGET` (default `http://localhost:8080`, the Docker port). Live notifications connect straight
+to `REACT_APP_SOCKET_URL` (same default), so set it too to get them when the API runs elsewhere.
 
 ### Signing in
 
@@ -219,7 +220,8 @@ important ones:
 | `MONGO_URI` | MongoDB connection string (required) |
 | `PORT` | API port (default 3002) |
 | `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `EMPLOYEE_JWT_SECRET` | Token signing secrets, three different random values. There are no defaults: see below |
-| `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `EMPLOYEE_TOKEN_TTL` | How long sign-ins last (defaults `15m`, `7d`, `8h`) |
+| `ACCESS_TOKEN_TTL`, `EMPLOYEE_TOKEN_TTL` | How long an access token lasts for administrators and employees (default `15m` each) |
+| `REFRESH_TOKEN_TTL` | How long a sign-in can be renewed after it was last used, for both (default `7d`) |
 | `USERNAME`, `PASSWORD`, `FIRST_NAME`, `LAST_NAME`, `EMAIL` | First administrator, created with full access when the database has none and all five are set |
 | `DOCUMENT_MAX_*` | Upload limits for document files (see the table above) |
 | `CORS_ORIGINS` | Browser origins allowed to call the API (comma-separated; empty allows any) |
@@ -227,7 +229,9 @@ important ones:
 | `RATE_LIMIT_*`, `AUTH_RATE_LIMIT_*` | Per-IP limits: general API, and the stricter one for sign-in |
 | `WORK_UTC_OFFSET_MINUTES` | The workplace clock for shifts and lateness (default 480, UTC+8) |
 
-The client has one setting, `REACT_APP_API_URL`, which Create React App bakes in at build time.
+The client's settings are baked in by Create React App at build time: `REACT_APP_API_URL` (default `/api`,
+which should stay on the client's own address so the refresh cookie works) and `REACT_APP_SOCKET_URL` (the
+API's public address, for live notifications).
 
 A signing secret that is missing, publicly known or the same as another is replaced by a random one when
 the server starts, with a warning. The server stays safe, but everyone is signed out at each restart. To
@@ -255,8 +259,14 @@ On Windows the system already defines `USERNAME`, which takes priority over the 
   yourself, run this from `server` with `MONGO_URI` set: `node scripts/grantFullAccess.js <username>`.
 - **Passwords** are 8 to 72 characters. Administrators change their own on their profile, opened from their
   name in the top bar (which signs them out everywhere), and reset a colleague's on the Administrators page. Employees change theirs on
-  their portal profile; an administrator resets it on the Edit Employee screen. A portal token already
-  issued keeps working until it expires (8 hours by default).
+  their portal profile; an administrator resets it on the Edit Employee screen. Either ends the employee's
+  other sessions; an access token already issued keeps working until it expires (15 minutes by default).
+- **Staying signed in.** Both sign-ins use a short access token, kept only in the page's memory, and a 7-day
+  refresh token in an `HttpOnly`, `SameSite=Strict` cookie that scripts cannot read. The app renews the
+  access token by itself, so closing the tab or the browser does not sign you out, and signing out in one tab
+  signs out the others. A replaced refresh token still works for 30 seconds, in case a reload cuts off the
+  answer that carried the new one. Each account has one refresh token at a time: signing in on a second browser ends the first one's session, and if the first then tries to renew,
+  the server treats it as a reused token and ends both.
 
 ## How the code is organised
 
@@ -302,7 +312,7 @@ Things worth knowing:
   so an employee token can never act as an administrator. Employee routes live under `/employee-portal`.
 - **Roles and permissions.** A role grants permission strings such as `salary-rates:view`.
   The permission policy checks the `permissions` claim inside the access token, so no database lookup
-  is needed per request. Access tokens last 15 minutes; refresh tokens rotate.
+  is needed per request. Access tokens last 15 minutes; refresh tokens last 7 days and rotate.
 - **Audit log.** The audit middleware records who changed what.
 - **Notifications.** When someone files leave, the manager is notified, and when an employee sends an HR
   ticket, the administrators who can see tickets are. The use case calls the `NotificationPublisher` port,
@@ -362,7 +372,9 @@ That is the CI half. The CD half is Render: see Deployment below.
 
 `render.yaml` is a Render Blueprint: an Express web service (`ems-api`) and a static site (`ems-client`).
 MongoDB is not hosted by Render. Create an Atlas cluster and give its connection string to Render as
-`MONGO_URI`. Set `CORS_ORIGINS` to the client's public URL and `REACT_APP_API_URL` to the API's.
+`MONGO_URI`. Set `CORS_ORIGINS` to the client's public URL, and `REACT_APP_SOCKET_URL` and the `/api/*`
+rewrite to the API's. The rewrite must be listed above the `/*` one: without it sign-ins do not survive a
+reload.
 
 **Continuous deployment.** Both services have `autoDeployTrigger: checksPass`: a push to the branch Render
 follows is built and deployed only after the CI workflow above has passed for that commit. If a check fails,

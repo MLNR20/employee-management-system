@@ -38,6 +38,7 @@ import { createInventoryRouter } from "../src/presentation/http/routes/inventory
 import { createDashboardRouter } from "../src/presentation/http/routes/dashboardRoutes.js";
 import { createJobRouter, createJobApplicationRouter } from "../src/presentation/http/routes/jobRoutes.js";
 import { createTicketRouter } from "../src/presentation/http/routes/ticketRoutes.js";
+import { createManpowerRequisitionRouter } from "../src/presentation/http/routes/manpowerRoutes.js";
 
 const ID = "000000000000000000000001";
 
@@ -128,6 +129,7 @@ const RULES = [
   ["PUT", `/job-applications/${ID}/status`, "employees:edit"],
   ["POST", "/notifications", "role-assignments:create"],
   ["GET", "/tickets", "tickets:view"],
+  ["GET", "/manpower-requisitions", "employees:view"],
   ["PUT", `/tickets/${ID}/status`, "tickets:edit"],
 ];
 
@@ -211,6 +213,7 @@ test("every administrator route the routers serve has a rule", async () => {
     ["/jobs", createJobRouter],
     ["/job-applications", createJobApplicationRouter],
     ["/tickets", createTicketRouter],
+    ["/manpower-requisitions", createManpowerRequisitionRouter],
     ["/holidays", createHolidayRouter],
   ];
   assert.deepEqual(routers.map(([prefix]) => prefix).sort(), [...GUARDED].sort(), "every guarded group is checked");

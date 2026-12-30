@@ -148,12 +148,13 @@ before(async () => {
 
 after(() => server.close());
 
-const call = async (method, path, { body, token } = {}) => {
+const call = async (method, path, { body, token, cookie } = {}) => {
   const response = await fetch(base + path, {
     method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(cookie ? { Cookie: cookie } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -164,7 +165,9 @@ const call = async (method, path, { body, token } = {}) => {
   } catch (error) {
     parsed = text; // e.g. Express's HTML page for a route that does not exist
   }
-  return { status: response.status, body: parsed };
+  const setCookie = response.headers.get("set-cookie") ?? "";
+  // `cookie` is what a browser would send back.
+  return { status: response.status, body: parsed, setCookie, cookie: setCookie.split(";")[0] };
 };
 
 const alice = {
@@ -210,38 +213,42 @@ test("full session: register, login, use, refresh, logout", async () => {
     body: { username: "alice", password: "pass-word1!" },
   });
   assert.equal(login.status, 200);
-  assert.ok(login.body.token && login.body.refreshToken);
+  assert.ok(login.body.token);
+  // The refresh token is never readable by the page: it is only in an HttpOnly, same-site cookie.
+  assert.equal(login.body.refreshToken, undefined);
+  assert.match(login.setCookie, /^ems_admin_refresh=[^;]+;/);
+  assert.match(login.setCookie, /HttpOnly/);
+  assert.match(login.setCookie, /SameSite=Strict/);
+  assert.match(login.setCookie, /Expires=/);
 
   const me = await call("GET", "/employees/protected", { token: login.body.token });
   assert.equal(me.status, 200);
   assert.equal(me.body.user.first_name, "Alice");
 
-  const refreshed = await call("POST", "/admin/refresh", {
-    body: { refreshToken: login.body.refreshToken },
-  });
+  // A token in the body is ignored: only the cookie counts.
+  const inBody = await call("POST", "/admin/refresh", { body: { refreshToken: login.cookie.split("=")[1] } });
+  assert.equal(inBody.status, 401);
+
+  const refreshed = await call("POST", "/admin/refresh", { cookie: login.cookie });
   assert.equal(refreshed.status, 200);
   assert.ok(refreshed.body.token);
-  assert.notEqual(refreshed.body.refreshToken, login.body.refreshToken);
+  assert.equal(refreshed.body.refreshToken, undefined);
+  assert.notEqual(refreshed.cookie, login.cookie);
 
-  const replay = await call("POST", "/admin/refresh", {
-    body: { refreshToken: login.body.refreshToken },
-  });
+  const replay = await call("POST", "/admin/refresh", { cookie: login.cookie });
   assert.equal(replay.status, 401);
 
   // The replay ended the session, so even the newest token is dead.
-  const afterReplay = await call("POST", "/admin/refresh", {
-    body: { refreshToken: refreshed.body.refreshToken },
-  });
+  const afterReplay = await call("POST", "/admin/refresh", { cookie: refreshed.cookie });
   assert.equal(afterReplay.status, 401);
 
   const relogin = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const logout = await call("POST", "/admin/logout", { body: { refreshToken: relogin.body.refreshToken } });
+  const logout = await call("POST", "/admin/logout", { cookie: relogin.cookie });
   assert.equal(logout.status, 204);
-  const afterLogout = await call("POST", "/admin/refresh", {
-    body: { refreshToken: relogin.body.refreshToken },
-  });
+  assert.match(logout.setCookie, /^ems_admin_refresh=;/);
+  const afterLogout = await call("POST", "/admin/refresh", { cookie: relogin.cookie });
   assert.equal(afterLogout.status, 401);
 });
 

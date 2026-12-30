@@ -29,6 +29,7 @@ export const GUARDED = [
   "/leave-balances",
   "/leave-requests",
   "/leave-types",
+  "/manpower-requisitions",
   "/notifications",
   "/offboarding",
   "/payroll",
@@ -126,6 +127,9 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   crud("/jobs", "employees");
   allow("get", ["/job-applications", "/job-applications/:id", "/job-applications/job/:jobId"], "employees:view");
   allow("put", "/job-applications/:id/status", "employees:edit");
+
+  // Requisitions ask for people to be hired: like job openings, part of looking after the workforce.
+  allow("get", "/manpower-requisitions", "employees:view");
 
   // --- Tickets employees send to HR ---
   allow("get", "/tickets", "tickets:view");

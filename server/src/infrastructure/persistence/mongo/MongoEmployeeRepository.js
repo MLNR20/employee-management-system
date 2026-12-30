@@ -124,7 +124,33 @@ export class MongoEmployeeRepository extends MongoRepository {
 
   async setPassword(id, passwordHash) {
     if (!mongoose.isValidObjectId(id)) return;
-    await EmployeeModel.updateOne({ _id: id }, { passwordHash });
+    // A new password ends the portal session.
+    await EmployeeModel.updateOne({ _id: id }, { passwordHash, refreshTokenHash: null });
+  }
+
+  async setRefreshTokenHash(id, hash) {
+    if (!mongoose.isValidObjectId(id)) return;
+    await EmployeeModel.updateOne({ _id: id }, { refreshTokenHash: hash, previousRefreshTokenHash: null });
+  }
+
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    if (!mongoose.isValidObjectId(id)) return false;
+    // Only while a session is open, and only for the token replaced since `since`.
+    const result = await EmployeeModel.updateOne(
+      { _id: id, refreshTokenHash: { $ne: null }, previousRefreshTokenHash: previousHash, refreshRotatedAt: { $gte: since } },
+      { refreshTokenHash: newHash }
+    );
+    return result.modifiedCount === 1;
+  }
+
+  async rotateRefreshTokenHash(id, expectedHash, newHash) {
+    if (!mongoose.isValidObjectId(id)) return false;
+    // Matching on the current hash makes the swap atomic: only one caller can win.
+    const result = await EmployeeModel.updateOne(
+      { _id: id, refreshTokenHash: expectedHash },
+      { refreshTokenHash: newHash, previousRefreshTokenHash: expectedHash, refreshRotatedAt: new Date() }
+    );
+    return result.modifiedCount === 1;
   }
 
   async findByManagerId(managerId) {

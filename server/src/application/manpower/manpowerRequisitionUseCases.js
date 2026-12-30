@@ -239,6 +239,11 @@ export const createManpowerRequisitionUseCases = ({
     returnForRevision: (formId, approverId, input) =>
       decide(formId, approverId, ManpowerRequisitionStepStatus.RETURNED, input),
 
+    /** Every requisition, newest first, for the administrators' view. */
+    async listAll() {
+      return describe(await formRepository.findAll());
+    },
+
     /** The manager's own requisitions, newest first. */
     async listForRequester(requesterId) {
       return describe(await formRepository.findByRequester(requesterId));

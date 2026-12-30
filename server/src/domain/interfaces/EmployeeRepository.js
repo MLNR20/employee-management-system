@@ -14,6 +14,24 @@ export class EmployeeRepository extends Repository {
     throw new Error("EmployeeRepository.setPassword not implemented");
   }
 
+  /** Stores the fingerprint of the employee's current refresh token; null ends the session. */
+  async setRefreshTokenHash(id, hash) {
+    throw new Error("EmployeeRepository.setRefreshTokenHash not implemented");
+  }
+
+  /** Replaces the fingerprint only while it is still `expectedHash`; false when it no longer is. */
+  async rotateRefreshTokenHash(id, expectedHash, newHash) {
+    throw new Error("EmployeeRepository.rotateRefreshTokenHash not implemented");
+  }
+
+  /**
+   * Stores `newHash` if `previousHash` is the fingerprint replaced at or after `since` and the session is
+   * still open; false otherwise.
+   */
+  async rotateFromPreviousHash(id, previousHash, newHash, since) {
+    throw new Error("EmployeeRepository.rotateFromPreviousHash not implemented");
+  }
+
   /**
    * What a sign-in needs, found by email: { id, email, first_name, last_name, isActive, passwordHash },
    * where passwordHash is empty when the employee has no portal password. Null when there is no such employee.
