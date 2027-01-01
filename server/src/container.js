@@ -76,6 +76,11 @@ import { createPositionUseCases } from "./application/position/positionUseCases.
 import { MongoPositionRepository } from "./infrastructure/persistence/mongo/MongoPositionRepository.js";
 import { createPayrollDeductionUseCases } from "./application/payroll/deductionUseCases.js";
 import { MongoPayrollDeductionRepository } from "./infrastructure/persistence/mongo/MongoPayrollDeductionRepository.js";
+import { createTaxTableUseCases } from "./application/payroll/taxTableUseCases.js";
+import { MongoTaxTableRepository } from "./infrastructure/persistence/mongo/MongoTaxTableRepository.js";
+import { createPayrollGenerationService } from "./application/payroll/payrollGenerationService.js";
+import { MongoPayrollRunRepository } from "./infrastructure/persistence/mongo/MongoPayrollRunRepository.js";
+import { createPayrollSeed } from "./application/payroll/payrollSeedUseCase.js";
 import { createDocumentRequirementUseCases, createEmployeeDocumentUseCases } from "./application/document/documentUseCases.js";
 import {
   MongoDocumentFileRepository,
@@ -178,14 +183,26 @@ const payrollDeductionRepository = new MongoPayrollDeductionRepository();
 
 export const payrollDeductionUseCases = createPayrollDeductionUseCases({ payrollDeductionRepository });
 
+const taxTableRepository = new MongoTaxTableRepository();
+
+export const taxTableUseCases = createTaxTableUseCases({ taxTableRepository });
+
+export const payrollSeed = createPayrollSeed({ employeeRepository, payrollDeductionRepository, taxTableRepository });
+
 export const payrollUseCases = createPayrollUseCases({
   employeeRepository,
   attendanceRepository,
   salaryRateRepository,
   payrollDeductionRepository,
+  taxTableRepository,
   leaveBalanceRepository,
   leaveTypeRepository,
   holidayRepository,
+});
+
+export const payrollGenerationService = createPayrollGenerationService({
+  payrollUseCases,
+  payrollRunRepository: new MongoPayrollRunRepository(),
 });
 
 export const payrollPeriodUseCases = createPayrollPeriodUseCases({

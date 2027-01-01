@@ -34,6 +34,7 @@ import { AuditLog } from "./domain/audit/AuditLog";
 import { EmploymentType } from "./domain/employmentType/EmploymentType";
 import { Position } from "./domain/position/Position";
 import { PayrollDeduction } from "./domain/payroll/PayrollDeduction";
+import { TaxBracket } from "./domain/payroll/TaxBracket";
 import { HttpEmergencyContactRepository } from "./infrastructure/repositories/HttpEmergencyContactRepository";
 import { SalaryRate } from "./domain/salary/SalaryRate";
 import { HttpBorrowingRepository } from "./infrastructure/repositories/HttpBorrowingRepository";
@@ -61,6 +62,7 @@ export const emergencyContactUseCases = {
 export const employmentTypeUseCases = restCrud("employment-types", EmploymentType.fromApi);
 export const positionUseCases = restCrud("positions", Position.fromApi);
 export const payrollDeductionUseCases = restCrud("payroll-deductions", PayrollDeduction.fromApi);
+export const taxTableUseCases = restCrud("tax-table", TaxBracket.fromApi);
 const attendanceRepository = new HttpAttendanceRepository();
 export const attendanceUseCases = {
   ...createCrudUseCases(attendanceRepository),
@@ -147,6 +149,7 @@ const payrollRepository = new HttpPayrollRepository();
 export const payrollUseCases = {
   periods: () => payrollRepository.getPeriods(),
   report: (period) => payrollRepository.getReport(period),
+  generate: (period) => payrollRepository.generate(period),
   finalPay: (employeeId, input) => payrollRepository.getFinalPay(employeeId, input),
 };
 

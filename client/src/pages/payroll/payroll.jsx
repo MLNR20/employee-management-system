@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
 import DataTable from "../../components/datatable/DataTable";
-import { usePayroll, usePayrollPeriods } from "../../hooks/useEntities";
+import { useCan, useGeneratePayroll, usePayroll, usePayrollPeriods } from "../../hooks/useEntities";
 import { defaultPeriod, startedPeriods } from "../../domain/payroll/periods";
 
 const money = (value) =>
@@ -49,10 +50,18 @@ const columns = [
   { key: "netPay", header: "Net Pay", render: (row) => <span className="font-semibold text-gray-900">{money(row.netPay)}</span> },
 ];
 
+const GOVERNMENT_IDS = [
+  ["SSS", "sssNumber"],
+  ["TIN", "tinNumber"],
+  ["PhilHealth", "philhealthNumber"],
+  ["Pag-IBIG", "pagibigNumber"],
+];
+
 /**
  * HR's payroll view, laid out like Employees Management: stat cards, then a searchable, sortable,
  * paged table with each employee's hourly rate, days and hours worked and gross pay. "View days" shows
- * the day-by-day records behind one employee's pay. Only administrators with salary-rates:view get here
+ * the day-by-day records behind one employee's pay. "Generate payroll" stores the period's figures; until then
+ * the table is a preview of what they would be. Only administrators with salary-rates:view get here
  * (the route is guarded and the server refuses everyone else).
  */
 export default function Payroll() {
@@ -70,6 +79,27 @@ export default function Payroll() {
   // The totals on hand while another period loads belong to the old one.
   const loadingTotals = isLoading || isPlaceholderData;
   const open = rows.find((row) => row.employeeId === openId);
+  const generator = useGeneratePayroll();
+  const { allowed: canGenerate } = useCan("salary-rates:assign");
+  const generatedAt = isPlaceholderData ? null : report?.generatedAt;
+
+  const generate = async () => {
+    if (generatedAt) {
+      const { isConfirmed } = await Swal.fire({
+        title: "Generate again?",
+        text: `The saved payroll of ${selected.label} is replaced with today's figures.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Generate again",
+      });
+      if (!isConfirmed) return;
+    }
+    generator.mutate(period, {
+      onSuccess: () => Swal.fire("Payroll generated", `The payroll of ${selected.label} is saved.`, "success"),
+      onError: (err) =>
+        Swal.fire("Could not generate payroll", err.response?.data?.message ?? "Something went wrong.", "error"),
+    });
+  };
 
   const tableColumns = [
     ...columns,
@@ -107,6 +137,7 @@ export default function Payroll() {
           title="Payroll"
           className="mt-6"
           actions={
+            <div className="flex flex-row flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <span>Payroll period</span>
               <select
@@ -118,6 +149,7 @@ export default function Payroll() {
                   setOpenId(null);
                 }}
                 className={inputClass}
+                style={{ paddingRight: "2.5rem" }}
               >
                 {schedule.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -126,8 +158,26 @@ export default function Payroll() {
                 ))}
               </select>
             </label>
+            {canGenerate && (
+              <button
+                type="button"
+                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50"
+                disabled={!selected || isLoading || isPlaceholderData || generator.isPending}
+                onClick={generate}
+              >
+                {generator.isPending ? "Generating..." : generatedAt ? "Generate again" : "Generate payroll"}
+              </button>
+            )}
+            </div>
           }
         >
+          {report && !isPlaceholderData && (
+            <p className={`mb-2 text-sm font-medium ${generatedAt ? "text-green-700" : "text-gray-700"}`} role="status">
+              {generatedAt
+                ? `Generated on ${new Date(generatedAt).toLocaleString()}. These figures are saved and stay as they are until generated again.`
+                : "Preview: not generated yet."}
+            </p>
+          )}
           <p className="mb-4 text-sm text-gray-500">
             Basic pay is the hours worked each day at the hourly rate HR assigned for that day. Gross pay adds overtime
             (+25%, or +30% on a holiday), night differential (+10%, 10 PM to 6 AM) and holiday pay (+100% regular, +30%
@@ -135,7 +185,11 @@ export default function Payroll() {
             <Link to="/payroll-deductions" className="text-blue-700 hover:underline">
               deductions
             </Link>{" "}
-            in force now. Shown to HR only.
+            and the withholding tax from the{" "}
+            <Link to="/tax-table" className="text-blue-700 hover:underline">
+              tax table
+            </Link>
+            . Shown to HR only.
           </p>
           <DataTable
             columns={tableColumns}
@@ -152,6 +206,9 @@ export default function Payroll() {
 
         {open && (
           <Card title={`${open.employeeName}: days in ${selected.label}`} className="mt-6">
+            <p className="mb-2 text-sm text-gray-700">
+              {GOVERNMENT_IDS.map(([label, field]) => `${label}: ${open[field] || "not recorded"}`).join(" · ")}
+            </p>
             <p className="mb-4 text-sm text-gray-700">
               {open.deductions.length === 0
                 ? "No deductions."

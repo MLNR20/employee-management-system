@@ -32,6 +32,9 @@ export const config = {
     // change their own password (see domain/demoAccounts.js).
     DEMO_ACCOUNTS: (process.env.DEMO_ACCOUNTS ?? '').split(',').map((name) => name.trim()).filter(Boolean),
 
+    // "true" fills in sample payroll data at startup (see application/payroll/payrollSeedUseCase.js).
+    SEED_SAMPLE_PAYROLL: process.env.SEED_SAMPLE_PAYROLL === 'true',
+
     // Auth tokens: short-lived access token + long-lived, rotating refresh token.
     JWT_SECRET: secrets.JWT_SECRET,
     REFRESH_TOKEN_SECRET: secrets.REFRESH_TOKEN_SECRET,

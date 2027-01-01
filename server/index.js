@@ -65,6 +65,13 @@ mongoose.connect(config.dbConnection).then(async ()=>{
     if (organization.departments || organization.positions) {
         console.log(`Created ${organization.departments} departments and ${organization.positions} positions`);
     }
+    // A demo deployment fills in missing government ID numbers, contributions and the tax table.
+    if (config.SEED_SAMPLE_PAYROLL) {
+        const { employees, deductions, taxBrackets } = await useCases.payrollSeed.run();
+        if (employees || deductions || taxBrackets) {
+            console.log(`Sample payroll data: IDs for ${employees} employees, ${deductions} deductions, ${taxBrackets} tax brackets`);
+        }
+    }
     // Creates the standard onboarding or offboarding checklist when that stage has no requirements yet.
     return useCases.documentRequirementUseCases.ensureDefaultRequirements().then(({ created }) => {
         if (created) console.log(`Created ${created} default document requirements`);

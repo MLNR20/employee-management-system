@@ -58,6 +58,12 @@ export class DuplicateDeductionError extends DomainError {
   }
 }
 
+export class DuplicateTaxBracketError extends DomainError {
+  constructor(message = "A tax bracket already starts at that amount") {
+    super(message);
+  }
+}
+
 export class DuplicateEmploymentTypeError extends DomainError {
   constructor(message = "An employment type with this name already exists") {
     super(message);

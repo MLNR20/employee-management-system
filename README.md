@@ -86,9 +86,15 @@ existing install does not grant these by itself:** tick them under Permissions (
   Replacing or removing a file frees the employee's share but not the storage, since the old file is kept.
   Uploads are checked one at a time, which holds the limits on a single server process.
 - **Deductions** (Time & Pay) are a fixed amount, a percent of pay or a bracket table, taken from gross pay
-  or from what is left after the gross ones. Amounts are per payroll cut-off. **None are built in:** enter
-  the current government rates and tax tables yourself. Payroll uses the deductions in force when the
-  report is opened, including for earlier periods.
+  or from what is left after the gross ones. Amounts are per payroll cut-off.
+- **Tax Table** holds the income tax: annual earnings and the percent deducted from the earnings in each
+  bracket. Payroll shares the annual tax over 24 cut-offs and takes it after the contributions.
+- **Generate payroll** on the Payroll page saves a period's figures. Until then the page shows a preview
+  from the current rates, attendance, deductions and tax table. Generating again replaces the saved figures.
+- **Sample payroll data:** with `SEED_SAMPLE_PAYROLL=true` (set for the Render demo) the server fills in
+  made-up SSS, TIN, PhilHealth and Pag-IBIG numbers (they start with 99), the three contributions and the
+  Philippine tax table wherever they are missing. Leave it off for real records, and check the current
+  government rates before relying on them.
 - **Final pay** is on the Offboarding page: unpaid salary, plus one twelfth of the year's earnings from
   attendance (13th month), plus unused paid leave at the daily rate, less deductions on the unpaid salary
   and any lines HR adds. It is not stored, and it does not know about 13th month or salary already paid.

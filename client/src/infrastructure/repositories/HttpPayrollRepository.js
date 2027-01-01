@@ -22,6 +22,12 @@ export class HttpPayrollRepository {
     return data;
   }
 
+  /** Works out and stores the payroll of the period; returns it like getReport. */
+  async generate({ from, to }) {
+    const { data } = await this.client.post("/payroll/generate", { from, to });
+    return data;
+  }
+
   /**
    * Gross pay per employee for the days from `from` to `to` ("YYYY-MM-DD", both included):
    * { from, to, totals: { employees, hoursWorked, grossPay }, data: [{ employeeName, email, hourlyRate, daysWorked, hoursWorked, grossPay, days: [...] }] }

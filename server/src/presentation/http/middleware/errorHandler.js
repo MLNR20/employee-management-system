@@ -1,6 +1,7 @@
 import {
   DepartmentInUseError,
   DuplicateDeductionError,
+  DuplicateTaxBracketError,
   DuplicatePositionError,
   DuplicateAdministratorError,
   DuplicateDepartmentError,
@@ -47,6 +48,7 @@ const MAPPINGS = [
   [DuplicatePositionError, () => ({ status: 409, body: {} })],
   [DepartmentInUseError, () => ({ status: 409, body: {} })],
   [DuplicateDeductionError, () => ({ status: 409, body: {} })],
+  [DuplicateTaxBracketError, () => ({ status: 409, body: {} })],
   [DuplicateEmploymentTypeError, () => ({ status: 409, body: {} })],
   [EmploymentTypeInUseError, () => ({ status: 409, body: {} })],
   [DuplicateRoleError, () => ({ status: 409, body: {} })],

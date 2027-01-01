@@ -35,6 +35,10 @@ services:
       # names (the administrator one with a view-only role) before sharing them.
       - key: DEMO_ACCOUNTS
         value: recruiter,demo.employee@gallium31.test
+      # Demo data: sample SSS, TIN, PhilHealth and Pag-IBIG numbers, contributions and the tax table are
+      # filled in at startup where missing. Remove this for real employee records.
+      - key: SEED_SAMPLE_PAYROLL
+        value: "true"
       # Render puts one reverse proxy in front of the API; rate limiting needs it to see each client's real IP.
       - key: TRUST_PROXY
         value: 1

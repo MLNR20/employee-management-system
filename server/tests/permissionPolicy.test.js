@@ -21,7 +21,7 @@ import { createDepartmentRouter } from "../src/presentation/http/routes/departme
 import { createEmploymentTypeRouter } from "../src/presentation/http/routes/employmentTypeRoutes.js";
 import { createAttendanceRouter } from "../src/presentation/http/routes/attendanceRoutes.js";
 import { createSalaryRateRouter } from "../src/presentation/http/routes/salaryRateRoutes.js";
-import { createPayrollDeductionRouter, createPayrollPeriodRouter, createPayrollRouter } from "../src/presentation/http/routes/payrollRoutes.js";
+import { createPayrollDeductionRouter, createPayrollPeriodRouter, createPayrollRouter, createTaxTableRouter } from "../src/presentation/http/routes/payrollRoutes.js";
 import { createPositionRouter } from "../src/presentation/http/routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "../src/presentation/http/routes/shiftRoutes.js";
 import { createDocumentRequirementRouter, createEmployeeDocumentRouter } from "../src/presentation/http/routes/documentRoutes.js";
@@ -115,6 +115,10 @@ const RULES = [
   ["POST", "/salary-rates", "salary-rates:assign"],
   ["GET", "/payroll", "salary-rates:view"],
   ["GET", "/payroll-periods", "salary-rates:view"],
+  ["POST", "/payroll/generate", "salary-rates:assign"],
+  ["GET", "/tax-table", "salary-rates:view"],
+  ["POST", "/tax-table", "salary-rates:assign"],
+  ["DELETE", `/tax-table/${ID}`, "salary-rates:assign"],
   ["POST", `/payroll/final-pay/${ID}`, "salary-rates:view"],
   ["POST", "/payroll-deductions", "salary-rates:assign"],
   ["DELETE", `/payroll-deductions/${ID}`, "salary-rates:assign"],
@@ -196,6 +200,7 @@ test("every administrator route the routers serve has a rule", async () => {
     ["/payroll", createPayrollRouter],
     ["/payroll-deductions", createPayrollDeductionRouter],
     ["/payroll-periods", createPayrollPeriodRouter],
+    ["/tax-table", createTaxTableRouter],
     ["/positions", createPositionRouter],
     ["/work-shifts", createWorkShiftRouter],
     ["/shift-assignments", createShiftAssignmentRouter],

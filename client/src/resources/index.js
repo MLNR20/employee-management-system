@@ -2,6 +2,7 @@ import { departmentResource } from "./departments";
 import { employmentTypeResource } from "./employmentTypes";
 import { positionResource } from "./positions";
 import { payrollDeductionResource } from "./payrollDeductions";
+import { taxTableResource } from "./taxTable";
 import { roleResource, roleAssignmentResource } from "./roles";
 import { inventoryResource } from "./inventory";
 import { auditLogResource } from "./audit";
@@ -50,6 +51,7 @@ export const resources = [
   attendanceResource,
   salaryRateResource,
   payrollDeductionResource,
+  taxTableResource,
   auditLogResource,
   documentRequirementResource,
   workShiftResource,

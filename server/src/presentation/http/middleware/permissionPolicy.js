@@ -41,6 +41,7 @@ export const GUARDED = [
   "/roles",
   "/salary-rates",
   "/shift-assignments",
+  "/tax-table",
   "/tickets",
   "/work-shifts",
 ];
@@ -182,9 +183,16 @@ export const createPermissionPolicy = ({ requireAuth, requirePermission }) => {
   allow("get", "/salary-rates/employee/:employeeId", "salary-rates:view");
   resource("/salary-rates", { view: ["salary-rates:view"], create: ["salary-rates:assign"] });
   allow("get", "/payroll", "salary-rates:view");
+  allow("post", "/payroll/generate", "salary-rates:assign");
   allow("post", "/payroll/final-pay/:employeeId", "salary-rates:view"); // a calculation: nothing is stored
   allow("get", "/payroll-periods", "salary-rates:view");
   resource("/payroll-deductions", {
+    view: ["salary-rates:view"],
+    create: ["salary-rates:assign"],
+    edit: ["salary-rates:assign"],
+    remove: ["salary-rates:assign"],
+  });
+  resource("/tax-table", {
     view: ["salary-rates:view"],
     create: ["salary-rates:assign"],
     edit: ["salary-rates:assign"],

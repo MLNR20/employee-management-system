@@ -50,7 +50,7 @@ const layout = [
   { label: "People", keys: ["employees", "manpower", "document-checklist", "document-requirements", "offboarding"] },
   { label: "Time & Attendance", keys: ["attendance", "shift-planner", "work-shifts", "shift-assignments", "holidays"] },
   // Salary rates and deductions are HR only, like the payroll built from them.
-  { label: "Payroll", keys: ["payroll", "salary-rates", "payroll-deductions"] },
+  { label: "Payroll", keys: ["payroll", "salary-rates", "payroll-deductions", "tax-table"] },
   { label: "Company", keys: ["departments", "positions", "employment-types", "inventory", "inventory-ledger"] },
   { label: "Administration", keys: ["roles", "role-assignments", "audit-logs"] },
 ];

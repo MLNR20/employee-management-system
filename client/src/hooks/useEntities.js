@@ -7,6 +7,7 @@ import {
   employmentTypeUseCases,
   positionUseCases,
   payrollDeductionUseCases,
+  taxTableUseCases,
   attendanceUseCases,
   salaryRateUseCases,
   departmentUseCases,
@@ -384,6 +385,24 @@ export const {
   useUpdate: useUpdatePayrollDeduction,
   useRemove: useRemovePayrollDeduction,
 } = createCrudHooks("payroll-deductions", payrollDeductionUseCases);
+
+export const {
+  useList: useTaxBrackets,
+  usePage: useTaxBracketsPage,
+  useOne: useTaxBracket,
+  useCreate: useCreateTaxBracket,
+  useUpdate: useUpdateTaxBracket,
+  useRemove: useRemoveTaxBracket,
+} = createCrudHooks("tax-table", taxTableUseCases);
+
+/** Works out and stores a period's payroll: mutate({ from, to }). */
+export const useGeneratePayroll = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: payrollUseCases.generate,
+    onSuccess: (report, { from, to }) => queryClient.setQueryData(["payroll", from, to], report),
+  });
+};
 
 /** The payroll periods to pick from. The server's payroll period job creates them. */
 export const usePayrollPeriods = ({ enabled = true } = {}) =>

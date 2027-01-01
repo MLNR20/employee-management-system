@@ -11,6 +11,7 @@ import {
   createPayrollDeductionRouter,
   createPayrollPeriodRouter,
   createPayrollRouter,
+  createTaxTableRouter,
 } from "./routes/payrollRoutes.js";
 import { createPositionRouter } from "./routes/positionRoutes.js";
 import { createWorkShiftRouter, createShiftAssignmentRouter } from "./routes/shiftRoutes.js";
@@ -75,6 +76,8 @@ export const createApp = ({
   attendanceUseCases, // optional: without it /attendance is not served
   salaryRateUseCases, // optional, with authorizationUseCases: without both /salary-rates is not served
   payrollUseCases, // optional, with authorizationUseCases: without both /payroll is not served
+  payrollGenerationService, // optional: without it /payroll only previews and /payroll/generate is not served
+  taxTableUseCases, // optional, with authorizationUseCases: without both /tax-table is not served
   payrollPeriodUseCases, // optional, with authorizationUseCases: without both /payroll-periods is not served
   authorizationUseCases, // optional only for tests: without it administrators' permissions are not enforced
   workShiftUseCases, // optional: without it /work-shifts is not served
@@ -164,6 +167,9 @@ export const createApp = ({
   if (payrollDeductionUseCases && authorizationUseCases) {
     app.use("/payroll-deductions", createPayrollDeductionRouter({ payrollDeductionUseCases, requireAuth }));
   }
+  if (taxTableUseCases && authorizationUseCases) {
+    app.use("/tax-table", createTaxTableRouter({ taxTableUseCases, requireAuth }));
+  }
   if (payrollPeriodUseCases && authorizationUseCases) {
     app.use("/payroll-periods", createPayrollPeriodRouter({ payrollPeriodUseCases, requireAuth }));
   }
@@ -173,7 +179,7 @@ export const createApp = ({
   }
   if (payrollUseCases && authorizationUseCases) {
     const requirePermission = createRequirePermission(authorizationUseCases);
-    app.use("/payroll", createPayrollRouter({ payrollUseCases, requireAuth, requirePermission }));
+    app.use("/payroll", createPayrollRouter({ payrollUseCases, payrollGenerationService, requireAuth, requirePermission }));
   }
   app.use("/departments", createDepartmentRouter({ departmentUseCases, requireAuth }));
   if (employmentTypeUseCases) {
