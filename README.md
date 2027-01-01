@@ -257,7 +257,7 @@ important ones:
 | `USERNAME`, `PASSWORD`, `FIRST_NAME`, `LAST_NAME`, `EMAIL` | First administrator, created with full access when the database has none and all five are set |
 | `DOCUMENT_MAX_*` | Upload limits for document files (see the table above) |
 | `DEMO_ACCOUNTS` | Shared demo sign-ins that cannot change their own password (see [Sharing a demo](#sharing-a-demo)) |
-| `CORS_ORIGINS` | Browser origins allowed to call the API (comma-separated; empty allows any) |
+| `CORS_ORIGINS` | Browser origins allowed to call the API (comma-separated; empty allows any, without cookies) |
 | `TRUST_PROXY` | Number of reverse proxies in front of the API (Render: 1) |
 | `RATE_LIMIT_*`, `AUTH_RATE_LIMIT_*` | Per-IP limits: general API, and the stricter one for sign-in |
 | `WORK_UTC_OFFSET_MINUTES` | The workplace clock for shifts and lateness (default 480, UTC+8) |
@@ -321,8 +321,9 @@ holds real attendance.
   name in the top bar (which signs them out everywhere), and reset a colleague's on the Administrators page. Employees change theirs on
   their portal profile; an administrator resets it on the Edit Employee screen. Either ends the employee's
   other sessions; an access token already issued keeps working until it expires (15 minutes by default).
-- **Staying signed in.** Both sign-ins use a short access token, kept only in the page's memory, and a 7-day
-  refresh token in an `HttpOnly`, `SameSite=Strict` cookie that scripts cannot read. The app renews the
+- **Staying signed in.** Both sign-ins use a short access token and a 7-day refresh token, each in an
+  `HttpOnly`, `SameSite=Strict` cookie (`Secure` over HTTPS) that scripts cannot read. Live notifications
+  connect straight to the API, so they sign in with a one-minute ticket instead. The app renews the
   access token by itself, so closing the tab or the browser does not sign you out, and signing out in one tab
   signs out the others. A replaced refresh token still works for 30 seconds, in case a reload cuts off the
   answer that carried the new one. Each account can be signed in on up to 10 devices,

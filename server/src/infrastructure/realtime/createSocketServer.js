@@ -2,13 +2,13 @@ import { Server } from "socket.io";
 import { ADMIN_ROOM, employeeRoom, permissionRoom } from "./SocketIoNotificationPublisher.js";
 
 /**
- * Attaches Socket.IO to the HTTP server. Only signed-in people may connect: the client sends its access token
- * in the handshake and it is checked the same way as an HTTP request's bearer token. An administrator's token
- * joins the shared administrator room and one per permission it carries; with `employeeAuthUseCases`, an employee's token (signed with the
+ * Attaches Socket.IO to the HTTP server. Only signed-in people may connect: the client sends a socket ticket
+ * (GET /admin/socket-ticket or /employee-portal/socket-ticket) in the handshake. An administrator's ticket
+ * joins the shared administrator room and one per permission it carries; with `employeeAuthUseCases`, an employee's ticket (signed with the
  * employee secret) joins that employee's own room, so each person only receives what is addressed to them.
  *
  * @param {import("http").Server} httpServer
- * @param {{authUseCases: {authenticate: (token: string) => object}, employeeAuthUseCases?: {authenticate: (token: string) => object}, corsOrigins?: string[]}} options
+ * @param {{authUseCases: {authenticateTicket: (ticket: string) => object}, employeeAuthUseCases?: {authenticateTicket: (ticket: string) => object}, corsOrigins?: string[]}} options
  */
 export const createSocketServer = (httpServer, { authUseCases, employeeAuthUseCases, corsOrigins = [] }) => {
   const io = new Server(httpServer, {
@@ -17,11 +17,11 @@ export const createSocketServer = (httpServer, { authUseCases, employeeAuthUseCa
 
   const identify = (token) => {
     try {
-      const user = authUseCases.authenticate(token);
+      const user = authUseCases.authenticateTicket(token);
       return { rooms: [ADMIN_ROOM, ...(user.permissions ?? []).map(permissionRoom)], user };
     } catch (adminError) {
       if (!employeeAuthUseCases) throw adminError;
-      const user = employeeAuthUseCases.authenticate(token);
+      const user = employeeAuthUseCases.authenticateTicket(token);
       return { rooms: [employeeRoom(user.id)], user };
     }
   };

@@ -20,6 +20,15 @@ export class TokenService {
     throw new Error("TokenService.verifyAccessToken not implemented");
   }
 
+  /** A short-lived token carrying `claims` that only opens the live-notification socket. */
+  signSocketTicket(claims) {
+    throw new Error("TokenService.signSocketTicket not implemented");
+  }
+
+  verifySocketTicket(ticket) {
+    throw new Error("TokenService.verifySocketTicket not implemented");
+  }
+
   /** @returns {{id: string, sid?: string}} */
   verifyRefreshToken(token) {
     throw new Error("TokenService.verifyRefreshToken not implemented");

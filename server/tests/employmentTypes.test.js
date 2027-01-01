@@ -90,7 +90,7 @@ before(async () => {
     email: "alice@example.com",
     passwordHash: await new BcryptPasswordHasher(4).hash("pass-word1!"),
   });
-  token = (await call("POST", "/admin/login", { body: { username: "alice", password: "pass-word1!" } })).body.token;
+  token = (await call("POST", "/admin/login", { body: { username: "alice", password: "pass-word1!" } })).accessToken;
 });
 
 after(() => server.close());
@@ -102,7 +102,8 @@ const call = async (method, path, { body, auth = true } = {}) => {
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await response.text();
-  return { status: response.status, body: text ? JSON.parse(text) : null };
+  const accessToken = response.headers.get("set-cookie")?.match(/ems_admin_access=([^;]+)/)?.[1];
+  return { status: response.status, body: text ? JSON.parse(text) : null, accessToken };
 };
 
 const employee = {

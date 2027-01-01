@@ -27,8 +27,7 @@ import { Item } from "./domain/inventory/Item";
 import { HttpDashboardRepository } from "./infrastructure/repositories/HttpDashboardRepository";
 import {
   HttpEmployeePortalRepository,
-  renewEmployeeAccessToken,
-  getEmployeeAccessToken,
+  getEmployeeSocketTicket,
 } from "./infrastructure/repositories/HttpEmployeePortalRepository";
 import { AuditLog } from "./domain/audit/AuditLog";
 import { EmploymentType } from "./domain/employmentType/EmploymentType";
@@ -132,8 +131,7 @@ export const employeeNotifications = {
   subscribe: (handlers) =>
     subscribeToNotifications({
       ...handlers,
-      getToken: getEmployeeAccessToken,
-      renewToken: renewEmployeeAccessToken,
+      getTicket: getEmployeeSocketTicket,
     }),
 };
 

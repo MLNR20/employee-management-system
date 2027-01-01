@@ -23,6 +23,8 @@ let io;
 let base;
 let token;
 let hrToken;
+let ticket;
+let hrTicket;
 let useCases;
 let ticketPublisher;
 let annToken;
@@ -41,6 +43,9 @@ before(async () => {
     { id: "2", username: "hr", first_name: "H", last_name: "R" },
     { permissions: ["tickets:view"] }
   );
+  ticket = tokenService.signSocketTicket(tokenService.verifyAccessToken(token));
+  hrTicket = tokenService.signSocketTicket(tokenService.verifyAccessToken(hrToken));
+
 
   const publisher = new SocketIoNotificationPublisher();
   const notificationUseCases = (useCases = createNotificationUseCases({
@@ -55,11 +60,11 @@ before(async () => {
   server = http.createServer(app);
   // Employee tokens are signed with another secret, as in the real server.
   const employeeTokens = new JwtTokenService({ accessSecret: "e", refreshSecret: "e", accessTtl: "15m", refreshTtl: "15m" });
-  annToken = employeeTokens.signAccessToken({ id: "ann" });
-  benToken = employeeTokens.signAccessToken({ id: "ben" });
+  annToken = employeeTokens.signSocketTicket({ id: "ann" });
+  benToken = employeeTokens.signSocketTicket({ id: "ben" });
   io = createSocketServer(server, {
     authUseCases,
-    employeeAuthUseCases: { authenticate: (employeeToken) => employeeTokens.verifyAccessToken(employeeToken) },
+    employeeAuthUseCases: { authenticateTicket: (ticket) => employeeTokens.verifySocketTicket(ticket) },
   });
   publisher.attach(io);
   ticketPublisher = new SocketIoTicketPublisher();
@@ -126,7 +131,7 @@ test("unread count, mark as read and mark all as read", async () => {
 });
 
 test("a connected administrator is pushed each new notification", async () => {
-  const socket = connectSocket({ token });
+  const socket = connectSocket({ token: ticket });
   const received = new Promise((resolve) => socket.on(NOTIFICATION_EVENT, resolve));
   await new Promise((resolve, reject) => {
     socket.on("connect", resolve);
@@ -178,8 +183,8 @@ test("a notification needing a permission reaches only those holding it", async 
     });
     return { socket, received };
   };
-  const plain = await listen({ token });
-  const hr = await listen({ token: hrToken });
+  const plain = await listen({ token: ticket });
+  const hr = await listen({ token: hrTicket });
 
   await useCases.createNotification({ title: "For HR", requiredPermission: "tickets:view" });
   const last = new Promise((resolve) => plain.socket.once(NOTIFICATION_EVENT, resolve));
@@ -209,8 +214,8 @@ test("a ticket's new status reaches the administrators who see tickets and the e
     });
     return received;
   };
-  const hr = await listen({ token: hrToken });
-  const plain = await listen({ token: token });
+  const hr = await listen({ token: hrTicket });
+  const plain = await listen({ token: ticket });
   const ann = await listen({ token: annToken });
   const ben = await listen({ token: benToken });
 

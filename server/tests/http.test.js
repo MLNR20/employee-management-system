@@ -167,7 +167,8 @@ const call = async (method, path, { body, token, cookie } = {}) => {
   }
   const setCookie = response.headers.get("set-cookie") ?? "";
   // `cookie` is what a browser would send back.
-  return { status: response.status, body: parsed, setCookie, cookie: setCookie.split(";")[0] };
+  const accessToken = setCookie.match(/ems_(?:admin|employee)_access=([^;]+)/)?.[1];
+  return { status: response.status, body: parsed, setCookie, cookie: setCookie.split(";")[0], accessToken };
 };
 
 const alice = {
@@ -197,7 +198,7 @@ test("GET /health answers without authentication", async () => {
 });
 
 const rootToken = async () =>
-  (await call("POST", "/admin/login", { body: { username: "root", password: "root-pass-1" } })).body.token;
+  (await call("POST", "/admin/login", { body: { username: "root", password: "root-pass-1" } })).accessToken;
 
 test("registering an administrator needs a signed-in administrator", async () => {
   const anonymous = await call("POST", "/admin/register", { body: { ...alice, username: "mallory", email: "m@example.com" } });
@@ -213,7 +214,7 @@ test("full session: register, login, use, refresh, logout", async () => {
     body: { username: "alice", password: "pass-word1!" },
   });
   assert.equal(login.status, 200);
-  assert.ok(login.body.token);
+  assert.ok(login.accessToken);
   // The refresh token is never readable by the page: it is only in an HttpOnly, same-site cookie.
   assert.equal(login.body.refreshToken, undefined);
   assert.match(login.setCookie, /^ems_admin_refresh=[^;]+;/);
@@ -221,7 +222,7 @@ test("full session: register, login, use, refresh, logout", async () => {
   assert.match(login.setCookie, /SameSite=Strict/);
   assert.match(login.setCookie, /Expires=/);
 
-  const me = await call("GET", "/employees/protected", { token: login.body.token });
+  const me = await call("GET", "/employees/protected", { token: login.accessToken });
   assert.equal(me.status, 200);
   assert.equal(me.body.user.first_name, "Alice");
 
@@ -231,7 +232,7 @@ test("full session: register, login, use, refresh, logout", async () => {
 
   const refreshed = await call("POST", "/admin/refresh", { cookie: login.cookie });
   assert.equal(refreshed.status, 200);
-  assert.ok(refreshed.body.token);
+  assert.ok(refreshed.accessToken);
   assert.equal(refreshed.body.refreshToken, undefined);
   assert.notEqual(refreshed.cookie, login.cookie);
 
@@ -282,10 +283,10 @@ test("employee routes require a valid access token, with 401 and a code", async 
 });
 
 test("employee CRUD maps status to isActive and ids to _id", async () => {
-  const { body: login } = await call("POST", "/admin/login", {
+  const login = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const token = login.token;
+  const token = login.accessToken;
 
   const created = await call("POST", "/employees/", { token, body: employee });
   assert.equal(created.status, 200);
@@ -319,10 +320,10 @@ test("employee CRUD maps status to isActive and ids to _id", async () => {
 test("department CRUD: validation, duplicates, base fields, 404s, auth", async () => {
   assert.equal((await call("GET", "/departments/")).status, 401);
 
-  const { body: login } = await call("POST", "/admin/login", {
+  const login = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const token = login.token;
+  const token = login.accessToken;
   const finance = { name: "Finance", code: "fin", description: "Money matters" };
 
   const created = await call("POST", "/departments/", { token, body: finance });
@@ -356,10 +357,10 @@ test("department CRUD: validation, duplicates, base fields, 404s, auth", async (
 test("leave types: name required, isPaid must be a real boolean, duplicates rejected", async () => {
   assert.equal((await call("GET", "/leave-types/")).status, 401);
 
-  const { body: login } = await call("POST", "/admin/login", {
+  const login = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const token = login.token;
+  const token = login.accessToken;
 
   const annual = await call("POST", "/leave-types/", { token, body: { name: "Annual Leave", isPaid: true } });
   assert.equal(annual.status, 200);
@@ -393,10 +394,10 @@ test("roles and role assignments", async () => {
   assert.equal((await call("GET", "/roles/")).status, 401);
   assert.equal((await call("GET", "/administrators/")).status, 401);
 
-  const { body: login } = await call("POST", "/admin/login", {
+  const login = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const token = login.token;
+  const token = login.accessToken;
 
   // Administrators are listable, without password hashes.
   const admins = await call("GET", "/administrators/", { token });
@@ -457,10 +458,10 @@ test("roles and role assignments", async () => {
 test("role permissions", async () => {
   assert.equal((await call("GET", "/roles/permissions")).status, 401);
 
-  const { body: login } = await call("POST", "/admin/login", {
+  const login = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  const token = login.token;
+  const token = login.accessToken;
 
   // The catalog is served ahead of /roles/:id
   const catalog = await call("GET", "/roles/permissions", { token });
@@ -491,10 +492,10 @@ test("role permissions", async () => {
 });
 
 const signIn = async () => {
-  const { body } = await call("POST", "/admin/login", {
+  const { accessToken } = await call("POST", "/admin/login", {
     body: { username: "alice", password: "pass-word1!" },
   });
-  return body.token;
+  return accessToken;
 };
 
 const newEmployee = (email) => ({
@@ -990,16 +991,16 @@ test("an employee signs in with the portal password an administrator set, and se
 
   const login = await employeeLogin("Portal@Example.com", "portal-pass-1"); // email is not case sensitive
   assert.equal(login.status, 200);
-  assert.ok(login.body.token);
+  assert.ok(login.accessToken);
 
-  const me = await call("GET", "/employee-portal/me", { token: login.body.token });
+  const me = await call("GET", "/employee-portal/me", { token: login.accessToken });
   assert.equal(me.status, 200);
   assert.equal(me.body.email, "portal@example.com");
   assert.equal(me.body.salary, undefined); // only name, email, position and department
 
   // the two kinds of token are not interchangeable
-  assert.equal((await call("GET", "/employees/", { token: login.body.token })).status, 401);
-  assert.equal((await call("GET", "/audit-logs/", { token: login.body.token })).status, 401);
+  assert.equal((await call("GET", "/employees/", { token: login.accessToken })).status, 401);
+  assert.equal((await call("GET", "/audit-logs/", { token: login.accessToken })).status, 401);
   assert.equal((await call("GET", "/employee-portal/me", { token: admin })).status, 401);
   assert.equal((await call("GET", "/employee-portal/me")).status, 401);
 });
@@ -1064,7 +1065,7 @@ const portalEmployee = async (admin, email) => {
     body: { ...newEmployee(email), portalPassword: "portal-pass-1" },
   })).body;
   const login = await employeeLogin(email, "portal-pass-1");
-  return { id: created._id, token: login.body.token };
+  return { id: created._id, token: login.accessToken };
 };
 
 test("an employee files leave for themselves, sees only their own leave and can cancel a pending request", async () => {
@@ -1238,4 +1239,30 @@ test("an employee clocks themselves in and out, sees only their own day and neve
   const bobs = (await call("GET", "/employee-portal/attendance", { token: bob.token })).body;
   assert.equal(bobs.today, null);
   assert.deepEqual(bobs.recent, []);
+});
+
+test("both tokens of a session are only in HttpOnly, same-site cookies, and those cookies sign requests", async () => {
+  const login = await call("POST", "/admin/login", { body: { username: "root", password: "root-pass-1" } });
+  assert.deepEqual(Object.keys(login.body).sort(), ["message", "user"]);
+  assert.equal(login.body.user.username, "root");
+
+  const cookies = login.setCookie.split(/, (?=ems_)/);
+  assert.equal(cookies.length, 2);
+  for (const cookie of cookies) {
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Strict/);
+  }
+
+  const access = `ems_admin_access=${login.accessToken}`;
+  assert.equal((await call("GET", "/employees/protected", { cookie: access })).status, 200);
+  // An administrator's cookie is no use on the employee portal.
+  assert.equal((await call("GET", "/employee-portal/me", { cookie: access })).status, 401);
+
+  // The socket ticket is the one token page scripts see, and it opens nothing else.
+  const { body } = await call("GET", "/admin/socket-ticket", { cookie: access });
+  assert.equal((await call("GET", "/employees/protected", { token: body.ticket })).status, 401);
+
+  const logout = await call("POST", "/admin/logout", { cookie: login.cookie });
+  assert.match(logout.setCookie, /ems_admin_access=;/);
+  assert.match(logout.setCookie, /ems_admin_refresh=;/);
 });

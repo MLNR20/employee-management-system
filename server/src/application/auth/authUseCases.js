@@ -143,5 +143,14 @@ export const createAuthUseCases = ({
     authenticate(accessToken) {
       return tokenService.verifyAccessToken(accessToken);
     },
+
+    /** A ticket that signs this user's live-notification socket in. `claims` come from `authenticate`. */
+    issueSocketTicket(claims) {
+      return tokenService.signSocketTicket(claims);
+    },
+
+    authenticateTicket(ticket) {
+      return tokenService.verifySocketTicket(ticket);
+    },
   };
 };

@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 import { SOCKET_URL } from "../config/env";
-import { getAccessToken, renewAccessToken } from "../http/apiClient";
+import { getSocketTicket } from "../http/apiClient";
 import { Notification } from "../../domain/notification/Notification";
 
 /**
@@ -8,10 +8,8 @@ import { Notification } from "../../domain/notification/Notification";
  *
  * @param {Object} handlers
  * @param {(notification: Notification) => void} handlers.onNew called for each notification raised while connected
- * @param {() => Promise<string|null>} [handlers.getToken] where to get the token (default: the administrator's); the
- *   employee portal passes the employee token
- * @param {(staleToken: string) => Promise<unknown>} [handlers.renewToken] renews the session when the server
- *   turns the token down, matching getToken
+ * @param {() => Promise<string>} [handlers.getTicket] where to get a socket ticket (default: the administrator's);
+ *   the employee portal passes its own
  * @param {() => void} [handlers.onTicketChange] called when a ticket this person can see has a new status
  * @param {() => void} [handlers.onConnect] called on every (re)connection; anything raised while the connection
  *   was down was never pushed, so this is the moment to reload from the API
@@ -21,34 +19,24 @@ export function subscribeToNotifications({
   onNew,
   onConnect,
   onTicketChange,
-  getToken = getAccessToken,
-  renewToken = renewAccessToken,
+  getTicket = getSocketTicket,
 }) {
-  let sent = null;
-  let renewed = false;
-  let closed = false;
+  let retried = false;
   const socket = io(SOCKET_URL, {
-    // A function, so a reconnect sends the token as it is now, after any refresh.
+    // A function, so every connection asks for a new ticket (renewing the session first if it has to).
     auth: async (send) => {
-      sent = await Promise.resolve(getToken()).catch(() => null);
-      send({ token: sent });
+      send({ token: await getTicket().catch(() => null) });
     },
   });
 
-  // The server turns an expired token down, and Socket.IO does not try again by itself after that
-  // (socket.active is false): renew the token once and reconnect.
-  socket.on("connect_error", async () => {
-    if (socket.active || renewed) return;
-    renewed = true;
-    try {
-      await renewToken(sent);
-      if (!closed) socket.connect();
-    } catch (error) {
-      // The session is over or the server is unreachable; the next page load tries again.
-    }
+  // Socket.IO does not try again by itself after the server turns a ticket down (socket.active is false).
+  socket.on("connect_error", () => {
+    if (socket.active || retried) return;
+    retried = true;
+    socket.connect();
   });
   socket.on("connect", () => {
-    renewed = false;
+    retried = false;
   });
 
   socket.on("notification:new", (raw) => onNew(Notification.fromApi(raw)));
@@ -56,7 +44,7 @@ export function subscribeToNotifications({
   if (onTicketChange) socket.on("ticket:changed", onTicketChange);
 
   return () => {
-    closed = true;
+    retried = true;
     socket.disconnect();
   };
 }

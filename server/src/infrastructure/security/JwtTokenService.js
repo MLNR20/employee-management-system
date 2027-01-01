@@ -41,6 +41,15 @@ export class JwtTokenService extends TokenService {
     });
   }
 
+  // Signed with its own key, so a ticket is never taken for an access token or the other way round.
+  signSocketTicket({ iat, exp, ...claims }) {
+    return jwt.sign(claims, this.#socketSecret(), { expiresIn: "60s" });
+  }
+
+  verifySocketTicket(ticket) {
+    return this.#verify(ticket, this.#socketSecret());
+  }
+
   /** When a token this service signed runs out. */
   expiryOf(token) {
     return new Date(jwt.decode(token).exp * 1000);
@@ -56,6 +65,10 @@ export class JwtTokenService extends TokenService {
 
   fingerprint(token) {
     return crypto.createHash("sha256").update(token).digest("hex");
+  }
+
+  #socketSecret() {
+    return crypto.createHmac("sha256", this.accessSecret).update("socket-ticket").digest("base64url");
   }
 
   #verify(token, secret) {

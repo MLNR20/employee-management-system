@@ -11,7 +11,7 @@ export class HttpAuthRepository extends AuthRepository {
         username,
         password,
       });
-      tokenStorage.setAccessToken(data.token);
+      tokenStorage.signIn(data.user);
     } catch (error) {
       if (error.response?.status === 400) throw new InvalidCredentialsError();
       throw error;

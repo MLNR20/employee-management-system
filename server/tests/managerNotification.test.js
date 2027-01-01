@@ -134,14 +134,14 @@ const publisher = new SocketIoNotificationPublisher();
 before(async () => {
   const adminTokens = new JwtTokenService({ accessSecret: "a", refreshSecret: "r", accessTtl: "15m", refreshTtl: "7d" });
   const employeeTokens = new JwtTokenService({ accessSecret: "e", refreshSecret: "x", accessTtl: "15m", refreshTtl: "7d" });
-  adminToken = adminTokens.signAccessToken({ id: "1", username: "admin", first_name: "A", last_name: "B" });
-  employeeToken = employeeTokens.signAccessToken({ id: "emp-1", username: "m@x.test", first_name: "M", last_name: "B" });
-  otherToken = employeeTokens.signAccessToken({ id: "emp-2", username: "o@x.test", first_name: "O", last_name: "B" });
+  adminToken = adminTokens.signSocketTicket({ id: "1", username: "admin", first_name: "A", last_name: "B" });
+  employeeToken = employeeTokens.signSocketTicket({ id: "emp-1", username: "m@x.test", first_name: "M", last_name: "B" });
+  otherToken = employeeTokens.signSocketTicket({ id: "emp-2", username: "o@x.test", first_name: "O", last_name: "B" });
 
   server = http.createServer();
   io = createSocketServer(server, {
-    authUseCases: { authenticate: (token) => adminTokens.verifyAccessToken(token) },
-    employeeAuthUseCases: { authenticate: (token) => employeeTokens.verifyAccessToken(token) },
+    authUseCases: { authenticateTicket: (ticket) => adminTokens.verifySocketTicket(ticket) },
+    employeeAuthUseCases: { authenticateTicket: (ticket) => employeeTokens.verifySocketTicket(ticket) },
   });
   publisher.attach(io);
   await new Promise((resolve) => server.listen(0, resolve));

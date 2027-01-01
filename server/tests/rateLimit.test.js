@@ -12,6 +12,7 @@ const stub = () => new Proxy({}, { get: () => async () => ({}) });
 // Only the admin and employee login use cases are exercised; everything else is never called.
 const start = async (rateLimits) => {
   const authUseCases = {
+    authenticate: () => ({ id: "1", username: "a" }),
     login: async ({ password }) => {
       if (password !== "right") throw new InvalidCredentialsError();
       return { accessToken: "t", refreshToken: "r" };

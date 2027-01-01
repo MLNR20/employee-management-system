@@ -37,6 +37,7 @@ import { createInventoryRouter } from "./routes/inventoryRoutes.js";
 import { createDashboardRouter } from "./routes/dashboardRoutes.js";
 import { createEmployeeAuthRouter, createEmployeePortalRouter } from "./routes/employeePortalRoutes.js";
 import { createAuthMiddleware } from "./middleware/authMiddleware.js";
+import { adminAccessCookie, employeeAccessCookie } from "./refreshCookie.js";
 import { createAuditMiddleware } from "./middleware/auditMiddleware.js";
 import { createCancellationMiddleware } from "./middleware/cancellationMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
@@ -100,7 +101,7 @@ export const createApp = ({
   requestTimeoutMs = 0, // cancels the request's token after this long; 0 sets no limit (see middleware/cancellationMiddleware.js)
 }) => {
   const app = express();
-  const requireAuth = createAuthMiddleware(authUseCases);
+  const requireAuth = createAuthMiddleware(authUseCases, adminAccessCookie);
   // Behind a reverse proxy (Render) the client's address is in X-Forwarded-For; the limiters need it.
   if (rateLimits?.trustProxy) app.set("trust proxy", rateLimits.trustProxy);
 
@@ -192,7 +193,7 @@ export const createApp = ({
   app.use("/leave-requests", createLeaveRequestRouter({ leaveRequestUseCases, requireAuth }));
   app.use("/administrators", createAdministratorListRouter({ administratorUseCases, requireAuth }));
   if (employeeAuthUseCases) {
-    const requireEmployeeAuth = createAuthMiddleware(employeeAuthUseCases);
+    const requireEmployeeAuth = createAuthMiddleware(employeeAuthUseCases, employeeAccessCookie);
     app.use("/employee-auth", createEmployeeAuthRouter({ employeeAuthUseCases }));
     app.use(
       "/employee-portal",

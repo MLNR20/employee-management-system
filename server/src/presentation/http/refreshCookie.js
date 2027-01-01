@@ -1,5 +1,6 @@
-// The refresh token travels only in an HttpOnly cookie, which scripts in the page cannot read. SameSite
-// "strict" keeps other sites from sending it; the web app reaches the API through its own address.
+// Both tokens of a session travel only in HttpOnly cookies, which scripts in the page cannot read. SameSite
+// "strict" keeps other sites from sending them, and they are Secure whenever the request came over HTTPS.
+// The web app reaches the API through its own address.
 
 const options = (req) => ({ httpOnly: true, sameSite: "strict", secure: req.secure, path: "/" });
 
@@ -13,7 +14,7 @@ const expiryOf = (token) => {
   }
 };
 
-export const createRefreshCookie = (name) => ({
+export const createTokenCookie = (name) => ({
   read(req) {
     const pair = (req.headers.cookie ?? "")
       .split(";")
@@ -29,5 +30,7 @@ export const createRefreshCookie = (name) => ({
   },
 });
 
-export const adminRefreshCookie = createRefreshCookie("ems_admin_refresh");
-export const employeeRefreshCookie = createRefreshCookie("ems_employee_refresh");
+export const adminRefreshCookie = createTokenCookie("ems_admin_refresh");
+export const employeeRefreshCookie = createTokenCookie("ems_employee_refresh");
+export const adminAccessCookie = createTokenCookie("ems_admin_access");
+export const employeeAccessCookie = createTokenCookie("ems_employee_access");

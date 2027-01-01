@@ -5,9 +5,9 @@ import { InvalidCredentialsError } from "../../domain/errors";
 import { Notification } from "../../domain/notification/Notification";
 import { attachSession } from "../http/session";
 
-const client = axios.create({ baseURL: API_BASE_URL });
+const client = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 // For signing in, renewing and signing out: no interceptors.
-const publicClient = axios.create({ baseURL: API_BASE_URL });
+const publicClient = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 
 let onSessionExpired = () => {};
 
@@ -16,19 +16,22 @@ export function setEmployeeSessionExpiredHandler(handler) {
   onSessionExpired = handler;
 }
 
-export const { renew: renewEmployeeAccessToken, accessToken: getEmployeeAccessToken } = attachSession(client, {
+attachSession(client, {
   store: employeeTokenStorage,
   publicClient,
   refreshPath: "/employee-auth/refresh",
   onExpired: () => onSessionExpired(),
 });
 
+/** For the live-notification socket, which the cookies do not reach. */
+export const getEmployeeSocketTicket = async () => (await client.get("/employee-portal/socket-ticket")).data.ticket;
+
 /** Sign-in and the signed-in employee's own details. */
 export class HttpEmployeePortalRepository {
   async login({ email, password }) {
     try {
       const { data } = await publicClient.post("/employee-auth/login", { email, password });
-      employeeTokenStorage.setAccessToken(data.token);
+      employeeTokenStorage.signIn(data.user);
     } catch (error) {
       if (error.response?.status === 400) throw new InvalidCredentialsError("Incorrect email or password.");
       throw error;
@@ -54,11 +57,11 @@ export class HttpEmployeePortalRepository {
   }
 
   async changePassword({ currentPassword, newPassword }) {
+    const { email } = await this.getMe();
     await client.post("/employee-portal/password", { currentPassword, newPassword });
     // The change revoked the session on the server: start a new one so this browser stays signed in.
-    const email = employeeTokenStorage.getClaims()?.username;
     try {
-      if (email) await this.login({ email, password: newPassword });
+      await this.login({ email, password: newPassword });
     } catch (error) {
       // The password did change. The session ends when its access token runs out.
     }

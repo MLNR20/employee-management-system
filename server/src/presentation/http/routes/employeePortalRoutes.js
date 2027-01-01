@@ -1,6 +1,6 @@
 import express from "express";
 import { toDto } from "./crudRouter.js";
-import { employeeRefreshCookie as cookie } from "../refreshCookie.js";
+import { employeeAccessCookie, employeeRefreshCookie as cookie } from "../refreshCookie.js";
 import { requisitionList, requisitionDto } from "./manpowerRoutes.js";
 import { InvalidTokenError } from "../../../domain/errors.js";
 
@@ -8,26 +8,31 @@ import { InvalidTokenError } from "../../../domain/errors.js";
 export const createEmployeeAuthRouter = ({ employeeAuthUseCases }) => {
   const router = express.Router();
 
+  // The tokens go out in cookies only; the body says just who is signed in.
+  const startSession = (req, res, { accessToken, refreshToken }) => {
+    cookie.set(req, res, refreshToken);
+    employeeAccessCookie.set(req, res, accessToken);
+    const { id, username } = employeeAuthUseCases.authenticate(accessToken);
+    return { id, username };
+  };
+
   router.post("/login", async (req, res) => {
-    const { accessToken, refreshToken } = await employeeAuthUseCases.login(req.body);
+    const session = await employeeAuthUseCases.login(req.body);
     // The new cookie replaces this browser's old one, so close the session that one held.
     const replaced = cookie.read(req);
     if (replaced) await employeeAuthUseCases.logout({ refreshToken: replaced });
-    cookie.set(req, res, refreshToken);
-    res.status(200).json({ message: "Login successful", token: accessToken });
+    res.status(200).json({ message: "Login successful", user: startSession(req, res, session) });
   });
 
   router.post("/refresh", async (req, res) => {
-    const { accessToken, refreshToken } = await employeeAuthUseCases.refreshSession({
-      refreshToken: cookie.read(req),
-    });
-    cookie.set(req, res, refreshToken);
-    res.status(200).json({ token: accessToken });
+    const session = await employeeAuthUseCases.refreshSession({ refreshToken: cookie.read(req) });
+    res.status(200).json({ user: startSession(req, res, session) });
   });
 
   router.post("/logout", async (req, res) => {
     await employeeAuthUseCases.logout({ refreshToken: cookie.read(req) });
     cookie.clear(req, res);
+    employeeAccessCookie.clear(req, res);
     res.status(204).end();
   });
 
@@ -85,6 +90,11 @@ export const createEmployeePortalRouter = ({
 
   // The employee is the signed-in one, and must send their current password.
   if (employeeAuthUseCases) {
+    // For the live-notification socket, which the cookies do not reach (see adminRoutes).
+    router.get("/socket-ticket", (req, res) => {
+      res.status(200).json({ ticket: employeeAuthUseCases.issueSocketTicket(req.user) });
+    });
+
     router.post("/password", async (req, res) => {
       await employeeAuthUseCases.changePassword(req.user.id, req.body);
       res.status(204).end();
