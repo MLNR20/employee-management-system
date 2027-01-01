@@ -321,6 +321,8 @@ holds real attendance.
   name in the top bar (which signs them out everywhere), and reset a colleague's on the Administrators page. Employees change theirs on
   their portal profile; an administrator resets it on the Edit Employee screen. Either ends the employee's
   other sessions; an access token already issued keeps working until it expires (15 minutes by default).
+- **HTTPS only.** The API answers HTTPS requests with `Strict-Transport-Security` (one year, subdomains
+  included), so browsers stop trying plain HTTP. Render adds the same header to the web app itself.
 - **Staying signed in.** Both sign-ins use a short access token and a 7-day refresh token, each in an
   `HttpOnly`, `SameSite=Strict` cookie (`Secure` over HTTPS) that scripts cannot read. Live notifications
   connect straight to the API, so they sign in with a one-minute ticket instead. The app renews the

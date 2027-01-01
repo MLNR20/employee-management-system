@@ -42,6 +42,7 @@ import { createAuditMiddleware } from "./middleware/auditMiddleware.js";
 import { createCancellationMiddleware } from "./middleware/cancellationMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { createCorsMiddleware } from "./middleware/corsMiddleware.js";
+import { hstsMiddleware } from "./middleware/hstsMiddleware.js";
 import { createApiRateLimiter, createAuthRateLimiter } from "./middleware/rateLimitMiddleware.js";
 
 // Endpoints an attacker can hammer to guess credentials or tokens; they get the stricter limit.
@@ -104,6 +105,8 @@ export const createApp = ({
   const requireAuth = createAuthMiddleware(authUseCases, adminAccessCookie);
   // Behind a reverse proxy (Render) the client's address is in X-Forwarded-For; the limiters need it.
   if (rateLimits?.trustProxy) app.set("trust proxy", rateLimits.trustProxy);
+
+  app.use(hstsMiddleware); // first, so every response carries it
 
   // Liveness ping for Render and uptime monitors. Always 200 while the process is up: it must not depend
   // on MongoDB, or a slow database would make the platform restart a healthy server.
