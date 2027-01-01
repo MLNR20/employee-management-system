@@ -52,8 +52,13 @@ mongoose.connect(config.dbConnection).then(async ()=>{
     // Closes shifts nobody timed out of, now and every 10 minutes.
     startOverdueShiftJob({ attendanceUseCases: useCases.attendanceUseCases });
     // Before soft delete, unique indexes counted every document. Replace any that are left.
-    const dropped = await replaceLegacyUniqueIndexes();
-    if (dropped.length) console.log(`Replaced unique indexes: ${dropped.join(', ')}`);
+    // Records that break a unique rule make this fail, which must not skip the steps below.
+    try {
+        const dropped = await replaceLegacyUniqueIndexes();
+        if (dropped.length) console.log(`Replaced unique indexes: ${dropped.join(', ')}`);
+    } catch (error) {
+        console.log(`Could not update the unique indexes: ${error.message}`);
+    }
     // Attendance on a date in the holiday table is a holiday, including records written before it was added.
     await useCases.holidayUseCases.markAttendance();
     // Permissions are enforced, so somebody must always be able to grant them.
