@@ -142,6 +142,7 @@ const SideBar=()=> {
                             <div key={section.label}>
                                 <p className="sidebar-heading px-2 mb-2 text-xs font-semibold tracking-wider text-gray-400 uppercase">{section.label}</p>
                                 <ul className="space-y-1 font-medium">{section.items.map(pageLink)}</ul>
+                                <hr className="sidebar-divider" />
                             </div>
                         ))}
                             <ul className="space-y-1 font-medium">
