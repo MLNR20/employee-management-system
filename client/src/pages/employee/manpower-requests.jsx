@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
 import DetailDrawer from "../../components/employee/DetailDrawer";
@@ -8,10 +8,14 @@ import RequisitionModal from "../../components/manpower/RequisitionModal";
 import { requisitionColumns, requisitionDetails } from "../../components/manpower/manpowerView";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const KEY = ["employee-portal", "manpower-requisitions"];
 const EDITABLE = ["Pending HR", "Returned"];
 
+const portal = new HttpEmployeePortalRepository();
+const requisitionsPage = (params) => portal.getPage("manpower-requisitions", params);
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
 /** A manager's manpower requisitions: submit one, follow its approval, and edit one that was returned. */
@@ -24,8 +28,7 @@ export default function EmployeeManpowerRequests() {
   const closeDetail = useCallback(() => setDetailId(null), []);
   const isManager = Boolean(me?.isManager);
 
-  const requisitions = useQuery({ queryKey: KEY, queryFn: employeePortal.getManpowerRequisitions, enabled: isManager });
-  const rows = requisitions.data ?? [];
+  const { table, tableProps, rows } = useTablePage(KEY, requisitionsPage, { enabled: isManager });
 
   const save = useMutation({
     mutationFn: ({ id, ...fields }) =>
@@ -79,12 +82,10 @@ export default function EmployeeManpowerRequests() {
             </div>
             <div className="attendance-table-wrap">
               <DataTable
-                columns={columns}
-                data={rows}
+                columns={serverColumns(columns)}
+                {...tableProps}
                 getRowId={(r) => r._id}
-                isLoading={requisitions.isLoading}
-                error={requisitions.error}
-                emptyMessage={rows.length === 0 ? "You have not submitted any requisitions." : "No requisitions match your search."}
+                emptyMessage={table.search ? "No requisitions match your search." : "You have not submitted any requisitions."}
               />
             </div>
           </>

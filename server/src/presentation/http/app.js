@@ -155,7 +155,11 @@ export const createApp = ({
   }
   if (workShiftUseCases) app.use("/work-shifts", createWorkShiftRouter({ workShiftUseCases, requireAuth }));
   if (shiftAssignmentUseCases) {
-    app.use("/shift-assignments", createShiftAssignmentRouter({ shiftAssignmentUseCases, requireAuth }));
+    const requirePermission = authorizationUseCases ? createRequirePermission(authorizationUseCases) : undefined;
+    app.use(
+      "/shift-assignments",
+      createShiftAssignmentRouter({ shiftAssignmentUseCases, requireAuth, employeeUseCases, workShiftUseCases, requirePermission })
+    );
   }
   if (holidayUseCases) app.use("/holidays", createHolidayRouter({ holidayUseCases, requireAuth }));
   if (hrTaskUseCases) app.use("/hr-tasks", createHrTaskRouter({ hrTaskUseCases, requireAuth }));
@@ -218,7 +222,13 @@ export const createApp = ({
       })
     );
   }
-  app.use("/inventory", createInventoryRouter({ inventoryUseCases, borrowingUseCases, requireAuth }));
+  const seesEmployees = authorizationUseCases
+    ? (req) => authorizationUseCases.hasPermission(req.user?.id, "employees:view")
+    : undefined;
+  app.use(
+    "/inventory",
+    createInventoryRouter({ inventoryUseCases, borrowingUseCases, requireAuth, employeeUseCases, canViewEmployees: seesEmployees })
+  );
   if (jobUseCases) app.use("/jobs", createJobRouter({ jobUseCases, requireAuth }));
   if (jobUseCases && jobApplicationUseCases) {
     app.use("/job-applications", createJobApplicationRouter({ jobApplicationUseCases, requireAuth }));

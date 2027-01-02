@@ -8,7 +8,8 @@ import FormBuilder from "../../components/form/FormBuilder";
 import DataTable from "../../components/datatable/DataTable";
 import ResourceTabs from "../../components/resource/ResourceTabs";
 import { accessGroup } from "../../resources";
-import { useAdministrators } from "../../hooks/useEntities";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { administratorsPage } from "../../infrastructure/repositories/tablePages";
 import { useAuth } from "../../context/AuthContext";
 import { accountUseCases } from "../../container";
 import { PASSWORD_MAX, PASSWORD_MIN, passwordError } from "../../domain/auth/passwordRules";
@@ -33,7 +34,8 @@ const showError = (title) => (error) =>
 
 /** Administrator accounts: add one, or set a new password for someone who forgot theirs. */
 export default function Administrators() {
-  const { data: administrators = [], isLoading, error } = useAdministrators();
+  const { table, tableProps } = useTablePage(["administrators"], administratorsPage);
+  const { error } = tableProps;
   const { administrator: me } = useAuth();
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
@@ -121,10 +123,9 @@ export default function Administrators() {
         <p className="text-red-600">{error.response?.data?.message ?? "Could not load the administrators."}</p>
       ) : (
         <DataTable
-          columns={columns}
-          data={administrators}
-          isLoading={isLoading}
-          emptyMessage="No administrators found."
+          columns={serverColumns(columns)}
+          {...tableProps}
+          emptyMessage={table.search ? "No administrators match your search." : "No administrators found."}
         />
       )}
     </PageLayout>

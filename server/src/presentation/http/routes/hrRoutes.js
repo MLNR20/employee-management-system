@@ -1,6 +1,8 @@
 import express from "express";
 import { createCrudRouter, toDto } from "./crudRouter.js";
 import { PERMISSION_MODULES } from "../../../domain/role/permissions.js";
+import { pageable } from "../listPage.js";
+import { administratorColumns } from "../listColumns.js";
 
 // Routers for roles, role assignments, leave types and the administrator list.
 // All require a signed-in administrator.
@@ -131,11 +133,11 @@ export const createLeaveRequestRouter = ({ leaveRequestUseCases, requireAuth }) 
   });
 };
 
-export const createAdministratorListRouter =({ administratorUseCases, requireAuth }) => {
+export const createAdministratorListRouter = ({ administratorUseCases, requireAuth }) => {
   const router = express.Router();
   router.use(requireAuth);
 
-  router.get("/", async (req, res) => {
+  router.get("/", pageable(administratorColumns), async (req, res) => {
     const administrators = await administratorUseCases.listAdministrators();
     res.status(200).json({ count: administrators.length, data: administrators.map(toDto) });
   });

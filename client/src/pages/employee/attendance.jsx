@@ -5,8 +5,12 @@ import PortalLayout from "../../components/employee/PortalLayout";
 import DataTable from "../../components/datatable/DataTable";
 import { attendanceColumns, timeText } from "../../components/employee/attendanceColumns";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const QUERY_KEY = ["employee-portal", "attendance"];
+const portal = new HttpEmployeePortalRepository();
+const historyPage = (params) => portal.getPage("attendance", params, { listKey: "recent" });
 
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
@@ -60,7 +64,7 @@ export default function EmployeeAttendance() {
 
   const attendance = useQuery({ queryKey: QUERY_KEY, queryFn: employeePortal.getAttendance });
   const today = attendance.data?.today ?? null;
-  const recent = attendance.data?.recent ?? [];
+  const history = useTablePage([...QUERY_KEY, "history"], historyPage);
 
   const clock = useMutation({
     mutationFn: employeePortal.clock,
@@ -135,13 +139,10 @@ export default function EmployeeAttendance() {
           {/* Read-only: it can be searched, sorted and paged, and nothing in it can be changed. */}
           <div className="attendance-table-wrap">
             <DataTable
-              columns={attendanceColumns}
-              data={recent}
+              columns={serverColumns(attendanceColumns)}
+              {...history.tableProps}
               getRowId={(record) => record._id}
-              isLoading={attendance.isLoading}
-              isFetching={attendance.isFetching}
-              error={attendance.error}
-              emptyMessage={recent.length === 0 ? "No attendance yet." : "No days match your search."}
+              emptyMessage={history.table.search ? "No days match your search." : "No attendance yet."}
             />
           </div>
         </section>

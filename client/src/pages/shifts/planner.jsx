@@ -9,6 +9,8 @@ import { shiftPeriod } from "../../domain/shift/shiftPeriod";
 import { useAccess, useAssignShiftToMany, useEmployees, useShiftAssignments, useWorkShifts } from "../../hooks/useEntities";
 import { describeDays, describeHours } from "../../domain/shift/WorkShift";
 import { scheduleOn, toDay } from "../../domain/shift/schedule";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { plannerPage } from "../../infrastructure/repositories/tablePages";
 
 const inputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 const labelClass = "block mb-2 text-sm font-medium text-gray-900";
@@ -33,6 +35,11 @@ export default function ShiftPlanner() {
   const [result, setResult] = useState(null);
   const [reportFor, setReportFor] = useState(null);
 
+  // Under the "shift-assignments" key, so assigning refetches the page.
+  const { table, page, tableProps } = useTablePage(["shift-assignments", "planner"], plannerPage, {
+    filters: { shift: filter, on: today },
+  });
+
   const queries = [employees, shifts, assignments];
   const failed = queries.find((query) => query.isError);
   const loading = queries.some((query) => query.isLoading);
@@ -41,13 +48,12 @@ export default function ShiftPlanner() {
   const shiftById = new Map((shifts.data ?? []).map((shift) => [shift.id, shift]));
   const shiftName = (id) => shiftById.get(id)?.name ?? "Deleted shift";
 
-  const rows = (employees.data ?? [])
-    .filter((employee) => employee.isActive !== false)
-    .map((employee) => {
-      const history = (assignments.data ?? []).filter((a) => a.employeeId === employee.id);
-      return { employee, history, ...scheduleOn(history, today) };
-    });
-  const visible = rows.filter(({ current }) => !filter || (filter === NONE ? !current : current?.shiftId === filter));
+  const withSchedule = (employee) => {
+    const history = (assignments.data ?? []).filter((a) => a.employeeId === employee.id);
+    return { employee, history, ...scheduleOn(history, today) };
+  };
+  const rows = (employees.data ?? []).filter((employee) => employee.isActive !== false).map(withSchedule);
+  const visible = tableProps.data.map(withSchedule);
 
   // Everyone on a night or mid shift today, whatever the search and filter show.
   const onPeriod = (period) =>
@@ -66,8 +72,8 @@ export default function ShiftPlanner() {
   const toggle = (id) =>
     setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   // The header box covers everyone matching the search and filter, on this page or another.
-  const selectAll = (matching) => {
-    const ids = matching.map(({ employee }) => employee.id);
+  const selectAll = () => {
+    const ids = page?.matchingIds ?? [];
     const all = ids.length > 0 && ids.every((id) => selected.includes(id));
     return (
       <input
@@ -232,17 +238,20 @@ export default function ShiftPlanner() {
 
       <div className="overflow-x-auto">
         <DataTable
-          columns={columns}
+          columns={serverColumns(columns)}
+          {...tableProps}
           data={visible}
           getRowId={({ employee }) => employee.id}
-          isLoading={loading}
+          isLoading={loading || tableProps.isLoading}
           emptyMessage="No employees match."
-          pageResetKey={filter}
           toolbar={
             <select
               aria-label="Filter by current shift"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                table.setPage(1);
+              }}
               className={inputClass}
               style={{ maxWidth: "16rem" }}
             >

@@ -6,8 +6,10 @@ import SideBar from "../../components/sidebar";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
 import DataTable from "../../components/datatable/DataTable";
-import { useCan, useGeneratePayroll, usePayroll, usePayrollPeriods } from "../../hooks/useEntities";
+import { useCan, useGeneratePayroll, usePayrollPeriods } from "../../hooks/useEntities";
 import { defaultPeriod, startedPeriods } from "../../domain/payroll/periods";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { payrollPage } from "../../infrastructure/repositories/tablePages";
 
 const money = (value) =>
   value === undefined || value === null
@@ -71,14 +73,23 @@ export default function Payroll() {
   const [openId, setOpenId] = useState(null);
   const selected = schedule.find((item) => item.id === periodId) ?? defaultPeriod(schedule);
   const period = { from: selected?.from, to: selected?.to };
-  const { data: report, isLoading: loadingReport, isPlaceholderData, error: reportError } = usePayroll(period);
+  // Under the "payroll" key, so generating refetches it.
+  const { table, rows, page: report, tableProps } = useTablePage(["payroll", period.from, period.to], payrollPage, {
+    filters: period,
+    enabled: Boolean(period.from && period.to),
+    initialPageSize: 7,
+  });
+  const { isLoading: loadingReport, isRendering, error: reportError } = tableProps;
+  // The report on screen belongs to another period while the chosen one loads.
+  const isPlaceholderData = Boolean(report) && (report.from !== period.from || report.to !== period.to);
   const isLoading = periods.isLoading || loadingReport;
   const error = periods.error ?? reportError;
 
-  const rows = report?.data ?? [];
   // The totals on hand while another period loads belong to the old one.
   const loadingTotals = isLoading || isPlaceholderData;
-  const open = rows.find((row) => row.employeeId === openId);
+  // Kept as it was when opened, so its days stay while the table shows another page.
+  const [opened, setOpened] = useState(null);
+  const open = openId ? (rows.find((row) => row.employeeId === openId) ?? opened) : null;
   const generator = useGeneratePayroll();
   const { allowed: canGenerate } = useCan("salary-rates:assign");
   const generatedAt = isPlaceholderData ? null : report?.generatedAt;
@@ -113,7 +124,10 @@ export default function Payroll() {
           type="button"
           className="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-4 py-2"
           aria-expanded={openId === row.employeeId}
-          onClick={() => setOpenId(openId === row.employeeId ? null : row.employeeId)}
+          onClick={() => {
+            setOpened(row);
+            setOpenId(openId === row.employeeId ? null : row.employeeId);
+          }}
         >
           {openId === row.employeeId ? "Hide days" : "View days"}
         </button>
@@ -147,6 +161,7 @@ export default function Payroll() {
                 onChange={(e) => {
                   setPeriodId(e.target.value);
                   setOpenId(null);
+                  table.setPage(1);
                 }}
                 className={inputClass}
                 style={{ paddingRight: "2.5rem" }}
@@ -192,15 +207,14 @@ export default function Payroll() {
             . Shown to HR only.
           </p>
           <DataTable
-            columns={tableColumns}
-            data={rows}
+            columns={serverColumns(tableColumns.map((column) => (column.key === "index" ? { ...column, sortable: false } : column)))}
+            {...tableProps}
             getRowId={(row) => row.employeeId}
             isLoading={isLoading}
-            isRendering={isPlaceholderData}
+            isRendering={isRendering}
             error={error}
             pageSizeOptions={[7, 10, 25]}
-            initialPageSize={7}
-            emptyMessage="No employees to show for this period."
+            emptyMessage={table.search ? "No employees match your search." : "No employees to show for this period."}
           />
         </Card>
 

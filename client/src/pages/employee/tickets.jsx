@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
 import DataTable from "../../components/datatable/DataTable";
@@ -8,9 +8,13 @@ import Modal from "../../components/Modal";
 import PlusIcon from "../../components/PlusIcon";
 import { TICKET_DESCRIPTION_MAX, ticketStatusLabel } from "../../domain/ticket/Ticket";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const QUERY_KEY = ["employee-portal", "tickets"];
 
+const portal = new HttpEmployeePortalRepository();
+const ticketsPage = (params) => portal.getPage("tickets", params);
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
 const columns = [
@@ -40,8 +44,7 @@ export default function EmployeeTickets() {
   const [description, setDescription] = useState("");
   const [open, setOpen] = useState(false);
 
-  const tickets = useQuery({ queryKey: QUERY_KEY, queryFn: employeePortal.getTickets });
-  const sent = tickets.data ?? [];
+  const { table, tableProps } = useTablePage(QUERY_KEY, ticketsPage);
 
   const submitTicket = useMutation({
     mutationFn: employeePortal.submitTicket,
@@ -83,13 +86,10 @@ export default function EmployeeTickets() {
           {/* Read-only: only HR changes a ticket once it is sent. */}
           <div className="attendance-table-wrap">
             <DataTable
-              columns={columns}
-              data={sent}
+              columns={serverColumns(columns)}
+              {...tableProps}
               getRowId={(ticket) => ticket._id}
-              isLoading={tickets.isLoading}
-              isFetching={tickets.isFetching}
-              error={tickets.error}
-              emptyMessage={sent.length === 0 ? "You have not sent any tickets yet." : "No tickets match your search."}
+              emptyMessage={table.search ? "No tickets match your search." : "You have not sent any tickets yet."}
             />
           </div>
         </section>

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
 import DetailDrawer from "../../components/employee/DetailDrawer";
@@ -10,6 +10,8 @@ import { overtimeColumns, overtimeDetails, overtimeHistory, rangeText, statusBad
 import { dayOf } from "../../components/employee/LeaveCalendar";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const LEAVE_KEY = ["employee-portal", "team-leave-requests"];
 const OVERTIME_KEY = ["employee-portal", "team-overtime-requests"];
@@ -18,8 +20,9 @@ const messageOf = (error) => error?.response?.data?.message ?? "Something went w
 
 const datesOf = (leave) => (leave.startDate === leave.endDate ? leave.startDate : `${leave.startDate} to ${leave.endDate}`);
 
-/** Waiting requests first. */
-const pendingFirst = (status) => (a, b) => Number(status(b) === "pending") - Number(status(a) === "pending");
+const portal = new HttpEmployeePortalRepository();
+const leavePage = (params) => portal.getPage("team/leave-requests", params);
+const overtimePage = (params) => portal.getPage("team/overtime-requests", params);
 
 /**
  * A manager's direct reports' leave and overtime. Requests can be read, approved or declined; nothing an
@@ -34,13 +37,12 @@ export default function EmployeeLeaveApproval() {
   const closeDetail = useCallback(() => setDetail(null), []);
   const isManager = Boolean(me?.isManager);
 
-  const leave = useQuery({ queryKey: LEAVE_KEY, queryFn: employeePortal.getTeamLeaveRequests, enabled: isManager });
-  const overtime = useQuery({ queryKey: OVERTIME_KEY, queryFn: employeePortal.getTeamOvertimeRequests, enabled: isManager });
+  const leave = useTablePage(LEAVE_KEY, leavePage, { enabled: isManager });
+  const overtime = useTablePage(OVERTIME_KEY, overtimePage, { enabled: isManager });
 
-  const leaves = (leave.data ?? [])
-    .map((r) => ({ ...r, startDate: dayOf(r.startDate), endDate: dayOf(r.endDate) }))
-    .sort(pendingFirst((r) => r.status));
-  const extras = [...(overtime.data ?? [])].sort(pendingFirst((r) => r.isApproved.toLowerCase()));
+  // The server sends waiting requests first.
+  const leaves = leave.rows.map((r) => ({ ...r, startDate: dayOf(r.startDate), endDate: dayOf(r.endDate) }));
+  const extras = overtime.rows;
 
   const decided = (message, queryKey) => () => {
     enqueueSnackbar(message, { variant: "success" });
@@ -131,12 +133,11 @@ export default function EmployeeLeaveApproval() {
             </h2>
             <div className="attendance-table-wrap">
               <DataTable
-                columns={leaveColumns}
+                columns={serverColumns(leaveColumns)}
+                {...leave.tableProps}
                 data={leaves}
                 getRowId={(r) => r._id}
-                isLoading={leave.isLoading}
-                error={leave.error}
-                emptyMessage={leaves.length === 0 ? "Your team has not filed any leave." : "No requests match your search."}
+                emptyMessage={leave.table.search ? "No requests match your search." : "Your team has not filed any leave."}
               />
             </div>
           </section>
@@ -147,12 +148,10 @@ export default function EmployeeLeaveApproval() {
             </h2>
             <div className="attendance-table-wrap">
               <DataTable
-                columns={teamOvertimeColumns}
-                data={extras}
+                columns={serverColumns(teamOvertimeColumns)}
+                {...overtime.tableProps}
                 getRowId={(r) => r._id}
-                isLoading={overtime.isLoading}
-                error={overtime.error}
-                emptyMessage={extras.length === 0 ? "Your team has not asked for any overtime." : "No requests match your search."}
+                emptyMessage={overtime.table.search ? "No requests match your search." : "Your team has not asked for any overtime."}
               />
             </div>
           </section>

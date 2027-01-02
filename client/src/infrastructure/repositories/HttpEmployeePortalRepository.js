@@ -4,6 +4,7 @@ import { employeeTokenStorage } from "../storage/employeeTokenStorage";
 import { InvalidCredentialsError } from "../../domain/errors";
 import { Notification } from "../../domain/notification/Notification";
 import { attachSession } from "../http/session";
+import { getTablePage } from "../http/getTablePage";
 
 const client = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 // For signing in, renewing and signing out: no interceptors.
@@ -28,6 +29,11 @@ export const getEmployeeSocketTicket = async () => (await client.get("/employee-
 
 /** Sign-in and the signed-in employee's own details. */
 export class HttpEmployeePortalRepository {
+  /** One page of a portal list, e.g. "tickets", for a table: { items, total }. */
+  getPage(list, params, options) {
+    return getTablePage(client, `/employee-portal/${list}`, params, options);
+  }
+
   async login({ email, password }) {
     try {
       const { data } = await publicClient.post("/employee-auth/login", { email, password });

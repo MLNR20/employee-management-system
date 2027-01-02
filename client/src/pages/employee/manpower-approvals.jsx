@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import PortalLayout from "../../components/employee/PortalLayout";
 import DetailDrawer from "../../components/employee/DetailDrawer";
@@ -8,9 +8,13 @@ import RequisitionReviewModal from "../../components/manpower/RequisitionReviewM
 import { requisitionColumns, requisitionDetails } from "../../components/manpower/manpowerView";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const KEY = ["employee-portal", "manpower-approvals"];
 
+const portal = new HttpEmployeePortalRepository();
+const approvalsPage = (params) => portal.getPage("manpower-approvals", params);
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
 /** The requisitions waiting for HR or upper management, and those this employee has decided. */
@@ -23,9 +27,8 @@ export default function EmployeeManpowerApprovals() {
   const closeDetail = useCallback(() => setDetailId(null), []);
   const isApprover = Boolean(me?.isManpowerApprover);
 
-  const approvals = useQuery({ queryKey: KEY, queryFn: employeePortal.getManpowerApprovals, enabled: isApprover });
-  // Waiting ones first.
-  const rows = [...(approvals.data ?? [])].sort((a, b) => Number(b.canDecide) - Number(a.canDecide));
+  // The server sends waiting ones first.
+  const { table, tableProps, rows } = useTablePage(KEY, approvalsPage, { enabled: isApprover });
 
   const decide = useMutation({
     mutationFn: ({ id, decision, notes }) => employeePortal.decideManpowerRequisition(id, decision, notes),
@@ -76,12 +79,10 @@ export default function EmployeeManpowerApprovals() {
         ) : (
           <div className="attendance-table-wrap">
             <DataTable
-              columns={columns}
-              data={rows}
+              columns={serverColumns(columns)}
+              {...tableProps}
               getRowId={(r) => r._id}
-              isLoading={approvals.isLoading}
-              error={approvals.error}
-              emptyMessage={rows.length === 0 ? "No requisitions are waiting for you." : "No requisitions match your search."}
+              emptyMessage={table.search ? "No requisitions match your search." : "No requisitions are waiting for you."}
             />
           </div>
         )}

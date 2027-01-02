@@ -11,12 +11,17 @@ import { overtimeColumns, overtimeDetails, overtimeHistory, rangeText, statusBad
 import { dayOf } from "../../components/employee/LeaveCalendar";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 import { employeePortal } from "../../container";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { HttpEmployeePortalRepository } from "../../infrastructure/repositories/HttpEmployeePortalRepository";
 
 const LEAVE_KEY = ["employee-portal", "leave-requests"];
 const OVERTIME_KEY = ["employee-portal", "overtime-requests"];
 
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
 
+const portal = new HttpEmployeePortalRepository();
+const leavePage = (params) => portal.getPage("leave-requests", params);
+const overtimePage = (params) => portal.getPage("overtime-requests", params);
 const datesOf = (leave) => (leave.startDate === leave.endDate ? leave.startDate : `${leave.startDate} to ${leave.endDate}`);
 
 /** The employee's own leave and overtime requests, newest first, with a side panel for the details. */
@@ -29,12 +34,11 @@ export default function EmployeeLeaveRequests() {
   const closeDetail = useCallback(() => setDetail(null), []);
 
   const types = useQuery({ queryKey: ["employee-portal", "leave-types"], queryFn: employeePortal.getLeaveTypes });
-  const requests = useQuery({ queryKey: LEAVE_KEY, queryFn: employeePortal.getLeaveRequests });
-  const overtime = useQuery({ queryKey: OVERTIME_KEY, queryFn: employeePortal.getOvertimeRequests });
+  const requests = useTablePage(LEAVE_KEY, leavePage);
+  const overtime = useTablePage(OVERTIME_KEY, overtimePage);
 
-  const leaves = (requests.data ?? [])
-    .map((r) => ({ ...r, startDate: dayOf(r.startDate), endDate: dayOf(r.endDate) }))
-    .sort((a, b) => b.startDate.localeCompare(a.startDate));
+  // The server sends them newest first.
+  const leaves = requests.rows.map((r) => ({ ...r, startDate: dayOf(r.startDate), endDate: dayOf(r.endDate) }));
   const typeName = (id) => (types.data ?? []).find((t) => t._id === id)?.name ?? "Leave";
 
   const fail = (error) => enqueueSnackbar(messageOf(error), { variant: "error" });
@@ -117,7 +121,7 @@ export default function EmployeeLeaveRequests() {
   ];
 
   const leave = detail?.kind === "leave" && leaves.find((r) => r._id === detail.id);
-  const extra = detail?.kind === "overtime" && (overtime.data ?? []).find((r) => r._id === detail.id);
+  const extra = detail?.kind === "overtime" && overtime.rows.find((r) => r._id === detail.id);
 
   return (
     <PortalLayout>
@@ -136,12 +140,11 @@ export default function EmployeeLeaveRequests() {
           </div>
           <div className="attendance-table-wrap">
             <DataTable
-              columns={leaveColumns}
+              columns={serverColumns(leaveColumns)}
+              {...requests.tableProps}
               data={leaves}
               getRowId={(r) => r._id}
-              isLoading={requests.isLoading}
-              error={requests.error}
-              emptyMessage={leaves.length === 0 ? "You have not filed any leave yet." : "No requests match your search."}
+              emptyMessage={requests.table.search ? "No requests match your search." : "You have not filed any leave yet."}
             />
           </div>
         </section>
@@ -157,12 +160,10 @@ export default function EmployeeLeaveRequests() {
           </div>
           <div className="attendance-table-wrap">
             <DataTable
-              columns={myOvertimeColumns}
-              data={overtime.data ?? []}
+              columns={serverColumns(myOvertimeColumns)}
+              {...overtime.tableProps}
               getRowId={(r) => r._id}
-              isLoading={overtime.isLoading}
-              error={overtime.error}
-              emptyMessage={(overtime.data ?? []).length === 0 ? "You have not asked for any overtime yet." : "No requests match your search."}
+              emptyMessage={overtime.table.search ? "No requests match your search." : "You have not asked for any overtime yet."}
             />
           </div>
         </section>

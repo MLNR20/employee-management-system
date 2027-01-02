@@ -1,24 +1,16 @@
 import PageLayout from "../../components/PageLayout";
 import DataTable from "../../components/datatable/DataTable";
-import { useBorrowingLedger, useEmployees, useInventory } from "../../hooks/useEntities";
-import { Badge, nameOf } from "../../resources/shared";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { ledgerPage } from "../../infrastructure/repositories/tablePages";
+import { Badge } from "../../resources/shared";
 
 const tones = { Returned: "bg-green-100 text-green-700", "Still out": "bg-yellow-100 text-yellow-700" };
 const when = (value) => (value ? new Date(value).toLocaleString() : "—");
 
 /** The inventory ledger: every time an item was borrowed, by whom, and when it came back. */
 export default function InventoryLedger() {
-  const { data: borrowings = [], isLoading, error } = useBorrowingLedger();
-  const { data: items = [], isLoading: loadingItems } = useInventory();
-  const { data: employees = [], isLoading: loadingEmployees } = useEmployees();
-
-  const rows = borrowings.map((borrowing) => ({
-    ...borrowing,
-    item: nameOf(items, borrowing.itemId, (item) => item.name),
-    serialNumber: nameOf(items, borrowing.itemId, (item) => item.serialNumber),
-    employee: nameOf(employees, borrowing.employeeId, (employee) => employee.fullName),
-    status: borrowing.returnedAt ? "Returned" : "Still out",
-  }));
+  // Under the "inventory" key, so changing an item refreshes it.
+  const { table, tableProps } = useTablePage(["inventory", "borrowings"], ledgerPage);
 
   const columns = [
     { key: "item", header: "Item" },
@@ -37,11 +29,9 @@ export default function InventoryLedger() {
   return (
     <PageLayout title="Inventory Ledger">
       <DataTable
-        columns={columns}
-        data={rows}
-        isLoading={isLoading || loadingItems || loadingEmployees}
-        error={error}
-        emptyMessage="Nothing has been borrowed yet."
+        columns={serverColumns(columns)}
+        {...tableProps}
+        emptyMessage={table.search ? "No borrowings match your search." : "Nothing has been borrowed yet."}
       />
     </PageLayout>
   );

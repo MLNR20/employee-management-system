@@ -1,4 +1,6 @@
 import express from "express";
+import { pageable } from "../listPage.js";
+import { requisitionColumns } from "../listColumns.js";
 
 export const requisitionDto = ({ id, steps, history, ...form }) => ({
   _id: id,
@@ -23,7 +25,7 @@ export const createManpowerRequisitionRouter = ({ manpowerRequisitionUseCases, r
   const router = express.Router();
   router.use(requireAuth);
 
-  router.get("/", async (req, res) => {
+  router.get("/", pageable(requisitionColumns), async (req, res) => {
     res.status(200).json(requisitionList(await manpowerRequisitionUseCases.listAll()));
   });
 

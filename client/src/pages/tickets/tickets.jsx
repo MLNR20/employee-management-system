@@ -3,7 +3,9 @@ import { useSnackbar } from "notistack";
 import PageLayout from "../../components/PageLayout";
 import DataTable from "../../components/datatable/DataTable";
 import TicketStatusBadge from "../../components/TicketStatusBadge";
-import { useAccess, useTickets, useUpdateTicketStatus } from "../../hooks/useEntities";
+import { useAccess, useUpdateTicketStatus } from "../../hooks/useEntities";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { ticketsPage } from "../../infrastructure/repositories/tablePages";
 import { TicketStatus, ticketStatusLabel } from "../../domain/ticket/Ticket";
 
 const messageOf = (error) => error?.response?.data?.message ?? "Something went wrong. Please try again.";
@@ -97,7 +99,7 @@ function ReviewTicket({ ticket, canEdit, onClose }) {
 
 /** HR's queue of the tickets employees have sent: search and sort them, and review one to move it along. */
 export default function HrTickets() {
-  const { data: tickets = [], isLoading, isFetching, error } = useTickets();
+  const { table, tableProps } = useTablePage(["tickets"], ticketsPage);
   const { can } = useAccess();
   const [reviewing, setReviewing] = useState(null);
   // Stable, so the dialog's key listener is not replaced on every render.
@@ -135,12 +137,9 @@ export default function HrTickets() {
   return (
     <PageLayout title="HR Tickets">
       <DataTable
-        columns={columns}
-        data={tickets}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        error={error}
-        emptyMessage={tickets.length === 0 ? "No tickets have been submitted." : "No tickets match your search."}
+        columns={serverColumns(columns)}
+        {...tableProps}
+        emptyMessage={table.search ? "No tickets match your search." : "No tickets have been submitted."}
       />
       {reviewing && <ReviewTicket ticket={reviewing} canEdit={can("tickets:edit")} onClose={close} />}
     </PageLayout>

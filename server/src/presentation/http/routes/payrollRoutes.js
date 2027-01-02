@@ -1,5 +1,7 @@
 import express from "express";
 import { createCrudRouter, toDto } from "./crudRouter.js";
+import { pageable } from "../listPage.js";
+import { payrollColumns } from "../listColumns.js";
 
 /**
  * Payroll: HR only, behind "salary-rates:view" like the hourly rates it is built from.
@@ -13,7 +15,7 @@ export const createPayrollRouter = ({ payrollUseCases, payrollGenerationService,
   const router = express.Router();
   router.use(requireAuth);
 
-  router.get("/", requirePermission("salary-rates:view"), async (req, res) => {
+  router.get("/", requirePermission("salary-rates:view"), pageable(payrollColumns), async (req, res) => {
     const period = { from: req.query.from, to: req.query.to };
     const report = payrollGenerationService
       ? await payrollGenerationService.view(period)

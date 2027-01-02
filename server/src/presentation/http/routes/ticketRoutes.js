@@ -1,5 +1,7 @@
 import express from "express";
 import { toDto } from "./crudRouter.js";
+import { pageable } from "../listPage.js";
+import { ticketColumns } from "../listColumns.js";
 
 /**
  * Tickets as HR sees them. They are sent by employees through the employee portal, so here they can
@@ -9,7 +11,7 @@ export const createTicketRouter = ({ ticketUseCases, requireAuth }) => {
   const router = express.Router();
   router.use(requireAuth);
 
-  router.get("/", async (req, res) => {
+  router.get("/", pageable(ticketColumns), async (req, res) => {
     const tickets = await ticketUseCases.listTickets();
     res.status(200).json({ count: tickets.length, data: tickets.map(toDto) });
   });

@@ -3,14 +3,15 @@ import PageLayout from "../../components/PageLayout";
 import DataTable from "../../components/datatable/DataTable";
 import DetailDrawer from "../../components/employee/DetailDrawer";
 import { requisitionColumns, requisitionDetails } from "../../components/manpower/manpowerView";
-import { useManpowerRequisitions } from "../../hooks/useEntities";
+import { serverColumns, useTablePage } from "../../hooks/useTablePage";
+import { requisitionsPage } from "../../infrastructure/repositories/tablePages";
 
 /**
  * Every manpower requisition, for administrators. Read only: managers send them and HR and upper
  * management decide them in the employee portal.
  */
 export default function ManpowerRequisitions() {
-  const { data: rows = [], isLoading, isFetching, error } = useManpowerRequisitions();
+  const { table, tableProps, rows } = useTablePage(["manpower-requisitions"], requisitionsPage);
   const [detailId, setDetailId] = useState(null);
   const close = useCallback(() => setDetailId(null), []);
   const shown = rows.find((r) => r._id === detailId);
@@ -40,13 +41,10 @@ export default function ManpowerRequisitions() {
   return (
     <PageLayout title="Manpower Requisitions">
       <DataTable
-        columns={columns}
-        data={rows}
+        columns={serverColumns(columns)}
+        {...tableProps}
         getRowId={(r) => r._id}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        error={error}
-        emptyMessage={rows.length === 0 ? "No requisitions have been submitted." : "No requisitions match your search."}
+        emptyMessage={table.search ? "No requisitions match your search." : "No requisitions have been submitted."}
       />
       {shown && (
         <DetailDrawer

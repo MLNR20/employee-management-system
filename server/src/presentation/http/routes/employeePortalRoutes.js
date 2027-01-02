@@ -3,6 +3,8 @@ import { toDto } from "./crudRouter.js";
 import { employeeAccessCookie, employeeRefreshCookie as cookie } from "../refreshCookie.js";
 import { requisitionList, requisitionDto } from "./manpowerRoutes.js";
 import { InvalidTokenError } from "../../../domain/errors.js";
+import { pageable } from "../listPage.js";
+import * as columns from "../listColumns.js";
 
 /** Signing in to the portal, renewing the session and ending it. */
 export const createEmployeeAuthRouter = ({ employeeAuthUseCases }) => {
@@ -128,8 +130,16 @@ export const createEmployeePortalRouter = ({
     });
   }
 
-  router.get("/leave-requests", async (req, res) => {
-    res.status(200).json(list(await leaveRequestUseCases.listForEmployeeWithDecisions(req.user.id)));
+  const myLeave = pageable(columns.myLeaveColumns, { order: columns.newestLeaveFirst });
+  router.get("/leave-requests", myLeave, async (req, res) => {
+    let requests = await leaveRequestUseCases.listForEmployeeWithDecisions(req.user.id);
+    // A page is searched and sorted by the type's name, so it needs the name.
+    if (req.query.page !== undefined) {
+      const types = await leaveTypeUseCases.listLeaveTypes();
+      const names = new Map(types.map((type) => [String(type.id), type.name]));
+      requests = requests.map((request) => ({ ...request, leaveTypeName: names.get(String(request.leaveTypeId)) ?? "Leave" }));
+    }
+    res.status(200).json(list(requests));
   });
 
   router.post("/leave-requests", async (req, res) => {
@@ -158,7 +168,8 @@ export const createEmployeePortalRouter = ({
     });
     res.status(200).json(toDto(request));
   };
-  router.get("/team/leave-requests", async (req, res) => {
+  const teamLeave = pageable(columns.teamLeaveColumns, { order: columns.pendingLeaveFirst });
+  router.get("/team/leave-requests", teamLeave, async (req, res) => {
     res.status(200).json(list(await leaveRequestUseCases.listForManager(req.user.id)));
   });
   router.post("/team/leave-requests/:id/approve", managerDecision("approveLeave"));
@@ -180,7 +191,7 @@ export const createEmployeePortalRouter = ({
       description,
     });
 
-    router.get("/overtime-requests", async (req, res) => {
+    router.get("/overtime-requests", pageable(columns.overtimeColumns), async (req, res) => {
       res.status(200).json(overtimeList(await overtimeRequestUseCases.listForEmployee(req.user.id)));
     });
     router.get("/overtime-requests/:id", async (req, res) => {
@@ -198,7 +209,8 @@ export const createEmployeePortalRouter = ({
       res.status(204).end();
     });
 
-    router.get("/team/overtime-requests", async (req, res) => {
+    const teamOvertime = pageable(columns.teamOvertimeColumns, { order: columns.pendingOvertimeFirst });
+    router.get("/team/overtime-requests", teamOvertime, async (req, res) => {
       res.status(200).json(overtimeList(await overtimeRequestUseCases.listForManager(req.user.id)));
     });
     const overtimeDecision = (action) => async (req, res) => {
@@ -214,7 +226,7 @@ export const createEmployeePortalRouter = ({
   if (manpowerRequisitionUseCases) {
     const written = ({ jobTitle, description } = {}) => ({ jobTitle, description });
 
-    router.get("/manpower-requisitions", async (req, res) => {
+    router.get("/manpower-requisitions", pageable(columns.requisitionColumns), async (req, res) => {
       res.status(200).json(requisitionList(await manpowerRequisitionUseCases.listForRequester(req.user.id)));
     });
     router.post("/manpower-requisitions", async (req, res) => {
@@ -225,7 +237,8 @@ export const createEmployeePortalRouter = ({
       res.status(200).json(requisitionDto(form));
     });
 
-    router.get("/manpower-approvals", async (req, res) => {
+    const approvalPage = pageable(columns.requisitionColumns, { order: columns.decidableFirst });
+    router.get("/manpower-approvals", approvalPage, async (req, res) => {
       res.status(200).json(requisitionList(await manpowerRequisitionUseCases.listForApprover(req.user.id)));
     });
     const requisitionDecision = (action) => async (req, res) => {
@@ -286,7 +299,7 @@ export const createEmployeePortalRouter = ({
         overbreak: record.overbreak,
       };
 
-    router.get("/attendance", async (req, res) => {
+    router.get("/attendance", pageable(columns.attendanceColumns, { listKey: "recent" }), async (req, res) => {
       const { today, recent } = await attendanceUseCases.myAttendance(req.user.id);
       res.status(200).json({ today: attendanceDto(today), recent: recent.map(attendanceDto) });
     });
@@ -312,7 +325,7 @@ export const createEmployeePortalRouter = ({
       dateUpdated,
     });
 
-    router.get("/tickets", async (req, res) => {
+    router.get("/tickets", pageable(columns.myTicketColumns), async (req, res) => {
       const tickets = await ticketUseCases.listForEmployee(req.user.id);
       res.status(200).json({ count: tickets.length, data: tickets.map(ticketDto) });
     });
