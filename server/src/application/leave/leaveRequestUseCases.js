@@ -15,6 +15,9 @@ import { createPaidLeaveRecords } from "./paidLeaveRecords.js";
  * approves or rejects it exactly once, and each decision is recorded as a
  * LeaveApproval naming who made it. Only approval touches the leave balance.
  *
+ * Only an active employee's leave can be approved. A deactivated employee's requests are kept, but left out of
+ * the lists of requests to act on; their own history (listForEmployee) still has them.
+ *
  * @param {Object} deps
  * @param {import("../../domain/interfaces/LeaveRequestRepository").LeaveRequestRepository} deps.leaveRequestRepository
  * @param {import("../../domain/interfaces/LeaveApprovalRepository").LeaveApprovalRepository} deps.leaveApprovalRepository
@@ -75,6 +78,16 @@ export const createLeaveRequestUseCases = ({
     if (!request) throw new NotFoundError("Leave request not found");
     return request;
   };
+
+  const assertActive = async (employeeId) => {
+    const employee = await employeeRepository.findById(employeeId);
+    if (!employee || employee.isActive === false) {
+      throw new InvalidStateError("Only an active employee's leave can be approved");
+    }
+  };
+
+  const deactivatedIds = async () =>
+    (await employeeRepository.findAll()).filter((employee) => employee.isActive === false).map((employee) => employee.id);
 
   const assertPending = (request, action) => {
     if (request.status !== LeaveStatus.PENDING) {
@@ -149,11 +162,16 @@ export const createLeaveRequestUseCases = ({
   };
 
   return {
-    listLeaveRequests: () => leaveRequestRepository.findAll(),
+    async listLeaveRequests() {
+      const [requests, deactivated] = await Promise.all([leaveRequestRepository.findAll(), deactivatedIds()]);
+      const hidden = new Set(deactivated);
+      return requests.filter((request) => !hidden.has(request.employeeId));
+    },
 
     async listLeaveRequestsPage(query) {
       const request = normalizePageQuery(query);
-      return toPage(await leaveRequestRepository.findPage(request), request);
+      const excludeEmployeeIds = await deactivatedIds();
+      return toPage(await leaveRequestRepository.findPage(request, { excludeEmployeeIds }), request);
     },
 
     getLeaveRequest: getOrThrow,
@@ -180,7 +198,7 @@ export const createLeaveRequestUseCases = ({
         leaveTypeRepository.findAll(),
       ]);
       const lists = await Promise.all(
-        reports.map(async (employee) =>
+        reports.filter((employee) => employee.isActive !== false).map(async (employee) =>
           (await leaveRequestRepository.findByEmployeeId(employee.id)).map((request) => ({
             ...request,
             employeeName: `${employee.first_name} ${employee.last_name}`.trim(),
@@ -201,6 +219,7 @@ export const createLeaveRequestUseCases = ({
 
       const employee = await employeeRepository.findById(input.employeeId);
       if (!employee) throw new ValidationError("That employee does not exist");
+      if (employee.isActive === false) throw new ValidationError("A deactivated employee cannot file leave");
       const leaveType = await leaveTypeRepository.findById(input.leaveTypeId);
       if (!leaveType) throw new ValidationError("That leave type does not exist");
 
@@ -244,6 +263,7 @@ export const createLeaveRequestUseCases = ({
         const request = await getOrThrow(id); // as it is now that this has its turn
         await assertApprover(approverId, approverType, employeeId);
         assertPending(request, "approved");
+        await assertActive(employeeId);
         const note = cleanRemarks(remarks);
         await overlap.validate({
           employeeId,

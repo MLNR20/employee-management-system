@@ -27,7 +27,8 @@ import { statusColumn, dateColumn, Badge, nameOf, lookups } from "./shared";
 import { SkeletonBar } from "../components/Skeleton";
 import StatCard from "../components/StatCard";
 
-const employeeOption = { useList: useEmployees, value: (e) => e.id, label: (e) => e.fullName };
+// Only active employees can be picked.
+const employeeOption = { useList: useEmployees, value: (e) => e.id, label: (e) => e.fullName, offer: (e) => e.isActive !== false };
 const leaveTypeOption = {
   useList: useLeaveTypes,
   value: (t) => t.id,

@@ -44,7 +44,8 @@ export const createPayrollUseCases = ({
     ]);
 
     return buildPayroll({
-      employees,
+      // A deactivated employee is not on the payroll; what they are still owed is their final pay.
+      employees: employees.filter((employee) => employee.isActive !== false),
       attendance,
       rates,
       deductionRules: withTax(deductionRules, taxRows),

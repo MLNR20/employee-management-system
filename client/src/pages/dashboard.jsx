@@ -7,6 +7,8 @@ import PendingDecisions from "../components/dashboard/PendingDecisions";
 import { ComingUp, Holidays, Milestones, OnLeaveThisWeek } from "../components/dashboard/SidePanels";
 import { formatDay, localToday } from "../domain/dashboard/overview";
 import { useAccess, useDashboardOverview, useLeaveRequests } from "../hooks/useEntities";
+import { resourceAccess } from "../domain/role/access";
+import { holidayResource } from "../resources/holidays";
 
 /** "Rest day, showing Friday, Dec 11" when the figures are not today's. */
 function dayNote(today, overview) {
@@ -50,8 +52,14 @@ export default function Dashboard() {
             />
           </div>
           <div className="dash-column">
-            <ComingUp today={today} canEditTasks={can("employees:edit")} />
-            <Holidays holidays={overview?.holidays} today={today} loading={isLoading} error={error} />
+            <ComingUp today={today} />
+            <Holidays
+              holidays={overview?.holidays}
+              today={today}
+              loading={isLoading}
+              error={error}
+              canViewAll={can(resourceAccess(holidayResource).view)}
+            />
             {["anniversary", "birthday"].map((kind) => (
               <Milestones key={kind} kind={kind} milestones={overview?.milestones} loading={isLoading} error={error} />
             ))}

@@ -1,5 +1,6 @@
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
+import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
 import PlusIcon from "../../components/PlusIcon";
@@ -39,6 +40,7 @@ export default function View_Employees() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
+        <AdminBreadcrumbs items={[{ label: "Employees" }]} />
         <header className="dash-header page-header">
           <h1 className="dash-heading">Employees</h1>
         </header>

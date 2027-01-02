@@ -66,7 +66,7 @@ export default function EmployeeManpowerRequests() {
   const shown = rows.find((r) => r._id === detailId);
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Manpower Request" }]}>
       <section className="portal-panel" aria-labelledby="manpower-heading">
         <h2 id="manpower-heading" className="portal-panel-title">
           Manpower Requisitions

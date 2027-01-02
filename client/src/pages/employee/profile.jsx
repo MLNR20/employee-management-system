@@ -41,7 +41,7 @@ export default function EmployeeProfile() {
   };
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Profile" }]}>
       <ProfileCard
         person={me}
         isLoading={isLoading}

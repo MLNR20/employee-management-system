@@ -139,6 +139,8 @@ export default function ResourceListPage({ resource }) {
   return (
     <PageLayout
       title={resource.group?.title ?? title}
+      // A tabbed screen is titled after the group; the trail names the tab.
+      crumbs={[{ label: title }]}
       summary={Summary && <Summary />}
       above={resource.dateRangeFilter && <DateRangeFilter onApply={applyRange} />}
       actions={

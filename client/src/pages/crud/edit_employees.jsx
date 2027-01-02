@@ -1,5 +1,6 @@
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
+import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
 import { useState, useEffect, useRef } from "react";
 import {
   useEmployee,
@@ -186,7 +187,8 @@ export default function Edit_Employees() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="p-4 border-2 bg-white border-gray-200 border-solid rounded-lg mt-14">
+        <AdminBreadcrumbs items={[{ label: "Employees", to: "/employees" }, { label: "Edit Employee" }]} />
+        <div className="p-4 border-2 bg-white border-gray-200 border-solid rounded-lg">
           <div className="p-8 mb-4">
             <h1 className="font-bold text-2xl">Edit Employees</h1>
             <div className="overflow-auto mt-6 ">

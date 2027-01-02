@@ -3,6 +3,8 @@ import { Link, NavLink } from "react-router-dom";
 import icon from "../../pages/assets/icon.png";
 import SidebarIcon from "../SidebarIcon";
 import NotificationBell from "../NotificationBell";
+import Breadcrumbs from "../Breadcrumbs";
+import { useSidebarCollapse } from "../../hooks/useSidebarCollapse";
 import { usePortalNotifications } from "../../hooks/usePortalNotifications";
 import { useEmployeeAuth } from "../../context/EmployeeAuthContext";
 
@@ -23,16 +25,19 @@ const requisitionLink = { to: "/employee/manpower-requests", label: "Manpower Re
 const requisitionApprovalLink = { to: "/employee/manpower-approvals", label: "Manpower Approval", icon: "clipboardList" };
 
 /**
- * The frame of every employee page: top bar and the left sidebar. On phones and small tablets the
- * sidebar is hidden until the menu button opens it over the page. Signing out clears the session,
- * and EmployeeProtectedRoute then sends the employee to /employee/login.
+ * The frame of every employee page: top bar and the left sidebar. On a desktop the top bar's button
+ * collapses the sidebar to icons; on phones and small tablets it is hidden until the menu button opens
+ * it over the page. Signing out clears the session,
+ * and EmployeeProtectedRoute then sends the employee to /employee/login. `crumbs` is what follows Home
+ * in the breadcrumbs (see Breadcrumbs).
  */
-export default function PortalLayout({ children }) {
+export default function PortalLayout({ crumbs = [], children }) {
   const { employee: me, logout: signOut } = useEmployeeAuth();
   // Only the first of their given names, so "Mary Jane" is greeted as "Mary".
   const firstName = me?.first_name?.trim().split(/\s+/)[0] ?? "";
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const { collapsed, toggle } = useSidebarCollapse();
   // Managers keep every link an employee has, so they file their own leave as before.
   const extra = [
     ...(me?.isManager ? [managerLink, requisitionLink] : []),
@@ -58,6 +63,17 @@ export default function PortalLayout({ children }) {
             aria-expanded={menuOpen}
             aria-controls="portal-sidebar"
             onClick={() => setMenuOpen((open) => !open)}
+          >
+            <SidebarIcon name="menu" />
+          </button>
+          {/* Desktop only (index.css), like the administrator's: collapses the sidebar to icons. */}
+          <button
+            type="button"
+            className="portal-collapse-button"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-pressed={collapsed}
+            aria-controls="portal-sidebar"
+            onClick={toggle}
           >
             <SidebarIcon name="menu" />
           </button>
@@ -108,6 +124,7 @@ export default function PortalLayout({ children }) {
         </aside>
 
         <main className="portal-main" aria-label="Employee portal">
+          <Breadcrumbs items={[{ label: "Home", to: "/employee" }, ...crumbs]} />
           {children}
         </main>
       </div>

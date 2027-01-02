@@ -119,7 +119,7 @@ export default function EmployeeLeaveApproval() {
   const shownOvertime = detail?.kind === "overtime" && extras.find((r) => r._id === detail.id);
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Leave Approval" }]}>
       {!isManager ? (
         <section className="portal-panel">
           <h2 className="portal-panel-title">Leave Approval</h2>

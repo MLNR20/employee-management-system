@@ -464,6 +464,26 @@ code {
 .app-sidebar { width: 17rem; transition: width 0.2s ease, transform 0.15s ease; }
 .main-content { transition: margin-left 0.2s ease; }
 .sidebar-toggle { display: none; }
+/* The top bar's page search, between the name and the date. It gives way first on narrow screens. */
+.topbar-search { position: relative; flex: 1 1 0; min-width: 0; max-width: 24rem; margin: 0 0.75rem; }
+.topbar-search input { box-sizing: border-box; width: 100%; margin: 0; padding: 0.5rem 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; background: #f9fafb; font: inherit; font-size: 0.875rem; color: #111827; }
+.topbar-search-results { position: absolute; top: calc(100% + 0.25rem); left: 0; right: 0; min-width: 14rem; max-height: 70vh; overflow-y: auto; padding: 0.25rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.topbar-search-results ul { margin: 0; padding: 0; list-style: none; }
+.topbar-search-results a { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 500; color: #4b5563; }
+.topbar-search-results a:hover, .topbar-search-results a:focus { background: #f3f4f6; color: #111827; }
+.topbar-search-results svg { width: 1.25rem; height: 1.25rem; }
+.topbar-search-results p { margin: 0; padding: 0.5rem; font-size: 0.875rem; color: #6b7280; }
+/* On phones the avatar stands for the name, so the search fits on the one row. */
+@media (max-width: 639px) {
+  .topbar-user-name { display: none; }
+  .topbar-search { margin: 0 0.5rem; }
+  .topbar-search-results { position: fixed; top: 4.5rem; left: 0.75rem; right: 0.75rem; }
+}
+/* The sidebar's sections are dropdowns over their links. */
+.sidebar-group { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.sidebar-chevron svg { width: 1rem; height: 1rem; }
+.sidebar-group[aria-expanded="false"] .sidebar-chevron svg { transform: rotate(-90deg); }
+.sidebar-sublist { margin-top: 0.25rem; padding-left: 0.75rem; }
 
 @media (min-width: 640px) {
   .main-content { margin-left: 17rem; }
@@ -474,6 +494,8 @@ code {
   .sidebar-collapsed .sidebar-label,
   .sidebar-collapsed .sidebar-heading { display: none; }
   .sidebar-collapsed .sidebar-link { justify-content: center; }
+  /* Icons only: an open section is marked by a tint instead of an indent. */
+  .sidebar-collapsed .sidebar-sublist { padding-left: 0; border-radius: 0.5rem; background: #f9fafb; }
 }
 
 /* Employee portal: top bar, left sidebar, red welcome card and two columns. */
@@ -487,7 +509,7 @@ code {
 
 .portal-body { flex: 1; display: flex; min-height: 0; }
 /* The sidebar stays put under the top bar while the page scrolls; only its own links scroll if the window is short. */
-.portal-sidebar { position: sticky; top: var(--portal-topbar-h); align-self: flex-start; box-sizing: border-box; height: calc(100vh - var(--portal-topbar-h)); overflow-y: auto; width: 14rem; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem 0.75rem; background: #fff; border-right: 1px solid #e5e7eb; }
+.portal-sidebar { position: sticky; top: var(--portal-topbar-h); align-self: flex-start; box-sizing: border-box; height: calc(100vh - var(--portal-topbar-h)); overflow-y: auto; width: 17rem; transition: width 0.2s ease; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem 0.75rem; background: #fff; border-right: 1px solid #e5e7eb; }
 .portal-nav { list-style: none; margin: 0; padding: 0; }
 .portal-nav-heading { margin: 0 0 0.5rem; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9ca3af; }
 .portal-nav-link { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.5rem; border: 0; border-radius: 0.5rem; background: transparent; color: #6b7280; font-size: 1rem; font-weight: 500; text-decoration: none; cursor: pointer; }
@@ -514,6 +536,16 @@ code {
 .portal-empty { margin: 0; color: #6b7280; }
 
 .portal-menu-button, .portal-backdrop { display: none; }
+.portal-collapse-button { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin-right: 0.5rem; padding: 0; border: 0; border-radius: 0.5rem; background: transparent; color: #6b7280; cursor: pointer; }
+.portal-collapse-button:hover { background: #f3f4f6; }
+
+/* Collapsed to icons, at the same widths as the administrator's sidebar. */
+@media (min-width: 1024px) {
+  .sidebar-collapsed .portal-sidebar { width: 4.5rem; }
+  .sidebar-collapsed .portal-nav-label,
+  .sidebar-collapsed .portal-nav-heading { display: none; }
+  .sidebar-collapsed .portal-nav-link { justify-content: center; }
+}
 
 @media (max-width: 640px) {
   .portal-columns { grid-template-columns: 1fr; }
@@ -532,9 +564,10 @@ code {
 @media (max-width: 1023px) {
   .portal-topbar { padding: 0 1rem; }
   .portal-brand-name { display: none; }
+  .portal-collapse-button { display: none; }
   .portal-menu-button { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin-right: 0.5rem; padding: 0; border: 0; border-radius: 0.5rem; background: transparent; color: #374151; cursor: pointer; }
   .portal-menu-button:hover { background: #f3f4f6; }
-  .portal-sidebar { position: fixed; top: var(--portal-topbar-h); bottom: 0; left: 0; z-index: 40; align-self: stretch; height: auto; width: min(16rem, 80vw); overscroll-behavior: contain; visibility: hidden; transform: translateX(-100%); transition: transform 0.2s ease, visibility 0.2s; }
+  .portal-sidebar { position: fixed; top: var(--portal-topbar-h); bottom: 0; left: 0; z-index: 40; align-self: stretch; height: auto; width: min(17rem, 80vw); overscroll-behavior: contain; visibility: hidden; transform: translateX(-100%); transition: transform 0.2s ease, visibility 0.2s; }
   .portal-sidebar-open { visibility: visible; transform: none; box-shadow: 8px 0 24px rgba(0, 0, 0, 0.15); }
   .portal-backdrop { display: block; position: fixed; top: var(--portal-topbar-h); right: 0; bottom: 0; left: 0; z-index: 35; background: rgba(17, 24, 39, 0.5); }
 }
@@ -748,6 +781,17 @@ code {
 .page-header { margin-top: 4.5rem; color: #111827; }
 .page-header .dash-heading { margin-bottom: 0; }
 
+/* Breadcrumbs: over every signed-in page. On the administrator's pages they also clear the navbar. */
+.breadcrumbs { margin-bottom: 1rem; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.25rem; color: #6b7280; }
+.breadcrumbs li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.breadcrumbs svg { width: 0.875rem; height: 0.875rem; color: #9ca3af; }
+.breadcrumbs button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.breadcrumbs a:hover, .breadcrumbs button:hover { color: #1d4ed8; text-decoration: underline; }
+.breadcrumbs [aria-current] { font-weight: 600; color: #111827; }
+.main-content > .breadcrumbs { margin-top: 3.5rem; }
+.breadcrumbs + .page-header { margin-top: 0; }
+
 .dash-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.625rem 1rem; border: 1px solid transparent; border-radius: 0.5rem; font: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; }
 .dash-button-dark { background: #111827; color: #fff; }
 .dash-button-dark:hover { background: #374151; }
@@ -842,12 +886,8 @@ code {
 .dash-panel { padding: 1rem; }
 .dash .dash-panel .dash-title { margin-bottom: 0.25rem; }
 .dash-items { display: flex; flex-direction: column; }
-.hr-task-open { margin-top: 0.75rem; align-self: flex-start; }
-.hr-task-list { margin: 0.75rem 0; }
-.hr-task-list .hr-task-text { flex: 1; }
-.hr-task-form { margin-top: 0.75rem; }
-.leave-form .hr-task-check { display: flex; align-items: center; gap: 0.5rem; }
-.leave-form .hr-task-check input { width: auto; }
+.dash-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.dash-panel-head .dash-link { margin-top: 0; }
 .dash-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
 .dash-item:last-child { border-bottom: 0; }
 .dash-item > div { min-width: 0; overflow-wrap: anywhere; }

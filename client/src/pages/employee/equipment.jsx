@@ -95,7 +95,7 @@ export default function EmployeeEquipment() {
   );
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Equipment" }]}>
       <section className="portal-panel" aria-labelledby="equipment-heading">
         <h1 id="equipment-heading" className="portal-panel-title">
           Borrow equipment

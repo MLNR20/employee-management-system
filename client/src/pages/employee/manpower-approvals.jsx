@@ -69,7 +69,7 @@ export default function EmployeeManpowerApprovals() {
   const reviewing = rows.find((r) => r._id === reviewingId && r.canDecide);
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Manpower Approval" }]}>
       <section className="portal-panel" aria-labelledby="manpower-approval-heading">
         <h2 id="manpower-approval-heading" className="portal-panel-title">
           Manpower Approval

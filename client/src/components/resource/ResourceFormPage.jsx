@@ -7,13 +7,14 @@ import ResourceForm from "./ResourceForm";
  * in the route it loads and updates, otherwise it creates.
  */
 export default function ResourceFormPage({ resource }) {
-  const { singular, basePath } = resource;
+  const { title, singular, basePath } = resource;
   const { id } = useParams();
   const navigate = useNavigate();
   const backToList = () => navigate(basePath);
+  const heading = `${id ? "Edit" : "Add"} ${singular}`;
 
   return (
-    <PageLayout title={`${id ? "Edit" : "Add"} ${singular}`}>
+    <PageLayout title={heading} crumbs={[{ label: title, to: basePath }, { label: heading }]}>
       <ResourceForm resource={resource} id={id} onDone={backToList} onCancel={backToList} />
     </PageLayout>
   );

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSidebarCollapse } from '../hooks/useSidebarCollapse';
 import SidebarIcon from './SidebarIcon';
 import NotificationBell from './NotificationBell';
+import PageSearch from './PageSearch';
 import { formatDay, localToday } from '../domain/dashboard/overview';
 
 // The date sits beside the bell. A page may pass its own `today` (the workplace's day) and a `note` under it.
@@ -18,7 +19,7 @@ const Navbars=({ today = localToday(), note }) =>{
   return (
 
     <nav className="bg-white border-b border-gray-200 px-4 py-4  fixed left-0 right-0 top-0 z-50">
-      <div className="flex flex-wrap justify-between items-center">
+      <div className="topbar-row flex justify-between items-center">
         <div className="flex justify-start items-center">
             {/* Desktop only (index.css): collapses the sidebar to icons. Phones use the drawer button below. */}
             <button
@@ -35,9 +36,10 @@ const Navbars=({ today = localToday(), note }) =>{
         
           <Link to="/" className="flex items-center justify-between mr-4">
             <img src={icon} className="mr-3 ml-3 h-10" alt="Gallium31 logo"/>
-            <span className="self-center text-xl font-semibold text-gray-700 whitespace-nowrap hidden  sm:hidden lg:block">Gallium31 Employee Management System</span>
+            <span className="self-center text-xl font-semibold text-gray-700 whitespace-nowrap hidden  sm:hidden lg:block">Gallium31</span>
           </Link>
         </div>
+        <PageSearch />
         <div className="flex items-center gap-3 lg:order-2">
             {/* Not on phones, where the bar has no room for it. */}
             <div className="hidden md:block text-right">
@@ -51,7 +53,7 @@ const Navbars=({ today = localToday(), note }) =>{
               <span aria-hidden="true" className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-800 text-white text-sm">
                 {(first_name.trim()[0] || "?").toUpperCase()}
               </span>
-              <span>{first_name + " " + last_name}</span>
+              <span className="topbar-user-name">{first_name + " " + last_name}</span>
             </Link>
         </div>
       </div>

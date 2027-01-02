@@ -11,7 +11,8 @@ import {
 } from "../hooks/useEntities";
 import { nameOf, lookups } from "./shared";
 
-const employeeOption = { useList: useEmployees, value: (e) => e.id, label: (e) => e.fullName };
+// Only active employees can be picked.
+const employeeOption = { useList: useEmployees, value: (e) => e.id, label: (e) => e.fullName, offer: (e) => e.isActive !== false };
 
 const money = (value) =>
   value === undefined || value === null

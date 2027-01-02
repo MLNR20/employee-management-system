@@ -93,6 +93,10 @@ export class MongoLeaveRequestRepository extends MongoRepository {
     super({ model: LeaveRequestModel, toEntity: toLeaveRequest, searchFields: ["reason", "status"] });
   }
 
+  async findPage(request, { excludeEmployeeIds = [] } = {}) {
+    return super.findPage(request, excludeEmployeeIds.length ? { employeeId: { $nin: excludeEmployeeIds } } : {});
+  }
+
   async findByEmployeeId(employeeId) {
     if (!isValid(employeeId)) return [];
     const docs = await LeaveRequestModel.find({ employeeId }).lean();

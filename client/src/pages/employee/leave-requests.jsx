@@ -124,7 +124,7 @@ export default function EmployeeLeaveRequests() {
   const extra = detail?.kind === "overtime" && overtime.rows.find((r) => r._id === detail.id);
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Leave", to: "/employee/leave" }, { label: "Leave Requests" }]}>
       <div className="portal-column">
         <section className="portal-panel" aria-labelledby="leave-requests-heading">
           <h2 id="leave-requests-heading" className="portal-panel-title">

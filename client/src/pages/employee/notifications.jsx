@@ -5,7 +5,7 @@ import { usePortalNotificationPage } from "../../hooks/usePortalNotifications";
 /** The signed-in employee's notifications in full, opened from the portal's bell. */
 export default function EmployeeNotifications() {
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Notifications" }]}>
       <div className="portal-column">
         <section className="portal-panel" aria-labelledby="notifications-heading">
           <h2 id="notifications-heading" className="portal-panel-title">

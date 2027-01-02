@@ -42,7 +42,7 @@ async function setup() {
   const chief = await hire("Cora", { departmentId: mgt.id });
 
   const submit = (by = boss) => requisitions.create(by.id, { jobTitle: "Developer", description: "Backfill" });
-  return { requisitions, sent, boss, ann, hr, chief, hire, hrDept, submit };
+  return { requisitions, sent, boss, ann, hr, chief, hire, hrDept, submit, employeeRepository };
 }
 
 test("only managers submit, and it starts unpublished and waiting for HR with a history entry", async () => {
@@ -64,6 +64,18 @@ test("only managers submit, and it starts unpublished and waiting for HR with a 
   assert.equal(form.history[0].approvedBy, "");
   assert.match(form.history[0].notes, /Created by Mia Lee/);
   assert.deepEqual(sent.map((m) => m.recipientEmployeeId), [hr.id]);
+});
+
+test("a deactivated employee can neither submit a requisition nor approve one", async () => {
+  const { requisitions, boss, hr, submit, employeeRepository } = await setup();
+  const form = await submit();
+
+  await employeeRepository.update(boss.id, { isActive: false });
+  await employeeRepository.update(hr.id, { isActive: false });
+
+  await assert.rejects(submit(boss), ValidationError);
+  await assert.rejects(requisitions.edit(form.id, boss.id, { jobTitle: "Lead", description: "Backfill" }), ValidationError);
+  await assert.rejects(requisitions.approve(form.id, hr.id), ValidationError);
 });
 
 test("HR approves first, then upper management, each recorded as a step and in the history", async () => {

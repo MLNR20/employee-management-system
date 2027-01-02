@@ -78,7 +78,7 @@ export default function EmployeeAttendance() {
   const actions = actionsFor(today);
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Attendance" }]}>
       <div className="portal-column">
         <section className="portal-panel" aria-labelledby="attendance-clock-heading">
           <h2 id="attendance-clock-heading" className="portal-panel-title">

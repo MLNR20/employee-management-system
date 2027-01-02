@@ -362,6 +362,13 @@ export class InMemoryLeaveRequestRepository extends InMemoryRepository {
     super((props) => new LeaveRequest(props), [], () => new Error("unreachable"));
   }
 
+  async findPage(request, { excludeEmployeeIds = [] } = {}) {
+    const all = await super.findPage({ ...request, page: 1, pageSize: Number.MAX_SAFE_INTEGER });
+    const kept = all.items.filter((item) => !excludeEmployeeIds.includes(item.employeeId));
+    const start = (request.page - 1) * request.pageSize;
+    return { items: kept.slice(start, start + request.pageSize), total: kept.length };
+  }
+
   async findByEmployeeId(employeeId) {
     return [...this.items.values()].filter((r) => r.employeeId === employeeId);
   }

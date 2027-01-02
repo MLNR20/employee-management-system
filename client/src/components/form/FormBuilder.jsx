@@ -184,7 +184,10 @@ function Field({ field, value, onChange, disabled }) {
 function SelectInput({ id, field, value, onChange, disabled }) {
   const { data: loaded = [] } = (field.optionsFrom?.useList ?? noList)();
   const options = field.optionsFrom
-    ? loaded.map((item) => ({ value: field.optionsFrom.value(item), label: field.optionsFrom.label(item) }))
+    ? loaded
+        // `offer` narrows what can be picked; the value already chosen always stays listed.
+        .filter((item) => (field.optionsFrom.offer?.(item) ?? true) || field.optionsFrom.value(item) === value)
+        .map((item) => ({ value: field.optionsFrom.value(item), label: field.optionsFrom.label(item) }))
     : field.options ?? [];
 
   return (

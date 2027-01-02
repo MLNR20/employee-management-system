@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useEmployees, useHrTasks } from "../../hooks/useEntities";
 import { LeaveStatus, dateOnly } from "../../domain/leave/Leave";
@@ -6,7 +5,6 @@ import { awayLabel, formatDay, formatRange, upcomingEvents, weekOf } from "../..
 import { nameOf } from "../../resources/shared";
 import SidebarIcon from "../SidebarIcon";
 import { ListSkeleton } from "../Skeleton";
-import HrTasksModal from "./HrTasksModal";
 
 const SHOWN = 6;
 
@@ -17,19 +15,29 @@ const eventLooks = {
   task: { icon: "clipboardList", tone: "blue" },
 };
 
-function Panel({ title, icon, children }) {
+function Panel({ title, icon, action, children }) {
   return (
     <section className="dash-card dash-panel">
-      <h2 className="dash-title">
-        <span className="dash-title-icon">
-          <SidebarIcon name={icon} />
-        </span>
-        {title}
-      </h2>
+      <div className="dash-panel-head">
+        <h2 className="dash-title">
+          <span className="dash-title-icon">
+            <SidebarIcon name={icon} />
+          </span>
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </section>
   );
 }
+
+/** The "View all" link beside a panel's heading. */
+const ViewAll = ({ to }) => (
+  <Link to={to} className="dash-link">
+    View all
+  </Link>
+);
 
 function Item({ icon, tone, title, detail }) {
   return (
@@ -45,13 +53,17 @@ function Item({ icon, tone, title, detail }) {
   );
 }
 
-export function ComingUp({ today, canEditTasks = false }) {
+/** The next dates to act on, HR's own tasks among them. Those are added and changed on the HR Tasks page. */
+export function ComingUp({ today }) {
   const { data: employees = [], isLoading } = useEmployees();
   const { data: tasks = [] } = useHrTasks();
-  const [managing, setManaging] = useState(false);
 
   return (
-    <Panel title="Coming up" icon="calendar">
+    <Panel
+      title="Coming up"
+      icon="calendar"
+      action={<ViewAll to="/hr-tasks" />}
+    >
       {isLoading ? (
         <ListSkeleton rows={3} label="Loading what is coming up" />
       ) : (
@@ -61,19 +73,15 @@ export function ComingUp({ today, canEditTasks = false }) {
           ))}
         </ul>
       )}
-      <button type="button" className="dash-button dash-button-light hr-task-open" onClick={() => setManaging(true)}>
-        {canEditTasks ? "Manage HR tasks" : "View HR tasks"}
-      </button>
-      {managing && <HrTasksModal canEdit={canEditTasks} onClose={() => setManaging(false)} />}
     </Panel>
   );
 }
 
-export function Holidays({ holidays = [], today, loading, error }) {
+export function Holidays({ holidays = [], today, loading, error, canViewAll = false }) {
   const long = { weekday: "long", month: "short", day: "numeric" };
 
   return (
-    <Panel title="Holidays" icon="calendar">
+    <Panel title="Holidays" icon="calendar" action={canViewAll && <ViewAll to="/holidays" />}>
       {loading ? (
         <ListSkeleton rows={3} label="Loading the holidays" />
       ) : error ? (
@@ -186,12 +194,9 @@ export function OnLeaveThisWeek({ requests, day, loading, error }) {
   }
 
   return (
-    <Panel title="On leave this week" icon="users">
+    <Panel title="On leave this week" icon="users" action={<ViewAll to="/leave-requests" />}>
       {body}
       {away.length > SHOWN && <p className="dash-muted">{away.length - SHOWN} more.</p>}
-      <Link to="/leave-requests" className="dash-link">
-        View leave requests <span aria-hidden="true">→</span>
-      </Link>
     </Panel>
   );
 }

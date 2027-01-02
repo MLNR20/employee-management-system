@@ -29,6 +29,16 @@ const clampDays = (value) => {
   return Number.isFinite(days) && days > 0 ? Math.min(days, MAX_DAYS) : DEFAULT_DAYS;
 };
 
+/** Approved leave in the range, without that of deactivated employees, who are not counted as absent. */
+const activeLeaves = async ({ employeeRepository, leaveRequestRepository }, from, to) => {
+  const [leaves, employees] = await Promise.all([
+    leaveRequestRepository.findApprovedBetween(from, to),
+    employeeRepository.findAll(),
+  ]);
+  const deactivated = new Set(employees.filter((employee) => employee.isActive === false).map((employee) => employee.id));
+  return leaves.filter((leave) => !deactivated.has(leave.employeeId));
+};
+
 /**
  * Figures for the dashboard. "Absent" means on approved leave (see domain/dashboard/attendance.js).
  *
@@ -105,7 +115,7 @@ export const createDashboardUseCases = ({
     const today = toDay(now());
     const [headcount, leaves] = await Promise.all([
       employeeRepository.summary(),
-      leaveRequestRepository.findApprovedBetween(today, today),
+      activeLeaves({ employeeRepository, leaveRequestRepository }, today, today),
     ]);
     const absent = absentOn(today, leaves).size;
     return {
@@ -124,7 +134,7 @@ export const createDashboardUseCases = ({
     const today = toDay(now());
     const [headcount, leaves] = await Promise.all([
       employeeRepository.summary(),
-      leaveRequestRepository.findApprovedBetween(rangeStart(today, range), today),
+      activeLeaves({ employeeRepository, leaveRequestRepository }, rangeStart(today, range), today),
     ]);
     return buildAttendance({ today, days: range, activeCount: headcount.active, leaves });
   },

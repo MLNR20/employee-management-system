@@ -71,7 +71,7 @@ export default function EmployeeTickets() {
   };
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "HR Tickets" }]}>
       <div className="portal-column">
         <section className="portal-panel" aria-labelledby="ticket-list-heading">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">

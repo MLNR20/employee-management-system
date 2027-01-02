@@ -1,5 +1,6 @@
 import Navbar_DS from "../components/navbar_ds";
 import SideBar from "../components/sidebar";
+import AdminBreadcrumbs from "../components/AdminBreadcrumbs";
 import HeadcountCards from "../components/HeadcountCards";
 import HeadcountCharts from "../components/HeadcountCharts";
 import { useAccess } from "../hooks/useEntities";
@@ -13,6 +14,7 @@ export default function Analytics() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
+        <AdminBreadcrumbs items={[{ label: "Analytics" }]} />
         <header className="dash-header page-header">
           <h1 className="dash-heading">Analytics</h1>
         </header>

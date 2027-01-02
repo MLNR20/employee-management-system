@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
+import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
 import Card from "../../components/Card";
 import StatCard from "../../components/StatCard";
 import DataTable from "../../components/datatable/DataTable";
@@ -140,7 +141,8 @@ export default function Payroll() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="stat-grid mt-14">
+        <AdminBreadcrumbs items={[{ label: "Payroll" }]} />
+        <div className="stat-grid">
           <StatCard label="Employees" value={report?.totals.employees ?? "-"} note="This period" loading={loadingTotals} icon="users" />
           <StatCard label="Hours worked" value={report ? money(report.totals.hoursWorked) : "-"} note="This period" loading={loadingTotals} icon="clock" tone="purple" />
           <StatCard label="Gross pay" value={report ? money(report.totals.grossPay) : "-"} note="This period" loading={loadingTotals} icon="banknotes" tone="orange" />

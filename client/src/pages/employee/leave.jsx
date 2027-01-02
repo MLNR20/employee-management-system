@@ -97,7 +97,7 @@ export default function EmployeeLeave() {
   const balanceList = balances.data ?? [];
 
   return (
-    <PortalLayout>
+    <PortalLayout crumbs={[{ label: "Leave" }]}>
       <section aria-labelledby="leave-available-heading" className="leave-available">
         <h2 id="leave-available-heading" className="portal-panel-title">
           Available leaves

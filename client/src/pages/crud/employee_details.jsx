@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
+import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
 import ProfileCard from "../../components/ProfileCard";
 import EmergencyContactsSection from "../../components/EmergencyContactsSection";
 import RehireTag from "../../components/RehireTag";
@@ -35,33 +36,32 @@ export default function EmployeeDetails() {
       <SideBar />
       <Navbar_DS />
       <div className="p-8 main-content">
-        <div className="mt-14">
-          <ProfileCard
-            person={employee}
-            isLoading={isLoading}
-            title="Employee details"
-            rows={employee ? details(employee) : []}
-            errorMessage="This employee could not be loaded."
-            footer={employee && <EmergencyContactsSection employeeId={employee.id} canEdit={can("employees:edit")} />}
-            actions={
-              <>
-                {employee && (
-                  <span className="profile-badge" style={employee.isActive ? undefined : { background: "#b91c1c" }}>
-                    {employee.isActive ? "Active" : "Inactive"}
-                  </span>
-                )}
-                <Link to="/employees" className="leave-cancel">
-                  Back
+        <AdminBreadcrumbs items={[{ label: "Employees", to: "/employees" }, { label: "Employee Details" }]} />
+        <ProfileCard
+          person={employee}
+          isLoading={isLoading}
+          title="Employee details"
+          rows={employee ? details(employee) : []}
+          errorMessage="This employee could not be loaded."
+          footer={employee && <EmergencyContactsSection employeeId={employee.id} canEdit={can("employees:edit")} />}
+          actions={
+            <>
+              {employee && (
+                <span className="profile-badge" style={employee.isActive ? undefined : { background: "#b91c1c" }}>
+                  {employee.isActive ? "Active" : "Inactive"}
+                </span>
+              )}
+              <Link to="/employees" className="leave-cancel">
+                Back
+              </Link>
+              {employee && can("employees:edit") && (
+                <Link to={`/employees/edit/${employee.id}`} className="leave-cancel">
+                  Edit
                 </Link>
-                {employee && can("employees:edit") && (
-                  <Link to={`/employees/edit/${employee.id}`} className="leave-cancel">
-                    Edit
-                  </Link>
-                )}
-              </>
-            }
-          />
-        </div>
+              )}
+            </>
+          }
+        />
       </div>
     </div>
   );

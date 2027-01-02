@@ -32,6 +32,7 @@ import ShiftPlanner from './pages/shifts/planner';
 import Offboarding from './pages/offboarding/offboarding';
 import Administrators from './pages/administrators/administrators';
 import Profile from './pages/account/profile';
+import Help from './pages/help/help';
 import { resourceAccess } from './domain/role/access';
 import ProtectedRoute from './components/protectedroute';
 import RequirePermission from './components/RequirePermission';
@@ -89,6 +90,7 @@ function App() {
             <Route path="/employees/:id" element={guard("employees-details", <EmployeeDetails />, "employees:view")} />
             <Route path="/administrators" element={guard("administrators", <Administrators />, "role-assignments:create")} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/help" element={guard("help", <Help />)} />
             <Route path="/notifications" element={guard("notifications", <Notifications />)} />
             <Route path="/employee/notifications" element={<EmployeeProtectedRoute><EmployeeNotifications /></EmployeeProtectedRoute>} />
 
