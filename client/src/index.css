@@ -499,7 +499,7 @@ code {
 }
 
 /* Employee portal: top bar, left sidebar, red welcome card and two columns. */
-.portal-shell { --portal-topbar-h: 4.5rem; min-height: 100vh; background: #f3f4f6; display: flex; flex-direction: column; }
+.portal-shell { --portal-topbar-h: 4.5rem; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
 .portal-topbar { position: sticky; top: 0; z-index: 30; box-sizing: border-box; height: var(--portal-topbar-h); display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem; background: #fff; border-bottom: 1px solid #e5e7eb; }
 .portal-brand { display: flex; align-items: center; }
 .portal-logo { height: 2.5rem; margin-right: 0.75rem; }
@@ -769,9 +769,9 @@ code {
   .card-stack-actions { order: 0; align-self: auto; margin-top: 0; }
 }
 
-/* The administrator's dashboard: a gray page, a heading, five figures, then the work in a wide column
+/* The administrator's dashboard: a white page, a heading, five figures, then the work in a wide column
    beside a narrow one of dates. */
-.dash { box-sizing: border-box; min-height: 100vh; padding: 6.5rem 2rem 2rem; background: #f3f4f6; color: #111827; }
+.dash { box-sizing: border-box; min-height: 100vh; padding: 6.5rem 2rem 2rem; background: #fff; color: #111827; }
 .dash p, .dash h1, .dash h2, .dash ul, .dash ol { margin: 0; padding: 0; }
 .dash ul, .dash ol { list-style: none; }
 

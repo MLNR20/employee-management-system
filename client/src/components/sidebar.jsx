@@ -127,13 +127,6 @@ const SideBar=()=> {
     </li>
   );
 
-  // The sidebar is on every signed-in page, so it sets their light gray backdrop on <body>
-  // (the login and landing pages never render it, so they keep their own backgrounds).
-  useEffect(() => {
-    document.body.classList.add("bg-gray-100");
-    return () => document.body.classList.remove("bg-gray-100");
-  }, []);
-
   useEffect(() => {
     initFlowbite();
     console.log("Flowbite dropdown reinitialized");
