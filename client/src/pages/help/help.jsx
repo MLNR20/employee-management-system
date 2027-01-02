@@ -92,19 +92,18 @@ export default function Help() {
   const shown = matches.slice(start, start + TOPICS_PER_PAGE);
 
   return (
-    <PageLayout crumbs={[{ label: "Help & Support" }]}>
+    <PageLayout title="Help & Support">
       <input
         type="search"
         aria-label="Search help"
         placeholder="Search help"
-        className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+        className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5 mb-4"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
           setPageNumber(0);
         }}
       />
-      <h1 className="font-bold text-2xl mt-6 mb-2">Help & Support</h1>
       {shown.map(({ title, body }) => (
         <details key={title} className="help-item">
           <summary className="font-semibold text-gray-900">

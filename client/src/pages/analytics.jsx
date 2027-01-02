@@ -1,6 +1,7 @@
 import Navbar_DS from "../components/navbar_ds";
 import SideBar from "../components/sidebar";
 import AdminBreadcrumbs from "../components/AdminBreadcrumbs";
+import PageHeader from "../components/PageHeader";
 import HeadcountCards from "../components/HeadcountCards";
 import HeadcountCharts from "../components/HeadcountCharts";
 import { useAccess } from "../hooks/useEntities";
@@ -15,9 +16,7 @@ export default function Analytics() {
       <Navbar_DS />
       <div className="p-8 main-content">
         <AdminBreadcrumbs items={[{ label: "Analytics" }]} />
-        <header className="dash-header page-header">
-          <h1 className="dash-heading">Analytics</h1>
-        </header>
+        <PageHeader title="Analytics" />
         <HeadcountCards />
         {/* Built from the employee records, so only for those who may see them. */}
         {can("employees:view") && <HeadcountCharts className="mt-4" />}

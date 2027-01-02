@@ -5,6 +5,7 @@ import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
 import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
 import Card from "../../components/Card";
+import PageHeader from "../../components/PageHeader";
 import StatCard from "../../components/StatCard";
 import DataTable from "../../components/datatable/DataTable";
 import { useCan, useGeneratePayroll, usePayrollPeriods } from "../../hooks/useEntities";
@@ -61,7 +62,7 @@ const GOVERNMENT_IDS = [
 ];
 
 /**
- * HR's payroll view, laid out like Employees Management: stat cards, then a searchable, sortable,
+ * HR's payroll view, laid out like the employee list: stat cards, then a searchable, sortable,
  * paged table with each employee's hourly rate, days and hours worked and gross pay. "View days" shows
  * the day-by-day records behind one employee's pay. "Generate payroll" stores the period's figures; until then
  * the table is a preview of what they would be. Only administrators with salary-rates:view get here
@@ -142,6 +143,44 @@ export default function Payroll() {
       <Navbar_DS />
       <div className="p-8 main-content">
         <AdminBreadcrumbs items={[{ label: "Payroll" }]} />
+        <PageHeader
+          title="Payroll"
+          actions={
+            <div className="flex flex-row flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <span>Payroll period</span>
+                <select
+                  aria-label="Payroll period"
+                  value={selected?.id ?? ""}
+                  disabled={!selected}
+                  onChange={(e) => {
+                    setPeriodId(e.target.value);
+                    setOpenId(null);
+                    table.setPage(1);
+                  }}
+                  className={inputClass}
+                  style={{ paddingRight: "2.5rem" }}
+                >
+                  {schedule.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {canGenerate && (
+                <button
+                  type="button"
+                  className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50"
+                  disabled={!selected || isLoading || isPlaceholderData || generator.isPending}
+                  onClick={generate}
+                >
+                  {generator.isPending ? "Generating..." : generatedAt ? "Generate again" : "Generate payroll"}
+                </button>
+              )}
+            </div>
+          }
+        />
         <div className="stat-grid">
           <StatCard label="Employees" value={report?.totals.employees ?? "-"} note="This period" loading={loadingTotals} icon="users" />
           <StatCard label="Hours worked" value={report ? money(report.totals.hoursWorked) : "-"} note="This period" loading={loadingTotals} icon="clock" tone="purple" />
@@ -149,46 +188,7 @@ export default function Payroll() {
           <StatCard label="Net pay" value={report ? money(report.totals.netPay) : "-"} note="This period" loading={loadingTotals} icon="banknotes" tone="green" />
         </div>
 
-        <Card
-          bare
-          title="Payroll"
-          className="mt-6"
-          actions={
-            <div className="flex flex-row flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-gray-700">
-              <span>Payroll period</span>
-              <select
-                aria-label="Payroll period"
-                value={selected?.id ?? ""}
-                disabled={!selected}
-                onChange={(e) => {
-                  setPeriodId(e.target.value);
-                  setOpenId(null);
-                  table.setPage(1);
-                }}
-                className={inputClass}
-                style={{ paddingRight: "2.5rem" }}
-              >
-                {schedule.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {canGenerate && (
-              <button
-                type="button"
-                className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50"
-                disabled={!selected || isLoading || isPlaceholderData || generator.isPending}
-                onClick={generate}
-              >
-                {generator.isPending ? "Generating..." : generatedAt ? "Generate again" : "Generate payroll"}
-              </button>
-            )}
-            </div>
-          }
-        >
+        <Card bare className="mt-6">
           {report && !isPlaceholderData && (
             <p className={`mb-2 text-sm font-medium ${generatedAt ? "text-green-700" : "text-gray-700"}`} role="status">
               {generatedAt

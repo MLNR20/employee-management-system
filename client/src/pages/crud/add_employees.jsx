@@ -1,6 +1,7 @@
 import Navbar_DS from "../../components/navbar_ds";
 import SideBar from "../../components/sidebar";
 import AdminBreadcrumbs from "../../components/AdminBreadcrumbs";
+import PageHeader from "../../components/PageHeader";
 import { useState } from "react";
 import { useCreateEmployee, useSaveEmergencyContacts } from "../../hooks/useEntities";
 import Swal from "sweetalert2";
@@ -156,10 +157,10 @@ export default function Add_Employees() {
       <Navbar_DS />
       <div class="p-8 main-content">
         <AdminBreadcrumbs items={[{ label: "Employees", to: "/employees" }, { label: "Add Employee" }]} />
+        <PageHeader title="Add Employee" />
         <div class="p-4 border-2 bg-white border-gray-200 border-solid rounded-lg">
           <div class="p-8 mb-4">
-            <h1 class="font-bold text-2xl">Add Employee</h1>
-            <div class="overflow-auto mt-6 ">
+            <div class="overflow-auto">
               <div class="relative p-2 overflow-x-auto" id="LogsTableHere">
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                   <div class="grid gap-6 md:col-span-2 md:grid-cols-3">

@@ -767,28 +767,21 @@ code {
   .equipment-filters, .equipment-filters input, .equipment-filters select { width: 100%; }
 }
 
-/* A card with stackActions: its header actions sit at the bottom of the card on small screens.
-   "contents" lets them be ordered after the body. */
-.card-stack { display: flex; flex-direction: column; }
-.card-stack-header { display: contents; }
-.card-stack-actions { order: 1; align-self: flex-start; margin-top: 1rem; }
-
-@media (min-width: 640px) {
-  .card-stack-header { display: flex; align-items: center; justify-content: space-between; }
-  .card-stack-actions { order: 0; align-self: auto; margin-top: 0; }
-}
-
 /* The administrator's dashboard: a white page, a heading, five figures, then the work in a wide column
    beside a narrow one of dates. */
 .dash { box-sizing: border-box; min-height: 100vh; padding: 6.5rem 2rem 2rem; background: #fff; color: #111827; }
 .dash p, .dash h1, .dash h2, .dash ul, .dash ol { margin: 0; padding: 0; }
 .dash ul, .dash ol { list-style: none; }
 
-.dash-header { margin-bottom: 1.25rem; }
+/* PageHeader: the title, then the page's buttons at the far side, or under it when they do not fit. */
+.dash-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
 .dash .dash-heading, .page-header .dash-heading { font-size: 1.625rem; font-weight: 700; line-height: 1.25; }
 /* The same heading on a p-8 page, dropped to where the Dashboard's sits under the navbar. */
 .page-header { margin-top: 4.5rem; color: #111827; }
 .page-header .dash-heading { margin-bottom: 0; }
+
+/* The content card of a PageLayout page. Plain CSS: the prebuilt stylesheet has no py-10 or px-12. */
+.page-card { padding: 2.5rem 3rem; }
 
 /* Breadcrumbs: over every signed-in page. On the administrator's pages they also clear the navbar. */
 .breadcrumbs { margin-bottom: 3rem; }

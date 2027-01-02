@@ -3,6 +3,7 @@ import Navbar_DS from "../components/navbar_ds";
 import SideBar from "../components/sidebar";
 import AttendanceBars from "../components/dashboard/AttendanceBars";
 import DashboardStats from "../components/dashboard/DashboardStats";
+import PageHeader from "../components/PageHeader";
 import PendingDecisions from "../components/dashboard/PendingDecisions";
 import { ComingUp, Holidays, Milestones, OnLeaveThisWeek } from "../components/dashboard/SidePanels";
 import { formatDay, localToday } from "../domain/dashboard/overview";
@@ -31,9 +32,7 @@ export default function Dashboard() {
       <SideBar />
       <Navbar_DS today={today} note={dayNote(today, overview)} />
       <main className="main-content dash">
-        <header className="dash-header">
-          <h1 className="dash-heading">Dashboard</h1>
-        </header>
+        <PageHeader title="Dashboard" className="" />
 
         <DashboardStats overview={overview} loading={isLoading} can={can} />
 
