@@ -13,7 +13,7 @@ const textOf = (node) => {
   return typeof node === "string" ? node : textOf(node?.props?.children ?? []);
 };
 
-/** Answers to the usual questions, for every signed-in administrator: a few to a page, with a search below them. */
+/** Answers to the usual questions, for every signed-in administrator: a few to a page, under a search. */
 export default function Help() {
   const { can } = useAccess();
   const [query, setQuery] = useState("");
@@ -92,15 +92,28 @@ export default function Help() {
   const shown = matches.slice(start, start + TOPICS_PER_PAGE);
 
   return (
-    <PageLayout title="Help & Support">
-      <dl style={{ maxWidth: "40rem", margin: 0 }}>
-        {shown.map(({ title, body }) => (
-          <div key={title} className="mb-4">
-            <dt className="font-semibold text-gray-900">{title}</dt>
-            <dd className="text-sm text-gray-600" style={{ margin: 0 }}>{body}</dd>
-          </div>
-        ))}
-      </dl>
+    <PageLayout crumbs={[{ label: "Help & Support" }]}>
+      <input
+        type="search"
+        aria-label="Search help"
+        placeholder="Search help"
+        className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setPageNumber(0);
+        }}
+      />
+      <h1 className="font-bold text-2xl mt-6 mb-2">Help & Support</h1>
+      {shown.map(({ title, body }) => (
+        <details key={title} className="help-item">
+          <summary className="font-semibold text-gray-900">
+            {title}
+            <SidebarIcon name="chevronDown" />
+          </summary>
+          <div className="text-sm text-gray-600">{body}</div>
+        </details>
+      ))}
       {matches.length === 0 && <p className="text-sm text-gray-500">No topics match your search.</p>}
 
       {pageCount > 1 && (
@@ -129,20 +142,6 @@ export default function Help() {
           </button>
         </nav>
       )}
-
-      <div className="help-search mt-6">
-        <input
-          type="search"
-          aria-label="Search help"
-          placeholder="Search help"
-          className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setPageNumber(0);
-          }}
-        />
-      </div>
     </PageLayout>
   );
 }

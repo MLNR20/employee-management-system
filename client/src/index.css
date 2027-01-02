@@ -485,7 +485,12 @@ code {
 .sidebar-group[aria-expanded="false"] .sidebar-chevron svg { transform: rotate(-90deg); }
 .sidebar-sublist { margin-top: 0.25rem; padding-left: 0.75rem; }
 .card-bare-body { margin-left: -0.25rem; margin-right: -0.25rem; }
-.help-search { max-width: 40rem; }
+.help-item { border-bottom: 1px solid #e5e7eb; }
+.help-item summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; cursor: pointer; list-style: none; }
+.help-item summary::-webkit-details-marker { display: none; }
+.help-item summary svg { flex-shrink: 0; width: 1rem; height: 1rem; color: #6b7280; transition: transform 0.2s ease; }
+.help-item[open] summary svg { transform: rotate(180deg); }
+.help-item div { padding-bottom: 1rem; }
 .sidebar-divider { margin: 0.75rem 0; border: 0; border-top: 1px solid #e5e7eb; }
 
 @media (min-width: 640px) {
@@ -786,7 +791,7 @@ code {
 .page-header .dash-heading { margin-bottom: 0; }
 
 /* Breadcrumbs: over every signed-in page. On the administrator's pages they also clear the navbar. */
-.breadcrumbs { margin-bottom: 1rem; }
+.breadcrumbs { margin-bottom: 3rem; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.25rem; color: #6b7280; }
 .breadcrumbs li { display: inline-flex; align-items: center; gap: 0.375rem; }
 .breadcrumbs svg { width: 0.875rem; height: 0.875rem; color: #9ca3af; }
