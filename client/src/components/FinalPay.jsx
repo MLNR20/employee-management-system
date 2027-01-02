@@ -4,7 +4,7 @@ import TableSkeleton from "./Skeleton";
 import { useFinalPay } from "../hooks/useEntities";
 import { finalPayRows, money } from "../domain/payroll/finalPay";
 
-const inputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
+const inputClass = "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 
 let nextLine = 1;
 const blankLine = () => ({ key: nextLine++, label: "", amount: "" });
@@ -105,7 +105,7 @@ export default function FinalPay({ employeeId, employeeName }) {
               </caption>
               <tbody>
                 {finalPayRows(result).map(({ label, amount, strong }) => (
-                  <tr key={label} className="border-t border-gray-100">
+                  <tr key={label} className="border-t border-gray-200">
                     <th scope="row" className={`px-4 py-2 text-gray-900 ${strong ? "font-semibold" : "font-normal"}`}>{label}</th>
                     <td className={`px-4 py-2 text-right text-gray-900 ${strong ? "font-semibold" : ""}`}>{money(amount)}</td>
                   </tr>

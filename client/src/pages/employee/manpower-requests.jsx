@@ -67,7 +67,7 @@ export default function EmployeeManpowerRequests() {
 
   return (
     <PortalLayout crumbs={[{ label: "Manpower Request" }]}>
-      <section className="portal-panel" aria-labelledby="manpower-heading">
+      <section className="portal-panel portal-panel-bare" aria-labelledby="manpower-heading">
         <h2 id="manpower-heading" className="portal-panel-title">
           Manpower Requisitions
         </h2>

@@ -1,7 +1,7 @@
 import { createExporter } from "../infrastructure/export/exporterFactory";
 
 const buttonClass =
-  "text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2.5";
+  "text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2.5";
 
 /**
  * Export buttons for a table. getTable() returns { filename, title?, headers, rows } (or a

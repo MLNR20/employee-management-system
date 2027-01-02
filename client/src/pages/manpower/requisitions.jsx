@@ -39,7 +39,8 @@ export default function ManpowerRequisitions() {
   ];
 
   return (
-    <PageLayout title="Manpower Requisitions">
+    <PageLayout
+      bare title="Manpower Requisitions">
       <DataTable
         columns={serverColumns(columns)}
         {...tableProps}

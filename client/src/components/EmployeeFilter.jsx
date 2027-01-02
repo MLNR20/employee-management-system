@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDepartments, usePositions } from "../hooks/useEntities";
 
-const selectClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 font-normal";
+const selectClass = "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5 font-normal";
 
 const unique = (names) => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 
@@ -36,7 +36,7 @@ export default function EmployeeFilter({ department, position, onChange }) {
         onClick={() => setOpen((was) => !was)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50"
       >
         <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 4.5h18l-7 8.25v5.25l-4 1.5v-6.75L3 4.5Z" />

@@ -126,7 +126,7 @@ export default function EmployeeLeaveRequests() {
   return (
     <PortalLayout crumbs={[{ label: "Leave", to: "/employee/leave" }, { label: "Leave Requests" }]}>
       <div className="portal-column">
-        <section className="portal-panel" aria-labelledby="leave-requests-heading">
+        <section className="portal-panel portal-panel-bare" aria-labelledby="leave-requests-heading">
           <h2 id="leave-requests-heading" className="portal-panel-title">
             My leaves
           </h2>
@@ -149,7 +149,7 @@ export default function EmployeeLeaveRequests() {
           </div>
         </section>
 
-        <section className="portal-panel" aria-labelledby="overtime-requests-heading">
+        <section className="portal-panel portal-panel-bare" aria-labelledby="overtime-requests-heading">
           <h2 id="overtime-requests-heading" className="portal-panel-title">
             My overtime requests
           </h2>

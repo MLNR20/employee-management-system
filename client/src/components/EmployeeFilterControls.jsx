@@ -3,7 +3,7 @@ import { useDepartments, usePositions } from "../hooks/useEntities";
 
 const labelClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
 const fieldClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block h-10 px-3";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block h-10 px-3";
 
 const unique = (names) => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 
@@ -87,7 +87,7 @@ export default function EmployeeFilterControls({ onApply }) {
       <div className="flex items-center gap-3">
         <button
           type="submit"
-          className="h-10 px-5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200"
+          className="h-10 px-5 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200"
         >
           Apply
         </button>

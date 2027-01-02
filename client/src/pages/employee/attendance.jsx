@@ -132,7 +132,7 @@ export default function EmployeeAttendance() {
           {today?.lateMinutes > 0 && <p className="leave-hint">You timed in {today.lateMinutes} min late.</p>}
         </section>
 
-        <section className="portal-panel" aria-labelledby="attendance-history-heading">
+        <section className="portal-panel portal-panel-bare" aria-labelledby="attendance-history-heading">
           <h2 id="attendance-history-heading" className="portal-panel-title">
             Attendance history
           </h2>

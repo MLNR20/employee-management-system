@@ -156,7 +156,7 @@ export default function DataTable({
             <input
               type="text"
               id={`${id}-search`}
-              className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-72 p-2.5 h-10"
+              className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-72 p-2.5 h-10"
               value={search}
               disabled={isLoading}
               onChange={(e) => {
@@ -174,7 +174,7 @@ export default function DataTable({
           </label>
           <select
             id={`${id}-page-size`}
-            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-1.5 h-10"
+            className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-1.5 h-10"
             style={{ minWidth: "4.5rem" }}
             value={pageSize}
             disabled={isLoading}

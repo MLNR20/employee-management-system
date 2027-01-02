@@ -183,7 +183,7 @@ export default function Add_Employees() {
                           return newErrors;
                         });
                       }}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="e.g. EMP-0001"
                     />
                     {errors.employmentCode && (
@@ -212,7 +212,7 @@ export default function Add_Employees() {
                           });
                         }
                       }
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter your first name..."
                       required
                     />
@@ -241,7 +241,7 @@ export default function Add_Employees() {
                             return newErrors;
                           });
                       }}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter your last name..."
                       required
                     />
@@ -271,7 +271,7 @@ export default function Add_Employees() {
                             return newErrors;
                           });
                       }}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter employee email..."
                       required
                     />
@@ -300,7 +300,7 @@ export default function Add_Employees() {
                           });
                       }}
                       id="salary"
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter employee salary..."
                       required
                     />
@@ -342,7 +342,7 @@ export default function Add_Employees() {
                       min="1900-01-01"
                       max={localToday()}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                     />
                   </div>
                   <ManagerSelect value={managerId} onChange={setManagerId} />
@@ -390,7 +390,7 @@ export default function Add_Employees() {
 
                   }
                     }
-                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                  class="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                 >
                   <option selected>Choose a status</option>
                   <option value="true">Yes</option>

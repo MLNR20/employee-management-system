@@ -1,7 +1,7 @@
 import { governmentIds } from "../domain/employee/governmentIds";
 
 const inputClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12";
 
 /**
  * The four government ID inputs (SSS, TIN, PhilHealth, Pag-IBIG) as a two-column block.

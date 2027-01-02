@@ -2,7 +2,7 @@ import { useEmployees } from "../hooks/useEntities";
 import { SkeletonBar } from "./Skeleton";
 
 const selectClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5";
 
 /**
  * Picks the employee someone reports to. Leaving it on "No manager" clears it.

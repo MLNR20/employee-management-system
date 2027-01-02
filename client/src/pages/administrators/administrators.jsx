@@ -97,6 +97,7 @@ export default function Administrators() {
 
   return (
     <PageLayout
+      bare
       title={accessGroup.title}
       crumbs={
         adding

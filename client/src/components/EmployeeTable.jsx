@@ -141,7 +141,7 @@ export default function EmployeeTable() {
           )}
           <Link
             to={`/offboarding?employee=${e.id}`}
-            className="focus:outline-none text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5"
+            className="focus:outline-none text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5"
           >
             Offboarding
           </Link>

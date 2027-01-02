@@ -2,7 +2,7 @@ import { useDepartments, useEmploymentTypes } from "../hooks/useEntities";
 
 const labelClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
 const fieldClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-48 h-10 px-3";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-48 h-10 px-3";
 
 const unique = (names) => [...new Set(names)].sort((a, b) => a.localeCompare(b));
 

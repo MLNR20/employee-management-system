@@ -155,7 +155,7 @@ function LeaveRequestActions({ row }) {
         </button>
       )}
       {may("cancel") && (
-        <button className="focus:outline-none text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2" onClick={() => run(row.id, "cancel", "Cancel this request?", false)}>
+        <button className="focus:outline-none text-gray-800 border border-gray-200 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2" onClick={() => run(row.id, "cancel", "Cancel this request?", false)}>
           Cancel
         </button>
       )}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import NotificationItem from "./NotificationItem";
 
 const pagerClass =
-  "px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed";
+  "px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed";
 
 /**
  * Every notification, newest first, a page at a time. `useData` is useNotificationPage (administrators) or
@@ -33,7 +33,7 @@ export default function NotificationList({ useData }) {
         )}
       </div>
 
-      <ul className="divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden">
+      <ul className="divide-y divide-gray-200 border border-gray-200 rounded-lg overflow-hidden">
         {notifications.map((notification) => (
           <NotificationItem key={notification.id} notification={notification} onRead={markAsRead} />
         ))}

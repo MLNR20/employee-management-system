@@ -36,7 +36,7 @@ export default function ShiftHoursReport({ name, assignments, shiftName, onClose
         value={chosen}
         style={{ paddingRight: "2.5rem" }}
         onChange={(e) => setChosen(e.target.value)}
-        className="mb-4 bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block p-2.5"
+        className="mb-4 bg-white border border-gray-200 text-gray-900 text-sm rounded-lg block p-2.5"
       >
         {history.map((assignment) => (
           <option key={assignment.id} value={assignment.id}>

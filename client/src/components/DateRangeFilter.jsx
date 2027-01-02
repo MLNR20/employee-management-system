@@ -4,7 +4,7 @@ import { startedPeriods } from "../domain/payroll/periods";
 
 const labelClass = "text-xs font-semibold text-gray-600 whitespace-nowrap";
 const fieldClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block h-10 px-3";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block h-10 px-3";
 
 const NONE = { from: "", to: "" };
 
@@ -88,7 +88,7 @@ export default function DateRangeFilter({ onApply }) {
         <button
           type="submit"
           disabled={backwards}
-          className="h-10 px-5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="h-10 px-5 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 disabled:opacity-60 disabled:cursor-not-allowed"
         >
           Apply
         </button>

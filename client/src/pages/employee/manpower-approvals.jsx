@@ -70,7 +70,7 @@ export default function EmployeeManpowerApprovals() {
 
   return (
     <PortalLayout crumbs={[{ label: "Manpower Approval" }]}>
-      <section className="portal-panel" aria-labelledby="manpower-approval-heading">
+      <section className="portal-panel portal-panel-bare" aria-labelledby="manpower-approval-heading">
         <h2 id="manpower-approval-heading" className="portal-panel-title">
           Manpower Approval
         </h2>

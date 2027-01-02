@@ -12,7 +12,7 @@ import { scheduleOn, toDay } from "../../domain/shift/schedule";
 import { serverColumns, useTablePage } from "../../hooks/useTablePage";
 import { plannerPage } from "../../infrastructure/repositories/tablePages";
 
-const inputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
+const inputClass = "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 const labelClass = "block mb-2 text-sm font-medium text-gray-900";
 const NONE = "none"; // the "no shift yet" filter
 
@@ -172,6 +172,7 @@ export default function ShiftPlanner() {
 
   return (
     <PageLayout
+      bare
       title="Shift Planner"
       heading="Shifts"
       summary={

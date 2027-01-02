@@ -103,7 +103,7 @@ export default function TableSkeleton({ headers, rows = 5, label = "Loading" }) 
           </tr>
         </thead>
         <tbody>
-          <SkeletonRows rows={rows} columns={columns.length} rowClassName="border-t border-gray-100" cellClassName="px-4 py-3" />
+          <SkeletonRows rows={rows} columns={columns.length} rowClassName="border-t border-gray-200" cellClassName="px-4 py-3" />
         </tbody>
       </table>
     </div>

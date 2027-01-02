@@ -138,6 +138,7 @@ export default function ResourceListPage({ resource }) {
 
   return (
     <PageLayout
+      bare
       title={resource.group?.title ?? title}
       // A tabbed screen is titled after the group; the trail names the tab.
       crumbs={[{ label: title }]}

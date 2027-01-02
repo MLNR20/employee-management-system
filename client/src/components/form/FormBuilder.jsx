@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { initialValuesFor, toPayload, validateFields } from "./formRules";
 
 const inputClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 
 const noList = () => ({ data: [] });
 
@@ -85,7 +85,7 @@ export default function FormBuilder({
           <button
             type="button"
             onClick={onCancel}
-            className="text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-5 py-2.5"
+            className="text-gray-800 border border-gray-200 hover:bg-gray-50 font-medium rounded-lg text-sm px-5 py-2.5"
           >
             Cancel
           </button>
@@ -108,7 +108,7 @@ function Field({ field, value, onChange, disabled }) {
           disabled={disabled}
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
-          className="w-4 h-4 border border-gray-300 rounded bg-gray-50"
+          className="w-4 h-4 border border-gray-200 rounded bg-gray-50"
         />
         {field.label}
       </label>
@@ -134,7 +134,7 @@ function Field({ field, value, onChange, disabled }) {
                 type="checkbox"
                 checked={chosen.includes(option.value)}
                 onChange={() => toggle(option.value)}
-                className="w-4 h-4 border border-gray-300 rounded bg-gray-50"
+                className="w-4 h-4 border border-gray-200 rounded bg-gray-50"
               />
               {option.label}
             </label>

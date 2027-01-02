@@ -27,7 +27,8 @@ export default function InventoryLedger() {
   ];
 
   return (
-    <PageLayout title="Inventory Ledger">
+    <PageLayout
+      bare title="Inventory Ledger">
       <DataTable
         columns={serverColumns(columns)}
         {...tableProps}

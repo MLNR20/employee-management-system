@@ -39,7 +39,7 @@ code {
   min-width: 2.5rem;
   height: 2.5rem;
   padding: 0 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #e5e7eb;
   margin-left: -1px;
   color: #6b7280;
 }
@@ -94,12 +94,12 @@ code {
 }
 
 /* Placeholder shown in place of content while a table loads. Styled like the login inputs:
-   gray-50 fill, gray-300 border, rounded-lg. */
+   gray-50 fill, gray-200 border, rounded-lg. */
 .skeleton {
   display: block;
   height: 1.5rem;
   box-sizing: border-box;
-  border: 1px solid #d1d5db;
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   background-color: #f9fafb;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
@@ -484,6 +484,8 @@ code {
 .sidebar-chevron svg { width: 1rem; height: 1rem; }
 .sidebar-group[aria-expanded="false"] .sidebar-chevron svg { transform: rotate(-90deg); }
 .sidebar-sublist { margin-top: 0.25rem; padding-left: 0.75rem; }
+.card-bare-body { margin-left: -0.25rem; margin-right: -0.25rem; }
+.help-search { max-width: 40rem; }
 .sidebar-divider { margin: 0.75rem 0; border: 0; border-top: 1px solid #e5e7eb; }
 
 @media (min-width: 640px) {
@@ -528,9 +530,10 @@ code {
 .portal-columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem; align-items: start; }
 .portal-column { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 .portal-panel { padding: 2.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.75rem; }
+.portal-panel.portal-panel-bare { padding: 0; border: 0; }
 .portal-panel-title { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 600; color: #111827; }
 .portal-details { margin: 0; }
-.portal-detail-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
+.portal-detail-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb; }
 .portal-detail-row:last-child { border-bottom: 0; }
 .portal-detail-row dt { color: #6b7280; }
 .portal-detail-row dd { margin: 0; overflow-wrap: anywhere; font-weight: 500; color: #111827; text-align: right; }
@@ -679,7 +682,7 @@ code {
 .leave-cal-swatch.leave-cal-pill-approved, .leave-cal-swatch.leave-cal-pill-pending { width: 1.5rem; border-radius: 999px; }
 
 .leave-list { margin: 0; padding: 0; list-style: none; }
-.leave-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #f3f4f6; }
+.leave-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb; }
 .leave-item:last-child { border-bottom: 0; }
 .leave-item-title { margin: 0; font-weight: 600; color: #111827; }
 .leave-item-meta { margin: 0.125rem 0 0; font-size: 0.875rem; color: #6b7280; overflow-wrap: anywhere; }
@@ -693,7 +696,7 @@ code {
 .manpower-toolbar { justify-content: flex-end; margin-bottom: 0.75rem; }
 .detail-history-title { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 600; color: #111827; }
 .detail-history { list-style: none; margin: 0; padding: 0; }
-.detail-history li { padding: 0.75rem 0; border-top: 1px solid #f3f4f6; }
+.detail-history li { padding: 0.75rem 0; border-top: 1px solid #e5e7eb; }
 .detail-history p { margin: 0.375rem 0 0; font-size: 0.875rem; color: #374151; white-space: pre-line; overflow-wrap: anywhere; }
 .detail-history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; color: #6b7280; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -708,7 +711,7 @@ code {
 .ticket-excerpt { display: -webkit-box; min-width: 12rem; max-width: 28rem; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .ticket-review-text { max-height: 40vh; margin-bottom: 1rem; padding: 0.75rem 1rem; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 0.5rem; background: #f9fafb; }
 
-.leave-cancel { padding: 0.625rem 1.25rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: transparent; color: #1f2937; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.leave-cancel { padding: 0.625rem 1.25rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; background: transparent; color: #1f2937; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .leave-cancel:hover:not(:disabled) { background: #f9fafb; }
 .leave-cancel:disabled { opacity: 0.6; cursor: default; }
 
@@ -728,7 +731,7 @@ code {
 
 .leave-form { display: flex; flex-direction: column; gap: 0.5rem; }
 .leave-form label { font-size: 0.875rem; font-weight: 500; color: #374151; }
-.leave-form select, .leave-form input, .leave-form textarea { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: #f9fafb; color: #111827; font: inherit; }
+.leave-form select, .leave-form input, .leave-form textarea { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; background: #f9fafb; color: #111827; font: inherit; }
 .leave-form select:focus, .leave-form input:focus, .leave-form textarea:focus { outline: none; border-color: #b91c1c; box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.2); }
 .leave-summary { margin: 0.5rem 0 0; font-weight: 500; color: #111827; }
 .leave-hint { margin: 0; font-size: 0.8125rem; color: #6b7280; }
@@ -741,11 +744,11 @@ code {
 /* Employee portal equipment: the filter bar and a grid of cards with pictures. */
 .equipment-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
 .equipment-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.equipment-tab { padding: 0.5rem 0.875rem; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; color: #374151; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.equipment-tab { padding: 0.5rem 0.875rem; border: 1px solid #e5e7eb; border-radius: 999px; background: #fff; color: #374151; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .equipment-tab[aria-pressed="true"] { border-color: #111827; background: #111827; color: #fff; }
 .equipment-count { margin-left: 0.25rem; opacity: 0.7; }
 .equipment-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.equipment-filters input, .equipment-filters select { height: 2.5rem; padding: 0 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background-color: #f9fafb; color: #111827; font: inherit; font-size: 0.875rem; }
+.equipment-filters input, .equipment-filters select { height: 2.5rem; padding: 0 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; background-color: #f9fafb; color: #111827; font: inherit; font-size: 0.875rem; }
 .equipment-filters input { width: 16rem; }
 .equipment-filters select { padding-right: 2.5rem; }
 .equipment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
@@ -848,7 +851,7 @@ code {
 .dash-table-wrap { overflow-x: auto; }
 .dash-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem; }
 .dash-table th { padding: 0 0.5rem 0.5rem; border-bottom: 1px solid #e5e7eb; font-size: 0.75rem; font-weight: 500; color: #6b7280; white-space: nowrap; }
-.dash-table td { padding: 0.625rem 0.5rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; white-space: nowrap; }
+.dash-table td { padding: 0.625rem 0.5rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; white-space: nowrap; }
 .dash-row-actions { display: flex; gap: 0.375rem; }
 .dash-row-actions .dash-button { padding: 0.5rem 0.75rem; font-size: 0.8125rem; }
 
@@ -889,7 +892,7 @@ code {
 .dash-items { display: flex; flex-direction: column; }
 .dash-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .dash-panel-head .dash-link { margin-top: 0; }
-.dash-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
+.dash-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb; }
 .dash-item:last-child { border-bottom: 0; }
 .dash-item > div { min-width: 0; overflow-wrap: anywhere; }
 .dash-item-title { font-size: 0.8125rem; font-weight: 600; }

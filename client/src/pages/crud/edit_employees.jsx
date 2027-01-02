@@ -215,7 +215,7 @@ export default function Edit_Employees() {
                           return newErrors;
                         });
                       }}
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="e.g. EMP-0001"
                     />
                     {errors.employmentCode && (
@@ -244,7 +244,7 @@ export default function Edit_Employees() {
                           });
                         }
                       }
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter your first name..."
                       required
                     />
@@ -273,7 +273,7 @@ export default function Edit_Employees() {
                             return newErrors;
                           });
                       }}
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter your last name..."
                       required
                     />
@@ -303,7 +303,7 @@ export default function Edit_Employees() {
                             return newErrors;
                           });
                       }}
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter employee email..."
                       required
                     />
@@ -332,7 +332,7 @@ export default function Edit_Employees() {
                           });
                       }}
                       id="salary"
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                       placeholder="Enter employee salary..."
                       required
                     />
@@ -374,7 +374,7 @@ export default function Edit_Employees() {
                       min="1900-01-01"
                       max={localToday()}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+                      className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
                     />
                   </div>
                   <ManagerSelect value={managerId} onChange={setManagerId} excludeId={id} />
@@ -412,7 +412,7 @@ export default function Edit_Employees() {
                     aria-label="Active"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                   >
                     <option value="true">Yes</option>
                     <option value="false">No</option>

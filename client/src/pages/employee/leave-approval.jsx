@@ -127,7 +127,7 @@ export default function EmployeeLeaveApproval() {
         </section>
       ) : (
         <div className="portal-column">
-          <section className="portal-panel" aria-labelledby="team-leave-heading">
+          <section className="portal-panel portal-panel-bare" aria-labelledby="team-leave-heading">
             <h2 id="team-leave-heading" className="portal-panel-title">
               Leave Approval
             </h2>
@@ -142,7 +142,7 @@ export default function EmployeeLeaveApproval() {
             </div>
           </section>
 
-          <section className="portal-panel" aria-labelledby="team-overtime-heading">
+          <section className="portal-panel portal-panel-bare" aria-labelledby="team-overtime-heading">
             <h2 id="team-overtime-heading" className="portal-panel-title">
               Overtime approval
             </h2>

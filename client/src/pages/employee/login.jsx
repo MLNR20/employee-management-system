@@ -11,7 +11,7 @@ const inputClass = (hasError) =>
   `bg-gray-50 border text-gray-900 text-base rounded-lg block w-full p-3 ${
     hasError
       ? "border-red-600 focus:ring-red-600 focus:border-red-600"
-      : "border-gray-300 focus:ring-gray-400 focus:border-gray-400"
+      : "border-gray-200 focus:ring-gray-400 focus:border-gray-400"
   }`;
 
 /** Employee sign-in: email and the portal password an administrator set. */

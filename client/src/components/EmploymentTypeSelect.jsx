@@ -2,7 +2,7 @@ import { useEmploymentTypes } from "../hooks/useEntities";
 import { SkeletonBar } from "./Skeleton";
 
 const selectClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5";
 
 /**
  * Picks an employee's employment type. Leaving it on "No employment type" clears it. Inactive types are

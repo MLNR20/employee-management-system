@@ -1,7 +1,7 @@
 import { CONTACT_TEXT_MAX, newContactRow } from "../domain/employee/emergencyContactRules";
 
 const inputClass =
-  "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12";
+  "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12";
 
 const fields = [
   { name: "firstName", label: "First name", placeholder: "Enter contact first name..." },

@@ -78,7 +78,7 @@ export default function NotificationBell({ useData = useNotifications, allPath =
               <p className="px-4 py-6 text-sm text-center text-gray-500">You're all caught up.</p>
             )}
 
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-gray-200">
               {notifications.map((notification) => (
                 <NotificationItem key={notification.id} notification={notification} onRead={markAsRead} />
               ))}

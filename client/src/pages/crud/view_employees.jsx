@@ -50,6 +50,7 @@ export default function View_Employees() {
           <StatCard label="Inactive employees" value={counts.inactive} note="Currently inactive" loading={loadingSummary} icon="xCircle" tone="red" />
         </div>
         <Card
+          bare
           title="Employees Management"
           actions={
             <div className="flex flex-row flex-wrap gap-2">

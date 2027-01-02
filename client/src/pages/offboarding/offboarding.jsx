@@ -19,7 +19,7 @@ import {
   validateSeparation,
 } from "../../domain/employee/separation";
 
-const inputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5";
+const inputClass = "bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5";
 const buttonClass = "focus:outline-none text-white font-medium rounded-lg text-sm px-4 py-2.5";
 
 const stageLabels = {
@@ -376,7 +376,7 @@ function Leavers({ employees, onChoose }) {
         </thead>
         <tbody>
           {leavers.map((employee) => (
-            <tr key={employee.id} className="border-t border-gray-100">
+            <tr key={employee.id} className="border-t border-gray-200">
               <th scope="row" className="px-4 py-3 font-medium text-gray-900">{employee.fullName}</th>
               <td className="px-4 py-3" style={{ textTransform: "capitalize" }}>{employmentStage(employee)}</td>
               <td className="px-4 py-3">{employee.separation?.lastWorkingDay ?? "-"}</td>

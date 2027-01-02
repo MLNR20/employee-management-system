@@ -32,7 +32,7 @@ function GroupCheckbox({ checked, indeterminate, onChange, label }) {
         if (element) element.indeterminate = indeterminate && !checked;
       }}
       onChange={onChange}
-      className="w-4 h-4 rounded border-gray-300 text-blue-700 focus:ring-blue-300"
+      className="w-4 h-4 rounded border-gray-200 text-blue-700 focus:ring-blue-300"
     />
   );
 }
@@ -142,7 +142,7 @@ export default function RolePermissions() {
                 <button
                   type="button"
                   onClick={() => setDraft(setMany(draft, every, !hasAll(draft, every)))}
-                  className="text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2"
+                  className="text-gray-800 border border-gray-200 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2"
                 >
                   {hasAll(draft, every) ? "Clear all" : "Select all"}
                 </button>
@@ -150,7 +150,7 @@ export default function RolePermissions() {
                   type="button"
                   disabled={!dirty}
                   onClick={() => setDraft(new Set(role.permissions))}
-                  className="text-gray-800 border border-gray-300 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2 disabled:opacity-50"
+                  className="text-gray-800 border border-gray-200 hover:bg-gray-50 font-medium rounded-lg text-sm px-4 py-2 disabled:opacity-50"
                 >
                   Reset
                 </button>
@@ -196,7 +196,7 @@ export default function RolePermissions() {
                   {catalog.map((module) => {
                     const keys = moduleKeys(module);
                     return (
-                      <tr key={module.key} className="border-t border-gray-100 hover:bg-gray-50">
+                      <tr key={module.key} className="border-t border-gray-200 hover:bg-gray-50">
                         <th scope="row" className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">
                           {module.label}
                         </th>
@@ -208,7 +208,7 @@ export default function RolePermissions() {
                                 aria-label={`${titleCase(action)} ${module.label}`}
                                 checked={draft.has(permissionKey(module.key, action))}
                                 onChange={() => setDraft(toggle(draft, permissionKey(module.key, action)))}
-                                className="w-4 h-4 rounded border-gray-300 text-blue-700 focus:ring-blue-300"
+                                className="w-4 h-4 rounded border-gray-200 text-blue-700 focus:ring-blue-300"
                               />
                             </td>
                           ) : (

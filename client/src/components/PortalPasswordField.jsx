@@ -26,7 +26,7 @@ export default function PortalPasswordField({ value, error, onChange, hint }) {
             placeholder="At least 8 characters"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
+            className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 h-12"
           />
           {error ? (
             <label className="text-sm text-red-500">{error}</label>

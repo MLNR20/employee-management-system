@@ -135,7 +135,8 @@ export default function HrTickets() {
   ];
 
   return (
-    <PageLayout title="HR Tickets">
+    <PageLayout
+      bare title="HR Tickets">
       <DataTable
         columns={serverColumns(columns)}
         {...tableProps}

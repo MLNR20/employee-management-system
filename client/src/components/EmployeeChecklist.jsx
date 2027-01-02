@@ -179,7 +179,7 @@ export default function EmployeeChecklist({ employeeId, stage = "onboarding" }) 
               {checklist.items.map((item) => {
                 const { requirement, document, state } = item;
                 return (
-                  <tr key={requirement.id} className="border-t border-gray-100">
+                  <tr key={requirement.id} className="border-t border-gray-200">
                     <th scope="row" className="px-4 py-3 font-medium text-gray-900">
                       {requirement.name}
                       {!requirement.isRequired && <span className="ml-2 text-xs font-normal text-gray-400">optional</span>}
@@ -197,7 +197,7 @@ export default function EmployeeChecklist({ employeeId, stage = "onboarding" }) 
                       <div className="flex flex-col items-start gap-1">
                         {document?.file ? <DocumentFileLink file={document.file} /> : <span className="text-gray-400">-</span>}
                         {mayReceive(document) && (
-                          <label className="text-gray-700 text-xs font-medium border border-gray-300 rounded-lg px-2 py-1 cursor-pointer hover:bg-gray-50 whitespace-nowrap">
+                          <label className="text-gray-700 text-xs font-medium border border-gray-200 rounded-lg px-2 py-1 cursor-pointer hover:bg-gray-50 whitespace-nowrap">
                             {document?.file ? "Replace file" : "Upload file"}
                             <input
                               type="file"
