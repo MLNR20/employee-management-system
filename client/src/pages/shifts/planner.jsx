@@ -165,13 +165,17 @@ export default function ShiftPlanner() {
   };
 
   return (
-    <PageLayout title="Shift Planner">
+    <PageLayout
+      title="Shift Planner"
+      heading="Shifts"
+      summary={
+        <div className="stat-grid">
+          <StatCard label="Night shift" value={onPeriod("night")} note="Employees on it today" loading={loading} icon="moon" tone="purple" />
+          <StatCard label="Mid shift" value={onPeriod("mid")} note="Employees on it today" loading={loading} icon="sun" tone="orange" />
+        </div>
+      }
+    >
       {failed && <p className="mb-4 text-sm text-red-500">{failed.error.response?.data?.message ?? failed.error.message}</p>}
-
-      <div className="stat-grid mb-6">
-        <StatCard label="Night shift" value={onPeriod("night")} note="Employees on it today" loading={loading} icon="moon" tone="purple" />
-        <StatCard label="Mid shift" value={onPeriod("mid")} note="Employees on it today" loading={loading} icon="sun" tone="orange" />
-      </div>
 
       {canAssign && (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-4 mb-4">
